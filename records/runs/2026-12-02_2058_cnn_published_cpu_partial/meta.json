@@ -1,0 +1,14 @@
+{
+  "recorded_by": "hand, from output pasted in the project thread (recorder did not exist yet)",
+  "env": {
+    "platform": "Kaggle notebook",
+    "gpus": []
+  },
+  "name": "cnn_published_cpu_partial",
+  "started_utc": "2026-12-02T20:30:00+00:00",
+  "exit_code": "stopped",
+  "command": "python scripts/cnn_baseline.py --protocol published --data_dir /kaggle/working/data --out /kaggle/working/runs/cnn_pub",
+  "commit": "8dcb42e",
+  "device": "cpu",
+  "note": "stopped after fold 1 (972 s per fold on CPU); rerun on GPU"
+}

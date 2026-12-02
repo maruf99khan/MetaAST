@@ -1,0 +1,13 @@
+{
+  "recorded_by": "hand, from output pasted in the project thread (recorder did not exist yet)",
+  "env": {
+    "platform": "Kaggle notebook",
+    "gpus": []
+  },
+  "name": "env_inspect",
+  "started_utc": "2026-12-02T20:21:00+00:00",
+  "exit_code": 0,
+  "command": "python scripts/eval_env.py inspect --data_dir /kaggle/working/data",
+  "commit": "8dcb42e",
+  "device": "cpu"
+}

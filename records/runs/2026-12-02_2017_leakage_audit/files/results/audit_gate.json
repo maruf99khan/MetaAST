@@ -1,0 +1,158 @@
+{
+  "limit": 0.7,
+  "initial_fields": [
+    "mic",
+    "location",
+    "hour",
+    "month"
+  ],
+  "initial_val_roc_auc": 0.5807159108349599,
+  "passed": true,
+  "approved_context_fields": [
+    "mic",
+    "location",
+    "hour",
+    "month"
+  ],
+  "rule_6_4_applied": false,
+  "history": [
+    {
+      "fields": [
+        "mic",
+        "location",
+        "hour",
+        "month"
+      ],
+      "val_roc_auc": 0.5807159108349599
+    }
+  ],
+  "wiring_ok": true,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "split_checks": {
+    "n_clips": 1895,
+    "clips_per_bucket": {
+      "fold_1": {
+        "n": 279,
+        "aircraft": 104
+      },
+      "fold_2": {
+        "n": 222,
+        "aircraft": 100
+      },
+      "fold_3": {
+        "n": 328,
+        "aircraft": 108
+      },
+      "fold_4": {
+        "n": 300,
+        "aircraft": 103
+      },
+      "fold_5": {
+        "n": 350,
+        "aircraft": 111
+      },
+      "test": {
+        "n": 416,
+        "aircraft": 99
+      }
+    },
+    "duplicate_filenames": 0,
+    "sessions": 29,
+    "sessions_in_multiple_buckets": 0,
+    "sessions_in_multiple_buckets_examples": [],
+    "last_train_date": "2023-05-02",
+    "first_test_date": "2023-05-03",
+    "test_after_train": true,
+    "duration_by_class": {
+      "background": {
+        "min": 8.0,
+        "median": 10.0,
+        "max": 10.0
+      },
+      "aircraft": {
+        "min": 18.0,
+        "median": 53.0,
+        "max": 60.0
+      }
+    },
+    "clips_shorter_than_segment": 0,
+    "hex_ids_aircraft": 301,
+    "hex_ids_in_multiple_buckets": 140,
+    "aircraft_clips_with_hex_in_other_bucket": 449,
+    "test_hex_ids_seen_in_train": 60,
+    "test_hex_ids": 84,
+    "hex_overlap_examples": {
+      "7C2BEE": [
+        "fold_1",
+        "fold_2",
+        "fold_3",
+        "fold_4",
+        "fold_5"
+      ],
+      "7C68CE": [
+        "fold_1",
+        "fold_2",
+        "fold_3",
+        "fold_4",
+        "fold_5"
+      ],
+      "7C7777": [
+        "fold_1",
+        "fold_2",
+        "fold_3",
+        "fold_4",
+        "fold_5"
+      ],
+      "7C68B6": [
+        "fold_1",
+        "fold_2",
+        "fold_3",
+        "test"
+      ],
+      "7C6C52": [
+        "fold_1",
+        "fold_4",
+        "fold_5",
+        "test"
+      ],
+      "7C68D4": [
+        "fold_1",
+        "fold_2",
+        "fold_5",
+        "test"
+      ],
+      "7C6D98": [
+        "fold_2",
+        "fold_3",
+        "fold_4",
+        "test"
+      ],
+      "7C2BF9": [
+        "fold_2",
+        "fold_3",
+        "fold_5",
+        "test"
+      ],
+      "7C6D99": [
+        "fold_1",
+        "fold_3",
+        "fold_4",
+        "fold_5"
+      ],
+      "7C77D9": [
+        "fold_1",
+        "fold_3",
+        "fold_4",
+        "fold_5"
+      ]
+    },
+    "hard_failures": []
+  },
+  "meta": "/kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb/sample_meta.csv",
+  "weather": false,
+  "commit": "6056117"
+}

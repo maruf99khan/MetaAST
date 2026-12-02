@@ -1,0 +1,8 @@
+/kaggle/working/data/environment_class_mappings.csv: 720 rows, columns ['0', '1', '2', '3', '4', '5']
+1_AUDIO.wav: 1.000 h, 22050 Hz, 1 ch, 720 grid segments, 720 labels [OK], counts {'0': 507, '1': 117, 'ignore': 96}
+2_AUDIO.wav: 1.000 h, 22050 Hz, 1 ch, 720 grid segments, 720 labels [OK], counts {'0': 560, '1': 88, 'ignore': 72}
+3_AUDIO.wav: 1.000 h, 22050 Hz, 1 ch, 720 grid segments, 720 labels [OK], counts {'0': 475, '1': 152, 'ignore': 93}
+4_AUDIO.wav: 1.000 h, 22050 Hz, 1 ch, 720 grid segments, 720 labels [OK], counts {'0': 475, '1': 145, 'ignore': 100}
+5_AUDIO.wav: 1.000 h, 22050 Hz, 1 ch, 720 grid segments, 720 labels [OK], counts {'0': 559, '1': 92, 'ignore': 69}
+6_AUDIO.wav: 1.000 h, 22050 Hz, 1 ch, 720 grid segments, 720 labels [OK], counts {'0': 463, '1': 168, 'ignore': 89}
+total: 4320 labelled segments (6.00 h), ignore 519, kept 3801, aircraft 762 (20.0%)

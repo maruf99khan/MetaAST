@@ -1,0 +1,13 @@
+# Journal
+
+## 2026-12-03 (Dhaka) — Week 1 checks on Kaggle
+
+- Dataset attached in Kaggle: `gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb`. Its folders are nested
+  one level deeper than the authors' layout (`audio/audio/{0,1}`, `env_audio/env_audio/`); `scripts/kaggle_setup.py`
+  links them into `/kaggle/working/data`.
+- **Leakage audit** (run `2026-12-02_2017_leakage_audit`, commit 6056117, no weather yet): wiring checks at
+  ROC-AUC 1.0, context gate PASS at 0.581, all four context fields approved. Split checks clean. See FINDINGS.md.
+- **Env set inspect** (run `2026-12-02_2021_env_inspect`): six 1-h files, 22.05 kHz, labels match audio exactly.
+- **CNN-MFCC published-protocol reproduction**: started on CPU by mistake (accelerator was None); fold 1 gave
+  CV 99.61 / test 98.52 / env 93.90 in 972 s. Stopped and restarted on GPU T4.
+- Next: finish the CNN reproduction on GPU, then 16 kHz audio prep and weather fetch, then re-run the audit with weather.
