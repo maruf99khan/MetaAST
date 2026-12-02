@@ -221,13 +221,24 @@ def cmd_push(a) -> int:
     url = f"https://x-access-token:{tok}@github.com/{REPO}.git"
     branch = _git("rev-parse", "--abbrev-ref", "HEAD") or "main"
     subprocess.run(["git", "add", "records"], cwd=ROOT, check=True)
-    if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT).returncode == 0:
-        print("[record] nothing new to push")
-        return 0
-    subprocess.run(["git", *who, "commit", "-q", "-m", msg, "--", "records"], cwd=ROOT, check=True)
+    if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT).returncode != 0:
+        subprocess.run(["git", *who, "commit", "-q", "-m", msg, "--", "records"], cwd=ROOT, check=True)
+    # runs.csv only ever gets rows appended: let git keep both sides' rows when combining.
+    attrs = ROOT / ".git" / "info" / "attributes"
+    attrs.parent.mkdir(parents=True, exist_ok=True)
+    if "records/runs.csv merge=union" not in (attrs.read_text() if attrs.exists() else ""):
+        with open(attrs, "a") as fh:
+            fh.write("records/runs.csv merge=union\n")
     for attempt in range(4):
         pull = subprocess.run(["git", *who, "pull", "-q", "--rebase", url, branch], cwd=ROOT,
                               capture_output=True, text=True)
+        if pull.returncode != 0:
+            # Never push from a half-finished rebase: that would push nothing and report success.
+            subprocess.run(["git", "rebase", "--abort"], cwd=ROOT, capture_output=True)
+            print("[record] could not combine with GitHub's latest records (conflict):\n"
+                  + pull.stderr.replace(tok, "***")
+                  + "\n[record] your commit is kept locally; paste this output in the thread.")
+            return 1
         push = subprocess.run(["git", "push", "-q", url, f"HEAD:{branch}"], cwd=ROOT, capture_output=True, text=True)
         if push.returncode == 0:
             print(f"[record] pushed to github.com/{REPO}/tree/{branch}/records  (commit {_git('rev-parse', '--short', 'HEAD')})")
