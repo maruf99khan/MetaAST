@@ -1,0 +1,11 @@
+train segments 7382 (folds ['1', '2', '3', '4', '5']), test segments 1725, device cuda
+seed 0 fold 1: CV AP 99.59  test AP 98.64  env AP 93.89  (189s)
+seed 0 fold 2: CV AP 99.54  test AP 97.50  env AP 88.70  (183s)
+seed 0 fold 3: CV AP 98.37  test AP 98.50  env AP 92.44  (180s)
+seed 0 fold 4: CV AP 98.87  test AP 98.71  env AP 91.00  (180s)
+seed 0 fold 5: CV AP 98.11  test AP 97.75  env AP 87.48  (176s)
+
+             ours (mean +- std)     published
+  cv      98.90 +- 0.60         99.14 +- 0.63
+  test    98.22 +- 0.50         98.60 +- 0.51
+  env     90.70 +- 2.35         91.32 +- 1.82

@@ -31,5 +31,15 @@ Six 1-hour recordings at 22.05 kHz, 720 five-second segments each, labels match 
 
 ## CNN-MFCC baseline, published protocol
 
-Fold 1 (CPU, seed 0): CV AP 99.61, test AP 98.52, env AP 93.90. Published: 99.14 / 98.60 / 91.32.
-Full 5-fold result pending (GPU rerun).
+**Reproduced** (run 2026-12-02_2109_cnn_published_gpu, seed 0, 5 fold models, segment-level AP, population std):
+
+| | Ours | Published | Difference |
+|---|---|---|---|
+| CV AP | 98.90 ± 0.60 | 99.14 ± 0.63 | −0.24 |
+| Test AP | 98.22 ± 0.50 | 98.60 ± 0.51 | −0.38 |
+| Env AP | 90.70 ± 2.35 | 91.32 ± 1.82 | −0.62 |
+
+All three are within one published standard deviation, so the PyTorch port matches the authors' Keras
+baseline. Per-fold env AP: 93.89 / 88.70 / 92.44 / 91.00 / 87.48. The ~7.5-point drop from test to env AP
+(clean clips vs. continuous real-world audio) is the gap the paper targets.
+Device check: fold 1 on CPU gave 99.61 / 98.52 / 93.90 vs. 99.59 / 98.64 / 93.89 on GPU.

@@ -10,4 +10,6 @@
 - **Env set inspect** (run `2026-12-02_2021_env_inspect`): six 1-h files, 22.05 kHz, labels match audio exactly.
 - **CNN-MFCC published-protocol reproduction**: started on CPU by mistake (accelerator was None); fold 1 gave
   CV 99.61 / test 98.52 / env 93.90 in 972 s. Stopped and restarted on GPU T4.
-- Next: finish the CNN reproduction on GPU, then 16 kHz audio prep and weather fetch, then re-run the audit with weather.
+- **CNN-MFCC reproduction done on GPU** (run `2026-12-02_2109_cnn_published_gpu`, ~3 min per fold):
+  CV 98.90 / test 98.22 / env 90.70 against published 99.14 / 98.60 / 91.32. Reproduction accepted.
+- Next: 16 kHz audio prep and weather fetch, then re-run the audit with weather.

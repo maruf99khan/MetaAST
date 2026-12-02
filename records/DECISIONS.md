@@ -11,3 +11,6 @@ Each entry: date (Dhaka) — decision — why — evidence.
    Open: confirm it is v1.1.2 (Zenodo record number still unconfirmed).
 3. **2026-12-03 — CNN baseline reproduction runs on GPU.** CPU took 16 min per fold; results are not
    expected to depend on the device beyond floating-point noise.
+4. **2026-12-03 — CNN-MFCC reproduction accepted as matching the published baseline.**
+   Why: all three metrics within one published std (largest gap env −0.62). The baseline code is used
+   unchanged for the MetaAST-protocol CNN comparison. Evidence: `runs/2026-12-02_2109_cnn_published_gpu/`.
