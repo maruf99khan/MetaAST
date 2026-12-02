@@ -16,3 +16,7 @@
 - **Data verified against Zenodo** (run `2026-12-02_2129_zenodo_verify`): Kaggle copy byte-identical to
   v1.1.2 (record 10215080). Times are local Adelaide (curfew gap). `hour` leaks partially by collection design
   (decision 6). Fixed `fetch_weather.py` to read the authors' misspelled `lattitude` key.
+- **16 kHz audio** (Kaggle run `2026-12-02_2135_prepare_audio_16k`): 1,895 clips, no problems.
+- **ERA5 weather** (run `2026-12-02_2136_fetch_weather`): 696 rows, full coverage.
+- **Audit with weather** (run `2026-12-02_2137_leakage_audit_weather`): gate PASS at 0.575, all nine context
+  fields approved (decision 7). These three runs were recorded automatically by record.py on Kaggle.

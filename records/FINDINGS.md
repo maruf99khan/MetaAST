@@ -48,3 +48,19 @@ All three are within one published standard deviation, so the PyTorch port match
 baseline. Per-fold env AP: 93.89 / 88.70 / 92.44 / 91.00 / 87.48. The ~7.5-point drop from test to env AP
 (clean clips vs. continuous real-world audio) is the gap the paper targets.
 Device check: fold 1 on CPU gave 99.61 / 98.52 / 93.90 vs. 99.59 / 98.64 / 93.89 on GPU.
+
+## Leakage audit with ERA5 weather (the gating version)
+
+ERA5 hourly via Open-Meteo, local Adelaide time, 696 rows (29 recording days x 24 h); 128/128 clip-hours covered,
+no NaN. Audit:
+
+| Group | Val ROC-AUC (worst fold) | Test ROC-AUC | Verdict |
+|---|---|---|---|
+| context, all 9 fields | 0.575 ± 0.136 (0.836) | 0.556 | pass |
+| sensor (mic, location) | 0.503 | 0.501 | low |
+| time (hour, month) | 0.580 (0.838) | 0.593 | low |
+| weather (5 fields) | 0.511 (0.674) | 0.535 | low |
+| hour alone | 0.628 (0.792) | 0.614 | low |
+| wind_speed_10m alone | 0.574 (0.752) | 0.570 | low |
+
+16 kHz audio: 1,895 clips written by prepare_audio.py, none shorter than 5 s, durations 8–60 s (median 10).

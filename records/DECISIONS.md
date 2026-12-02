@@ -2,7 +2,7 @@
 
 Each entry: date (Dhaka) — decision — why — evidence.
 
-1. **2026-12-03 — Context fields for M2/FiLM/late fusion: mic, location, hour, month (weather pending).**
+1. **2026-12-03 — Context fields for M2/FiLM/late fusion: mic, location, hour, month (weather pending).** Superseded by 7.
    Why: leakage audit gate passed (mean validation ROC-AUC 0.581 <= 0.70), so rule 6.4 removed nothing.
    Evidence: `runs/2026-12-02_2017_leakage_audit/files/results/audit_gate.json`. To be re-checked once
    ERA5 weather is joined.
@@ -25,3 +25,8 @@ Each entry: date (Dhaka) — decision — why — evidence.
    implies aircraft by collection design. The audit mean passed (0.581) but `hour`'s worst fold is 0.79
    and the context group's worst fold 0.84. Plan: report it, and run M2 without `hour` (time/sensor field
    ablation) as a robustness check.
+7. **2026-12-03 — Final context fields for M2/FiLM/late fusion: mic, location, hour, month, temperature_2m,
+   relative_humidity_2m, wind_speed_10m, wind_direction_10m, precipitation (all nine).**
+   Why: audit with ERA5 weather joined (1895/1895 clips matched) passes the gate: context_C mean validation
+   ROC-AUC 0.575 (worst fold 0.836) <= 0.70; rule 6.4 not triggered. Highest single fields: hour 0.628,
+   wind_speed_10m 0.574. Evidence: Kaggle run `2026-12-02_2137_leakage_audit_weather` (results/audit_gate.json).
