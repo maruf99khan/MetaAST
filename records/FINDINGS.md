@@ -12,6 +12,11 @@
   session, not by airframe. Report as a limitation; consider an airframe-grouped split as a robustness check.
 - Columns `session` and `hex_id` exist in the real `sample_meta.csv` (30 columns).
 
+- **Dataset version**: AeroSonicDB YPAD-0523 v1.1.2, Zenodo record 10215080 (data files identical to v1.1.1,
+  record 8371595). Our copy verified byte-for-byte.
+- Dates 2022-12-08 to 2023-05-23, local Adelaide time. Background clips only 06:00–17:59; aircraft clips
+  06:00–23:59. Hour table in `runs/2026-12-02_2129_zenodo_verify/log.txt`.
+
 ## Leakage audit (no weather)
 
 | Group | Class | Val ROC-AUC | Test ROC-AUC | Verdict |

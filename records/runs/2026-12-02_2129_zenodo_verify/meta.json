@@ -1,0 +1,2 @@
+{"name": "zenodo_verify", "recorded_by": "hand, from output pasted in the project thread", "started_utc": "2026-12-02T21:29:00+00:00",
+ "exit_code": 0, "commit": "5ff950d", "device": "cpu", "command": "inline Kaggle cells: Zenodo API listing, md5 comparison, hour histogram"}

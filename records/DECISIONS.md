@@ -7,10 +7,21 @@ Each entry: date (Dhaka) — decision — why — evidence.
    Evidence: `runs/2026-12-02_2017_leakage_audit/files/results/audit_gate.json`. To be re-checked once
    ERA5 weather is joined.
 2. **2026-12-03 — Use the Kaggle copy of AeroSonicDB (gray8ed) instead of downloading from Zenodo.**
-   Why: Kaggle notebooks read it directly. Same 1,895 clips and 30 columns as the authors' description.
-   Open: confirm it is v1.1.2 (Zenodo record number still unconfirmed).
+   Why: Kaggle notebooks read it directly. Verified 2026-12-03: all 1,895 wavs, sample_meta.csv and
+   environment_class_mappings.csv are byte-identical to Zenodo record 10215080 (v1.1.2), which is the
+   version to cite. The playbook's record 8371595 is v1.1.1 with identical data files.
+   Evidence: `runs/2026-12-02_2129_zenodo_verify/`.
 3. **2026-12-03 — CNN baseline reproduction runs on GPU.** CPU took 16 min per fold; results are not
    expected to depend on the device beyond floating-point noise.
 4. **2026-12-03 — CNN-MFCC reproduction accepted as matching the published baseline.**
    Why: all three metrics within one published std (largest gap env −0.62). The baseline code is used
    unchanged for the MetaAST-protocol CNN comparison. Evidence: `runs/2026-12-02_2109_cnn_published_gpu/`.
+5. **2026-12-03 — Treat `date`/`time` as local Adelaide time (Australia/Adelaide, DST-aware) for the weather join.**
+   Why: the README does not say; clips span 06:00–23:00 with none 00:00–05:59, matching the YPAD night
+   curfew (23:00–06:00 local). Under UTC the gap would fall in local daytime. Evidence: hour table in
+   `runs/2026-12-02_2129_zenodo_verify/log.txt`.
+6. **2026-12-03 — Keep `hour` in the approved context fields (audit rule followed), but flag it as a risk.**
+   Why: background clips were only recorded 06:00–17:59 while aircraft clips run to 23:00, so hour >= 18
+   implies aircraft by collection design. The audit mean passed (0.581) but `hour`'s worst fold is 0.79
+   and the context group's worst fold 0.84. Plan: report it, and run M2 without `hour` (time/sensor field
+   ablation) as a robustness check.

@@ -35,7 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from metaast import fields as F  # noqa: E402
 
 API = "https://archive-api.open-meteo.com/v1/archive"
-LAT_KEYS = ("lat", "latitude")
+LAT_KEYS = ("lat", "latitude", "lattitude")  # AeroSonicDB locations.json spells it "lattitude"
 LON_KEYS = ("lon", "lng", "long", "longitude")
 ID_KEYS = ("location", "id", "code", "loc", "index", "location_id")
 

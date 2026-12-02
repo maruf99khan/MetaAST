@@ -13,3 +13,6 @@
 - **CNN-MFCC reproduction done on GPU** (run `2026-12-02_2109_cnn_published_gpu`, ~3 min per fold):
   CV 98.90 / test 98.22 / env 90.70 against published 99.14 / 98.60 / 91.32. Reproduction accepted.
 - Next: 16 kHz audio prep and weather fetch, then re-run the audit with weather.
+- **Data verified against Zenodo** (run `2026-12-02_2129_zenodo_verify`): Kaggle copy byte-identical to
+  v1.1.2 (record 10215080). Times are local Adelaide (curfew gap). `hour` leaks partially by collection design
+  (decision 6). Fixed `fetch_weather.py` to read the authors' misspelled `lattitude` key.
