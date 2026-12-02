@@ -1,0 +1,307 @@
+#!/usr/bin/env python
+"""Train and evaluate one variant on one fold with one seed.
+
+Real run (Kaggle):
+  python scripts/train.py --variant ast --fold 1 --seed 0 --meta .../sample_meta.csv \
+      --wav_dir .../aerosonicdb-wav16k --weather .../weather.csv --out runs/ast
+CPU smoke test (synthetic data, tiny random AST, 2 epochs):
+  python scripts/train.py --variant m2 --tiny
+Sanity checks (proposal 6.6): --overfit_one_batch, --shuffle_labels
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import random
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn.functional as Fn
+from torch.utils.data import DataLoader
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from metaast import metrics  # noqa: E402
+from metaast.context import ContextSpec, resolve_fields  # noqa: E402
+from metaast.data import AudioStore, AuxTargets, EvalWindows, TrainCrops, fold_split, is_heldout, load_meta  # noqa: E402
+from metaast.fbank import spec_augment  # noqa: E402
+from metaast.io import git_commit, run_name, write_run  # noqa: E402
+from metaast.models import DEFAULT_CKPT, VARIANTS, MetaAST, build_ast  # noqa: E402
+from metaast.segments import SR  # noqa: E402
+
+
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--variant", required=True, choices=sorted(VARIANTS))
+    p.add_argument("--fold", type=int, default=1)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--meta")
+    p.add_argument("--wav_dir")
+    p.add_argument("--weather", default=None)
+    p.add_argument("--out", default="runs")
+    p.add_argument("--pretrained", default=DEFAULT_CKPT)
+    p.add_argument("--epochs", type=int, default=25)
+    p.add_argument("--warmup", type=int, default=2)
+    p.add_argument("--patience", type=int, default=5)
+    p.add_argument("--bs", type=int, default=16)
+    p.add_argument("--lr_backbone", type=float, default=1e-5)
+    p.add_argument("--lr_new", type=float, default=1e-3)
+    p.add_argument("--wd", type=float, default=0.01)
+    p.add_argument("--lam", type=float, default=0.3, help="M1 auxiliary loss weight (sweep 0.1/0.3/1.0)")
+    p.add_argument("--layers", default="8,9,10,11", help="0-indexed encoder layers to condition, or 'all'")
+    p.add_argument("--fields", default="all", help="context fields/groups: all | sensor,time,weather | names")
+    p.add_argument("--audit_gate", default="results/audit_gate.json",
+                   help="written by scripts/leakage_audit.py; context variants need passed=true")
+    p.add_argument("--ignore_audit_gate", action="store_true",
+                   help="debug only: run a context variant without a passed audit (recorded in the JSON)")
+    p.add_argument("--field_drop", type=float, default=0.2)
+    p.add_argument("--no_gate", action="store_true")
+    p.add_argument("--all_tokens", action="store_true")
+    p.add_argument("--freeze_layers", type=int, default=0, help="freeze the first N encoder layers")
+    p.add_argument("--no_specaug", action="store_true")
+    p.add_argument("--workers", type=int, default=2)
+    p.add_argument("--score_heldout", action="store_true",
+                   help="also score the held-out test split (final configurations only)")
+    p.add_argument("--save_ckpt", action="store_true")
+    p.add_argument("--tiny", action="store_true", help="CPU smoke test on synthetic data")
+    p.add_argument("--overfit_one_batch", action="store_true")
+    p.add_argument("--shuffle_labels", action="store_true")
+    a = p.parse_args(argv)
+    if a.tiny:
+        a.epochs, a.warmup, a.patience, a.bs, a.workers = 2, 1, 2, 4, 0
+        a.layers = "0,1"
+    elif not (a.meta and a.wav_dir):
+        p.error("--meta and --wav_dir are required unless --tiny")
+    return a
+
+
+def seed_all(seed: int) -> None:
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+
+
+def apply_audit_gate(names: list[str], gate_path: str, ignore: bool) -> list[str]:
+    """Rule 6.4: context variants run only after the context-only audit model passes, and only on
+    the fields the audit approved."""
+    p = Path(gate_path)
+    if not p.exists():
+        if ignore:
+            print(f"WARNING: no audit gate at {p}; running context variant anyway (--ignore_audit_gate)")
+            return names
+        raise SystemExit(f"No audit gate at {p}. Run scripts/leakage_audit.py first (or pass --audit_gate).")
+    gate = json.loads(p.read_text())
+    if not gate.get("passed", False) and not ignore:
+        raise SystemExit(f"Audit gate {p} did not pass; context variants are blocked (proposal 6.4).")
+    approved = set(gate.get("approved_context_fields", []))
+    kept = [n for n in names if n in approved] if approved else names
+    dropped = sorted(set(names) - set(kept))
+    if dropped:
+        print(f"Audit gate: dropping fields not approved by the audit: {dropped}")
+    if not kept:
+        raise SystemExit("Audit gate approved none of the requested context fields.")
+    return kept
+
+
+def to_dev(batch: dict, dev) -> dict:
+    return {k: (v.to(dev, non_blocking=True) if torch.is_tensor(v) else v) for k, v in batch.items()}
+
+
+@torch.no_grad()
+def predict(model, loader, dev, split: str, ds: EvalWindows, force_missing: float = 0.0) -> pd.DataFrame:
+    model.eval()
+    rows = []
+    for batch in loader:
+        b = to_dev(batch, dev)
+        with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+            logit = model(b["x"], b["ctx_val"], b["ctx_miss"], force_missing)["logit"]
+        prob = torch.sigmoid(logit.float()).cpu().numpy()
+        for c, s, yv, pv in zip(batch["clip"].tolist(), batch["start"].tolist(), batch["y"].tolist(), prob):
+            rows.append((split, ds.files[c], s / SR, int(yv), float(pv)))
+    return pd.DataFrame(rows, columns=["split", "filename", "window_start", "label", "score"])
+
+
+def clip_scores(seg: pd.DataFrame) -> pd.DataFrame:
+    g = seg.groupby("filename", sort=False)
+    return pd.DataFrame({"label": g["label"].first(), "score": g["score"].mean(), "score_max": g["score"].max()})
+
+
+def main(argv=None):
+    a = parse_args(argv)
+    seed_all(a.seed)
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    spec_v = VARIANTS[a.variant]
+    name = run_name(a.variant, a.fold, a.seed)
+
+    if a.tiny:
+        tmp = tempfile.mkdtemp(prefix="metaast_tiny_")
+        from metaast.tiny import make_tiny_dataset
+
+        a.meta, a.weather, a.wav_dir = make_tiny_dataset(tmp, seed=a.seed)
+        if a.out == "runs":
+            a.out = str(Path(tmp) / "runs" / a.variant)
+
+    df = load_meta(a.meta, a.weather)
+    train_df, val_df, test_df = fold_split(df, a.fold)
+    if a.shuffle_labels:
+        train_df = train_df.assign(y=np.random.default_rng(a.seed).permutation(train_df["y"].to_numpy()))
+    print(f"[{name}] clips train/val/test = {len(train_df)}/{len(val_df)}/{len(test_df)}  device={dev}")
+
+    ctx = None
+    if spec_v["cond"] != "none":
+        names = resolve_fields(a.fields)
+        if not a.tiny:
+            names = apply_audit_gate(names, a.audit_gate, a.ignore_audit_gate)
+        ctx = ContextSpec.fit(train_df, names)
+        print(f"[{name}] context fields: {ctx.names}")
+    aux = AuxTargets(train_df) if spec_v["aux"] else None
+
+    audio = AudioStore(a.wav_dir)
+    ds_tr = TrainCrops(train_df, audio, ctx, aux, seed=a.seed)
+    ds_va = EvalWindows(val_df, audio, ctx, None)
+    ds_te = EvalWindows(test_df, audio, ctx, None)
+    dl = dict(num_workers=a.workers, pin_memory=dev.type == "cuda", persistent_workers=a.workers > 0)
+    g = torch.Generator().manual_seed(a.seed)
+    tr_loader = DataLoader(ds_tr, batch_size=a.bs, shuffle=True, drop_last=len(ds_tr) > a.bs, generator=g, **dl)
+    va_loader = DataLoader(ds_va, batch_size=a.bs * 2, **dl)
+    te_loader = DataLoader(ds_te, batch_size=a.bs * 2, **dl)
+
+    ast = build_ast(None if a.tiny else a.pretrained, tiny=a.tiny)
+    n_layers = ast.config.num_hidden_layers
+    layers = list(range(n_layers)) if a.layers == "all" else [int(x) for x in a.layers.split(",")]
+    model = MetaAST(
+        ast, aux=spec_v["aux"], cond=spec_v["cond"],
+        ctx_kinds=ctx.kinds if ctx else None,
+        ctx_levels=[ctx.n_levels(n) for n in ctx.names] if ctx else None,
+        layers=layers, gate=not a.no_gate, all_tokens=a.all_tokens, field_drop=a.field_drop,
+    ).to(dev)
+    for l in range(a.freeze_layers):
+        for p in model.backbone.layers[l].parameters():
+            p.requires_grad_(False)
+
+    opt = torch.optim.AdamW([
+        {"params": [p for p in model.backbone_parameters() if p.requires_grad], "lr": a.lr_backbone},
+        {"params": model.new_parameters(), "lr": a.lr_new},
+    ], weight_decay=a.wd)
+    steps_per_epoch = max(1, len(tr_loader))
+    total, warm = a.epochs * steps_per_epoch, a.warmup * steps_per_epoch
+
+    def lr_lambda(step):
+        if step < warm:
+            return (step + 1) / max(1, warm)
+        return 0.5 * (1 + math.cos(math.pi * (step - warm) / max(1, total - warm)))
+
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda)
+    scaler = torch.amp.GradScaler("cuda", enabled=dev.type == "cuda")
+    n_pos = int(train_df["y"].sum())
+    pos_weight = torch.tensor((len(train_df) - n_pos) / max(1, n_pos), device=dev)
+
+    def step(batch):
+        b = to_dev(batch, dev)
+        x = b["x"] if a.no_specaug or a.overfit_one_batch else spec_augment(b["x"])
+        with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+            out = model(x, b["ctx_val"], b["ctx_miss"])
+            loss = Fn.binary_cross_entropy_with_logits(out["logit"].float(), b["y"], pos_weight=pos_weight)
+            if model.aux is not None:
+                loss = loss + a.lam * model.aux.loss({k: v.float() for k, v in out["aux"].items()}, b)
+        opt.zero_grad(set_to_none=True)
+        scaler.scale(loss).backward()
+        scaler.step(opt)
+        scaler.update()
+        return float(loss.detach())
+
+    if a.overfit_one_batch:
+        batch = next(iter(tr_loader))
+        model.train()
+        for i in range(200 if not a.tiny else 30):
+            loss = step(batch)
+            if i % 10 == 0:
+                print(f"[overfit] step {i} loss {loss:.4f}")
+        print(f"[overfit] final loss {loss:.4f} (should approach 0)")
+        return
+
+    history, best_ap, best_epoch, best_state, bad = [], -1.0, -1, None, 0
+    for epoch in range(a.epochs):
+        ds_tr.set_epoch(epoch)
+        model.train()
+        t0, losses = time.time(), []
+        for batch in tr_loader:
+            losses.append(step(batch))
+            sched.step()
+        train_time = time.time() - t0
+        seg = predict(model, va_loader, dev, "val", ds_va)
+        clips = clip_scores(seg)
+        val_ap = metrics.average_precision(clips["label"], clips["score"])
+        rec = {"epoch": epoch, "loss": float(np.mean(losses)), "val_ap": val_ap,
+               "epoch_sec": train_time, "gates": model.gate_values()}
+        history.append(rec)
+        print(f"[{name}] epoch {epoch:2d} loss {rec['loss']:.4f} val_AP {val_ap:.4f} "
+              f"time {train_time:.0f}s gates {rec['gates']}", flush=True)
+        if val_ap > best_ap:
+            best_ap, best_epoch, bad = val_ap, epoch, 0
+            best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+        else:
+            bad += 1
+            if bad >= a.patience:
+                print(f"[{name}] early stop at epoch {epoch}")
+                break
+
+    model.load_state_dict(best_state)
+    seg_va = predict(model, va_loader, dev, "val", ds_va)
+    seg_te = predict(model, te_loader, dev, "test", ds_te)
+    cl_va, cl_te = clip_scores(seg_va), clip_scores(seg_te)
+    thr_clip = metrics.best_f1_threshold(cl_va["label"], cl_va["score"])
+    thr_seg = metrics.best_f1_threshold(seg_va["label"], seg_va["score"])
+
+    summary = {
+        "name": name, "variant": a.variant, "fold": a.fold, "val_fold": a.fold % 5 + 1, "seed": a.seed,
+        "commit": git_commit(), "args": vars(a), "tiny": a.tiny,
+        "n_train": len(train_df), "n_val": len(val_df), "n_test": len(test_df),
+        "context_fields": ctx.names if ctx else [],
+        "best_epoch": best_epoch, "epoch_sec_mean": float(np.mean([h["epoch_sec"] for h in history])),
+        "history": history,
+        "threshold": {"clip": thr_clip, "segment": thr_seg},
+        "val": {"clip": metrics.summary(cl_va["label"], cl_va["score"], thr_clip)},
+        "test_fold": {
+            "clip": metrics.summary(cl_te["label"], cl_te["score"], thr_clip),
+            "clip_max": metrics.summary(cl_te["label"], cl_te["score_max"], thr_clip),
+            "segment": metrics.summary(seg_te["label"], seg_te["score"], thr_seg),
+        },
+        "gates": model.gate_values(),
+    }
+    preds = [seg_va, seg_te]
+
+    if spec_v["cond"] != "none":  # missing-context robustness (0 / 50 / 100 % of fields missing)
+        rob = {}
+        for frac in (0.0, 0.5, 1.0):
+            torch.manual_seed(a.seed)
+            c = clip_scores(predict(model, te_loader, dev, "test", ds_te, force_missing=frac))
+            rob[str(frac)] = metrics.average_precision(c["label"], c["score"])
+        summary["missing_robustness_clip_ap"] = rob
+
+    if a.score_heldout:
+        ho_df = df[is_heldout(df)].reset_index(drop=True)
+        ds_ho = EvalWindows(ho_df, audio, ctx, None)
+        seg_ho = predict(model, DataLoader(ds_ho, batch_size=a.bs * 2, **dl), dev, "heldout", ds_ho)
+        cl_ho = clip_scores(seg_ho)
+        summary["heldout"] = {"n": len(ho_df), "clip": metrics.summary(cl_ho["label"], cl_ho["score"], thr_clip)}
+        preds.append(seg_ho)
+
+    jp, pp = write_run(a.out, name, summary, pd.concat(preds, ignore_index=True))
+    if a.save_ckpt:
+        torch.save(best_state, Path(a.out) / f"{name}.pt")
+    t = summary["test_fold"]["clip"]
+    print(f"[{name}] best epoch {best_epoch}  val AP {best_ap:.4f}  test-fold clip AP {t['ap']:.4f}  "
+          f"ROC-AUC {t['roc_auc']:.4f}  -> {jp}")
+    return summary
+
+
+if __name__ == "__main__":
+    main()

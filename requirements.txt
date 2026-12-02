@@ -1,0 +1,11 @@
+# Kaggle images already ship torch/torchaudio; pin exact versions before submission (playbook section 7).
+torch>=2.1
+torchaudio>=2.1
+transformers>=4.40
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+scikit-learn>=1.3
+soundfile>=0.12
+requests>=2.31
+pytest>=7
