@@ -1,0 +1,2 @@
+run_id,name,started_utc,minutes,exit_code,commit,device,command,note
+2026-12-02_2108_smoke,smoke,2026-12-02T21:08:16+00:00,0.0,0,8dcb42e,cpu,"python3 -c print('hello'); import sys; print('err', file=sys.stderr)",test
