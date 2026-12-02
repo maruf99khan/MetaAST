@@ -1,0 +1,45 @@
+# Findings for the paper
+
+## Data (from the leakage audit split checks, run 2026-12-02_2017_leakage_audit)
+
+- 1,895 clips: folds 1–5 hold 279 / 222 / 328 / 300 / 350 clips (104 / 100 / 108 / 103 / 111 aircraft);
+  held-out test holds 416 (99 aircraft).
+- 29 recording sessions; no session appears in more than one fold or split. No duplicate filenames.
+- Test dates (from 2023-05-03) all come after training dates (to 2023-05-02).
+- Clip durations: background 8–10 s (median 10); aircraft 18–60 s (median 53). No clip is shorter than 5 s.
+- **Aircraft identity crosses folds**: 140 of 301 aircraft (hex_id) appear in more than one fold/split,
+  covering 449 aircraft clips; 60 of the 84 test aircraft also appear in training. The official split is by
+  session, not by airframe. Report as a limitation; consider an airframe-grouped split as a robustness check.
+- Columns `session` and `hex_id` exist in the real `sample_meta.csv` (30 columns).
+
+## Leakage audit (no weather)
+
+| Group | Class | Val ROC-AUC | Test ROC-AUC | Verdict |
+|---|---|---|---|---|
+| duration only | B | 1.000 | 1.000 | leaks label |
+| all artefacts | B | 1.000 | 1.000 | leaks label |
+| aircraft fields | A | 1.000 | 1.000 | leaks label |
+| context (mic, location, hour, month) | C | 0.581 ± 0.145 | 0.582 | pass |
+| hour alone | C | 0.628 (max fold 0.792) | 0.614 | low |
+
+The context group's worst fold reaches 0.838, driven by `hour`; the mean passes the 0.70 gate.
+
+## Environment test set (run 2026-12-02_2021_env_inspect)
+
+Six 1-hour recordings at 22.05 kHz, 720 five-second segments each, labels match audio exactly.
+4,320 segments; 519 marked ignore; 3,801 scored, of which 762 (20.0%) aircraft.
+
+## CNN-MFCC baseline, published protocol
+
+**Reproduced** (run 2026-12-02_2109_cnn_published_gpu, seed 0, 5 fold models, segment-level AP, population std):
+
+| | Ours | Published | Difference |
+|---|---|---|---|
+| CV AP | 98.90 ± 0.60 | 99.14 ± 0.63 | −0.24 |
+| Test AP | 98.22 ± 0.50 | 98.60 ± 0.51 | −0.38 |
+| Env AP | 90.70 ± 2.35 | 91.32 ± 1.82 | −0.62 |
+
+All three are within one published standard deviation, so the PyTorch port matches the authors' Keras
+baseline. Per-fold env AP: 93.89 / 88.70 / 92.44 / 91.00 / 87.48. The ~7.5-point drop from test to env AP
+(clean clips vs. continuous real-world audio) is the gap the paper targets.
+Device check: fold 1 on CPU gave 99.61 / 98.52 / 93.90 vs. 99.59 / 98.64 / 93.89 on GPU.

@@ -9,3 +9,6 @@ runs/
 data/
 .ipynb_checkpoints/
 # small result files under results/ ARE committed (playbook section 6)
+
+# records/ is the lab notebook: always committed
+!records/runs/

@@ -1,0 +1,5 @@
+loaded 1895 clips; columns: train_test, fold, filename, date, time, location, mic, class, subclass, altitude, hex_id, session, offset, duration, file_length, reg, airframe, engtype, engnum, shortdesc, typedesig, manu, model, engmanu, engmodel, engfamily, fueltype, propmanu, propmodel, mtow, hour, month, filename_hex
+(table: see files/results/leakage_audit.csv)
+hex_ids in more than one fold/split: 140 of 301
+context gate: PASS; approved fields: ['mic', 'location', 'hour', 'month']
+exit code: 0

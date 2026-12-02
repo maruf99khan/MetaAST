@@ -2,6 +2,10 @@
 
 Update every week: what ran, what is next, open problems.
 
+## 2026-12-03
+- Leakage audit on real data: gate PASS (context ROC-AUC 0.581); env set verified; CNN reproduction running on GPU.
+- Added `scripts/record.py` and `records/` so every run, decision and finding is kept for the paper.
+
 ## 2026-12-02
 - Starter code: AST variants (ast, m1, m2, film, late, m1m2), fold protocol, metrics, statistics.
   `--tiny` smoke test passes for all six variants on CPU; 14 unit tests pass.

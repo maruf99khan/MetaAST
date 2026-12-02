@@ -1,0 +1,3 @@
+train segments 7382 (folds ['1', '2', '3', '4', '5']), test segments 1725, device cpu
+seed 0 fold 1: CV AP 99.61  test AP 98.52  env AP 93.90  (972s)
+[stopped by user after fold 1 to rerun on GPU]
