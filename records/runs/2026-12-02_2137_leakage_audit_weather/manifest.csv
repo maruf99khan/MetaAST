@@ -1,0 +1,5 @@
+source,stored_as,bytes,sha256,where
+results/.gitkeep,,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,kaggle-output only
+results/audit_gate.json,files/results/audit_gate.json,3226,ca3256c2d03d9cff2f791fe5cd418fe67e5f50127b81d4781852954d80f012a0,github
+results/leakage_audit.csv,files/results/leakage_audit.csv,1949,3984cda15573e8e5c6cb37b762c724257f24a4f6b5cd747df2aa603bc81cdb62,github
+results/leakage_audit_folds.csv,files/results/leakage_audit_folds.csv,13855,67dc1cde413fc0c6fceec55d82e0c4961b0cfc98979173d1c7f0cbef0d7817ca,github

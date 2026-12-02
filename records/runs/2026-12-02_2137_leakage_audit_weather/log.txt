@@ -1,0 +1,22 @@
+loaded 1895 clips; columns: train_test, fold, filename, date, time, location, mic, class, subclass, altitude, hex_id, session, offset, duration, file_length, reg, airframe, engtype, engnum, shortdesc, typedesig, manu, model, engmanu, engmodel, engfamily, fueltype, propmanu, propmodel, mtow, hour, month, filename_hex
+weather joined: 1895/1895 clips matched
+                     group class  val_roc_auc  test_roc_auc  test_ap                                verdict
+             duration_only     B        1.000         1.000    1.000 leaks label (expected; never an input)
+           artefacts_all_B     B        1.000         1.000    1.000 leaks label (expected; never an input)
+         aircraft_fields_A     A        1.000         1.000    1.000 leaks label (expected; never an input)
+                 context_C     C        0.575         0.556    0.495                                   pass
+                  sensor_C     C        0.503         0.501    0.364                                    low
+                    time_C     C        0.580         0.593    0.536                                    low
+                 weather_C     C        0.511         0.535    0.436                                    low
+                 field_mic     C        0.500         0.500    0.363                                    low
+            field_location     C        0.503         0.501    0.363                                    low
+                field_hour     C        0.628         0.614    0.540                                    low
+               field_month     C        0.510         0.510    0.379                                    low
+      field_temperature_2m     C        0.488         0.469    0.384                                    low
+field_relative_humidity_2m     C        0.494         0.482    0.363                                    low
+      field_wind_speed_10m     C        0.574         0.570    0.420                                    low
+  field_wind_direction_10m     C        0.481         0.499    0.389                                    low
+       field_precipitation     C        0.458         0.459    0.349                                    low
+
+hex_ids in more than one fold/split: 140 of 301
+context gate: PASS; approved fields: ['mic', 'location', 'hour', 'month', 'temperature_2m', 'relative_humidity_2m', 'wind_speed_10m', 'wind_direction_10m', 'precipitation']

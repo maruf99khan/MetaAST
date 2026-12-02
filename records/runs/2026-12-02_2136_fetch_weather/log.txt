@@ -1,0 +1,4 @@
+location 0: (-34.85364, 138.67517) 2022-12-08..2023-05-23
+location 1: (-34.96092, 138.51311) 2023-03-01..2023-03-01
+location 2: (-34.96428, 138.51011) 2023-04-24..2023-05-09
+wrote 696 hourly rows to /kaggle/working/weather.csv; clip hours covered 128/128; rows with NaN values 0
