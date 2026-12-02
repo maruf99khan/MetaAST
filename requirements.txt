@@ -7,5 +7,6 @@ pandas>=2.0
 scipy>=1.10
 scikit-learn>=1.3
 soundfile>=0.12
+librosa>=0.10            # CNN-MFCC baseline (22.05 kHz MFCC, as published)
 requests>=2.31
 pytest>=7
