@@ -64,3 +64,8 @@ no NaN. Audit:
 | wind_speed_10m alone | 0.574 (0.752) | 0.570 | low |
 
 16 kHz audio: 1,895 clips written by prepare_audio.py, none shorter than 5 s, durations 8–60 s (median 10).
+
+## hex_id overlap across folds (2026-12-03)
+- Official folds are grouped by recording session, not aircraft. 301 aircraft ids; 140 appear in more than one fold (fold counts 1:161, 2:79, 3:49, 4:9, 5:3).
+- Detection (aircraft vs background): acceptable, keep official folds.
+- Engine-type head (M1): must ALSO be evaluated on hex_id-grouped folds, as the playbook says; official folds alone would be optimistic.
