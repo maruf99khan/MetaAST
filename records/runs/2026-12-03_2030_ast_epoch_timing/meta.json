@@ -1,0 +1,42 @@
+{
+  "name": "ast_epoch_timing",
+  "run_id": "2026-12-03_2030_ast_epoch_timing",
+  "note": "",
+  "command": "python scripts/train.py --variant ast --fold 1 --seed 0 --epochs 2 --meta /kaggle/working/data/sample_meta.csv --wav_dir /kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/wav16k --weather /kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/weather.csv --out /kaggle/working/runs/ast_time",
+  "started_utc": "2026-12-03T20:30:21+00:00",
+  "env": {
+    "commit": "6c5271e",
+    "branch": "main",
+    "dirty_files": [],
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "kaggle": true,
+    "torch": "2.11.0+cu130",
+    "cuda": true,
+    "gpus": [
+      "Tesla T4",
+      "Tesla T4"
+    ],
+    "packages": {
+      "numpy": "2.1.3",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.6.1",
+      "librosa": "0.11.0",
+      "torchaudio": "2.11.0+cu130",
+      "transformers": "5.20.2",
+      "scipy": "1.16.3"
+    },
+    "kaggle_inputs": [
+      "datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb",
+      "datasets/maruf99khan/aerosonicdb-prepared"
+    ]
+  },
+  "exit_code": 0,
+  "minutes": 11.86,
+  "ended_utc": "2026-12-03T20:42:14+00:00",
+  "collected": {
+    "github": 2,
+    "kaggle_output_only": 0
+  }
+}

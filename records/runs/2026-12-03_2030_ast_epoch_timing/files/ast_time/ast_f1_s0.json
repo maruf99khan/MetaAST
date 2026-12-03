@@ -1,0 +1,101 @@
+{
+  "name": "ast_f1_s0",
+  "variant": "ast",
+  "fold": 1,
+  "val_fold": 2,
+  "seed": 0,
+  "commit": "6c5271e",
+  "args": {
+    "variant": "ast",
+    "fold": 1,
+    "seed": 0,
+    "meta": "/kaggle/working/data/sample_meta.csv",
+    "wav_dir": "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/wav16k",
+    "weather": "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/weather.csv",
+    "out": "/kaggle/working/runs/ast_time",
+    "pretrained": "MIT/ast-finetuned-audioset-10-10-0.4593",
+    "epochs": 2,
+    "warmup": 2,
+    "patience": 5,
+    "bs": 16,
+    "lr_backbone": 1e-05,
+    "lr_new": 0.001,
+    "wd": 0.01,
+    "lam": 0.3,
+    "layers": "8,9,10,11",
+    "fields": "all",
+    "audit_gate": "results/audit_gate.json",
+    "ignore_audit_gate": false,
+    "field_drop": 0.2,
+    "no_gate": false,
+    "all_tokens": false,
+    "freeze_layers": 0,
+    "no_specaug": false,
+    "workers": 2,
+    "score_heldout": false,
+    "save_ckpt": false,
+    "tiny": false,
+    "overfit_one_batch": false,
+    "shuffle_labels": false
+  },
+  "tiny": false,
+  "n_train": 978,
+  "n_val": 222,
+  "n_test": 279,
+  "context_fields": [],
+  "best_epoch": 1,
+  "epoch_sec_mean": 121.02383875846863,
+  "history": [
+    {
+      "epoch": 0,
+      "loss": 0.4535699731013814,
+      "val_ap": 0.9995048916656372,
+      "epoch_sec": 210.644677400589,
+      "gates": {}
+    },
+    {
+      "epoch": 1,
+      "loss": 0.14961845412483957,
+      "val_ap": 1.0,
+      "epoch_sec": 31.403000116348267,
+      "gates": {}
+    }
+  ],
+  "threshold": {
+    "clip": 0.8440084340779678,
+    "segment": 0.6124255657196045
+  },
+  "val": {
+    "clip": {
+      "ap": 1.0,
+      "roc_auc": 1.0,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 1.0,
+      "fnr": 0.0
+    }
+  },
+  "test_fold": {
+    "clip": {
+      "ap": 0.9907207311283831,
+      "roc_auc": 0.9927472527472527,
+      "fnr_at_5fpr": 0.04807692307692308,
+      "macro_f1": 0.7686567164179104,
+      "fnr": 0.5
+    },
+    "clip_max": {
+      "ap": 0.995420247347659,
+      "roc_auc": 0.9968131868131869,
+      "fnr_at_5fpr": 0.028846153846153848,
+      "macro_f1": 0.9806424755429126,
+      "fnr": 0.04807692307692308
+    },
+    "segment": {
+      "ap": 0.9895035258698035,
+      "roc_auc": 0.9557213022733652,
+      "fnr_at_5fpr": 0.13359528487229863,
+      "macro_f1": 0.7941254265769082,
+      "fnr": 0.2131630648330059
+    }
+  },
+  "gates": {}
+}
