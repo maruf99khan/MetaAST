@@ -50,3 +50,49 @@ def test_engtype_targets_cover_real_values():
     enc = AuxTargets(df).encode(df)
     assert enc["engtype"].tolist() == [0, 1, 2, -1, 0, -1]  # turboshaft ignored, background never supervised
     assert enc["engnum"].tolist() == [1, 1, 0, 1, 0, -1]
+
+
+def test_hex_grouped_folds_separate_airframes(tmp_path):
+    import pandas as pd
+
+    from metaast.data import hex_grouped_folds, is_heldout
+    from tests.synth import make_meta
+
+    p = tmp_path / "m.csv"
+    make_meta(n_sessions=60, per_session=12).to_csv(p, index=False)
+    df = load_meta(str(p))
+    hx = hex_grouped_folds(df)
+    cv = hx[~is_heldout(hx)]
+    ac = cv[cv["y"] == 1]
+    per_hex = ac.groupby(F.HEX_ID)[F.FOLD].nunique()
+    assert (per_hex == 1).all(), "an airframe appears in two folds"
+    # the official scheme does mix airframes (this is the leak being checked)
+    off = df[~is_heldout(df)]
+    assert (off[off["y"] == 1].groupby(F.HEX_ID)[F.FOLD].nunique() > 1).any()
+    # background rows and the held-out split keep their folds
+    pd.testing.assert_series_equal(F.fold_of(hx)[df["y"] == 0].reset_index(drop=True),
+                                   F.fold_of(df)[df["y"] == 0].reset_index(drop=True))
+    assert (hx[is_heldout(hx)][F.FOLD].astype(str) == df[is_heldout(df)][F.FOLD].astype(str)).all()
+    counts = ac[F.FOLD].value_counts()
+    assert counts.min() > 0.5 * counts.max()  # reasonably balanced
+    for k in range(1, 6):
+        tr, va, te = fold_split(hx, k, check_sessions=False)
+        assert not set(tr[F.HEX_ID].dropna()) & set(te[F.HEX_ID].dropna())
+
+
+def test_engtype_eval_macro_f1():
+    import pandas as pd
+
+    from metaast.data import AuxTargets
+    import sys
+    sys.path.insert(0, "scripts")
+    import train
+
+    clips = pd.DataFrame({"filename": ["a", "b", "c", "d"], "y": [1, 1, 1, 0],
+                          "engtype": ["turbofan", "turboprop", "piston", "turbofan"],
+                          "engnum": [2, 2, 1, 2], "altitude": [3000, 3100, 3200, 3000], "mtow": [7e4, 2e4, 1e3, 7e4]})
+    seg = pd.DataFrame({"filename": ["a", "a", "b", "c", "d"], "label": [1, 1, 1, 1, 0],
+                        "eng_0": [0.9, 0.7, 0.2, 0.1, 0.5], "eng_1": [0.05, 0.2, 0.7, 0.8, 0.3], "eng_2": [0.05, 0.1, 0.1, 0.1, 0.2]})
+    r = train.engtype_eval(seg, clips, AuxTargets(clips))
+    assert r["n_clips"] == 3 and r["classes"] == {"jet": 1, "turboprop": 1, "piston": 1}
+    assert abs(r["accuracy"] - 2 / 3) < 1e-9  # clip c (piston) predicted turboprop
