@@ -1,0 +1,16 @@
+[ast_f1_s2] clips train/val/test = 978/222/279  device=cuda
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2700.10it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+[ast_f1_s2] epoch  0 loss 0.9641 val_AP 0.8247 time 27s gates {}
+[ast_f1_s2] best epoch 0  val AP 0.8247  test-fold clip AP 0.6961  ROC-AUC 0.7950  -> /kaggle/working/runs/shuf/ast_f1_s2.json
