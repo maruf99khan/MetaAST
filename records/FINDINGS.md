@@ -107,3 +107,26 @@ Test-fold clip AP 0.9854, ROC-AUC 0.9893 (AST audio-only fold 1: 0.9907 / 0.9927
 One fold, one seed: the 0.005 AP difference is inside seed noise, no conclusion. M2 failed to start because
 `results/audit_gate.json` was not in the repo (fresh clone); the gate file from run 2026-12-02_2137_leakage_audit_weather
 was committed to `results/` (all nine fields approved).
+
+## Environmental test set: AST audio-only vs CNN-MFCC (seed 0, 5 folds, runs 2026-12-08_*ast_env_s0_f1..f5, commit with --score_env)
+Segment-level AP on 3,801 scored 5-s segments (ignore dropped), best-epoch model of each fold.
+
+| Fold | AST env AP | CNN env AP | Difference |
+|---|---|---|---|
+| 1 | 96.97 | 93.89 | +3.08 |
+| 2 | 97.39 | 88.70 | +8.69 |
+| 3 | 96.08 | 92.44 | +3.64 |
+| 4 | 95.42 | 91.00 | +4.42 |
+| 5 | 94.97 | 87.48 | +7.49 |
+| mean ± std | **96.17 ± 0.91** | 90.70 ± 2.35 | **+5.46** |
+
+AST env ROC-AUC 98.33 ± 0.47; FNR at 5% FPR 7.4 ± 2.3 %. AST wins on every fold and its fold-to-fold spread is
+smaller. Hardest recording is 5_AUDIO (AP 0.84 to 0.94 across folds); recordings 1, 2 are ~0.99.
+Caveats: one seed (3-seed corrected t-test still to do, RQ1 needs CIs); CNN and AST use the same fold models' splits but
+different pipelines; env AP uses no threshold. Possible aircraft in "background" labels (see listening check) can only
+lower AP on both models. AST clean-clip numbers (CV 99.68) hid this gap: the environmental set is where models differ.
+
+## M2, fold 1 (2026-12-08): gates ignore the context
+Gate values tanh(alpha) stayed within [-0.01, 0.01] on all four conditioned layers over 6 epochs; test-fold clip AP
+0.9835 vs 0.9907 (AST), 0.9854 (M1). Healthy training; the model chose not to use the nine context fields. Per the
+playbook this is reportable, not a bug. Needs 5 folds x 3 seeds and the env set before any claim.

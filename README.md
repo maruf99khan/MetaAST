@@ -30,8 +30,9 @@ Zenodo record 10215080, 1,895 clips, 22.05 kHz, 5 session-grouped folds plus a h
 | CNN-MFCC baseline, published protocol | reproduced: CV AP 98.90, test 98.22, env 90.70 | `records/runs/2026-12-02_2109_cnn_published_gpu/` |
 | AST, fold 1, 2 epochs (timing) | test-fold clip AP 0.9907, 31 s/epoch on T4 | `records/runs/2026-12-03_2030_ast_epoch_timing/` |
 | AST, 5 folds, seed 0 (audio only, 5-s windows, clip score = mean) | test-fold clip AP 99.68 ± 0.38, segment AP 99.60 ± 0.39; held-out test split clip AP 99.99 ± 0.02 (not directly comparable to the CNN's segment-level test AP) | `records/runs/2026-12-08_15*_ast_s0_f*/` |
-| AST on the environmental set | not scored yet (needs `--score_env` in train.py) | n/a |
-| AST seeds 1-2, M1, M2, FiLM, late fusion, PaSST, EfficientAT | in progress | `records/JOURNAL.md` |
+| AST on the environmental set (5 folds, seed 0) | **env AP 96.17 ± 0.91** vs CNN 90.70 ± 2.35 (+5.5 AP, better on every fold) | `records/runs/2026-12-08_*ast_env_s0_f*/` |
+| M1 / M2, fold 1 only, seed 0 | test-fold clip AP 0.9854 / 0.9835 (AST 0.9907); M2 gates stay near 0 | `records/runs/2026-12-08_*m1_s0_f1`, `*m2_s0_f1` |
+| AST seeds 1-2, M1/M2 on 5 folds and env set, FiLM, late fusion, PaSST, EfficientAT | not started | `records/JOURNAL.md` |
 
 Every run is recorded under `records/` (command, git commit, environment, log, small result files).
 

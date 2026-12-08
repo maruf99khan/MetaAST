@@ -26,3 +26,8 @@
   `listening_50_background.md`). Decision 8 added. Next: label-shuffle leakage check (AST fold 1, 1 epoch), save datasets.
 - AST audio-only 5 folds seed 0 done on Kaggle (~45 min total). Test-fold clip AP 99.68 ± 0.38. See FINDINGS.md. Next: M1 and M2
   fold 1, then environmental-set scoring in train.py (`--score_env`), shuffle-labels repeat with seeds 1 and 2.
+
+## 2026-12-08 (Dhaka), evening — first real results
+- Shuffle-labels check inconclusive (decision 9). AST 5-fold seed 0 done: CV clip AP 99.68 ± 0.38.
+- Added `--score_env`; AST env AP 96.17 ± 0.91 vs CNN 90.70 ± 2.35 (all five folds better). M1 and M2 ran on fold 1 only.
+- Next: shuffle repeat seeds 1, 2; AST seeds 1, 2 with env; M1/M2 5 folds with env; then FiLM, late fusion, PaSST, EfficientAT.
