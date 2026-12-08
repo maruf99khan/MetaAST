@@ -24,3 +24,5 @@
 ## 2026-12-08 (Dhaka) — Listening check
 - gonzo listened to 50 random background clips (seed 0). 5 may contain aircraft (see FINDINGS.md and
   `listening_50_background.md`). Decision 8 added. Next: label-shuffle leakage check (AST fold 1, 1 epoch), save datasets.
+- AST audio-only 5 folds seed 0 done on Kaggle (~45 min total). Test-fold clip AP 99.68 ± 0.38. See FINDINGS.md. Next: M1 and M2
+  fold 1, then environmental-set scoring in train.py (`--score_env`), shuffle-labels repeat with seeds 1 and 2.
