@@ -29,7 +29,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from metaast import envset, metrics  # noqa: E402
 from metaast.context import ContextSpec, resolve_fields  # noqa: E402
-from metaast.data import AudioStore, AuxTargets, EvalWindows, TrainCrops, fold_split, is_heldout, load_meta  # noqa: E402
+from metaast.data import (ENGTYPE_CLASSES, AudioStore, AuxTargets, EvalWindows, TrainCrops, fold_split,  # noqa: E402
+                          hex_grouped_folds, is_heldout, load_meta)
 from metaast.fbank import logmel, spec_augment  # noqa: E402
 from metaast.io import git_commit, run_name, write_run  # noqa: E402
 from metaast.models import DEFAULT_CKPT, VARIANTS, MetaAST, build_ast  # noqa: E402
@@ -72,6 +73,8 @@ def parse_args(argv=None):
                    help="also score the environmental test set (final configurations only; needs --data_dir)")
     p.add_argument("--data_dir", default="/kaggle/working/data",
                    help="folder holding env_audio/ and environment_class_mappings.csv (used by --score_env)")
+    p.add_argument("--fold_scheme", choices=["official", "hex"], default="official",
+                   help="official = session-grouped folds; hex = aircraft clips regrouped by hex_id (no airframe in two folds)")
     p.add_argument("--save_ckpt", action="store_true")
     p.add_argument("--tiny", action="store_true", help="CPU smoke test on synthetic data")
     p.add_argument("--overfit_one_batch", action="store_true")
@@ -125,11 +128,36 @@ def predict(model, loader, dev, split: str, ds: EvalWindows, force_missing: floa
     for batch in loader:
         b = to_dev(batch, dev)
         with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
-            logit = model(b["x"], b["ctx_val"], b["ctx_miss"], force_missing)["logit"]
-        prob = torch.sigmoid(logit.float()).cpu().numpy()
-        for c, s, yv, pv in zip(batch["clip"].tolist(), batch["start"].tolist(), batch["y"].tolist(), prob):
-            rows.append((split, ds.files[c], s / SR, int(yv), float(pv)))
-    return pd.DataFrame(rows, columns=["split", "filename", "window_start", "label", "score"])
+            out = model(b["x"], b["ctx_val"], b["ctx_miss"], force_missing)
+        prob = torch.sigmoid(out["logit"].float()).cpu().numpy()
+        eng = torch.softmax(out["aux"]["engtype"].float(), -1).cpu().numpy() if "aux" in out else None
+        for i, (c, s, yv, pv) in enumerate(zip(batch["clip"].tolist(), batch["start"].tolist(), batch["y"].tolist(), prob)):
+            row = (split, ds.files[c], s / SR, int(yv), float(pv))
+            rows.append(row + tuple(float(v) for v in eng[i]) if eng is not None else row)
+    cols = ["split", "filename", "window_start", "label", "score"]
+    if rows and len(rows[0]) > len(cols):
+        cols += [f"eng_{k}" for k in range(len(rows[0]) - len(cols))]
+    return pd.DataFrame(rows, columns=cols)
+
+
+def engtype_eval(seg: pd.DataFrame, clips: pd.DataFrame, aux: AuxTargets) -> dict:
+    """Engine-type head on aircraft clips (mean softmax over windows): macro-F1 over the classes present, accuracy."""
+    from sklearn.metrics import accuracy_score, f1_score
+
+    cols = [c for c in seg.columns if c.startswith("eng_")]
+    if not cols:
+        return {}
+    target = dict(zip(clips["filename"], aux.encode(clips)["engtype"]))
+    g = seg[seg["label"] == 1].groupby("filename")[cols].mean()
+    y = np.array([target[f] for f in g.index])
+    keep = y >= 0
+    if not keep.any():
+        return {}
+    y, pred = y[keep], g.to_numpy()[keep].argmax(1)
+    present = sorted(set(y.tolist()))
+    return {"macro_f1": float(f1_score(y, pred, labels=present, average="macro", zero_division=0)),
+            "accuracy": float(accuracy_score(y, pred)), "n_clips": int(len(y)),
+            "classes": {ENGTYPE_CLASSES[k]: int((y == k).sum()) for k in present}}
 
 
 def make_env_predict_fn(model, dev, n_ctx: int):
@@ -170,7 +198,9 @@ def main(argv=None):
             a.out = str(Path(tmp) / "runs" / a.variant)
 
     df = load_meta(a.meta, a.weather)
-    train_df, val_df, test_df = fold_split(df, a.fold)
+    if a.fold_scheme == "hex":
+        df = hex_grouped_folds(df)
+    train_df, val_df, test_df = fold_split(df, a.fold, check_sessions=a.fold_scheme == "official")
     if a.shuffle_labels:
         train_df = train_df.assign(y=np.random.default_rng(a.seed).permutation(train_df["y"].to_numpy()))
     print(f"[{name}] clips train/val/test = {len(train_df)}/{len(val_df)}/{len(test_df)}  device={dev}")
@@ -296,7 +326,10 @@ def main(argv=None):
             "segment": metrics.summary(seg_te["label"], seg_te["score"], thr_seg),
         },
         "gates": model.gate_values(),
+        "fold_scheme": a.fold_scheme,
     }
+    if aux is not None:
+        summary["engtype_test_fold"] = engtype_eval(seg_te, test_df, aux)
     preds = [seg_va, seg_te]
 
     if spec_v["cond"] != "none":  # missing-context robustness (0 / 50 / 100 % of fields missing)
@@ -313,6 +346,8 @@ def main(argv=None):
         seg_ho = predict(model, DataLoader(ds_ho, batch_size=a.bs * 2, **dl), dev, "heldout", ds_ho)
         cl_ho = clip_scores(seg_ho)
         summary["heldout"] = {"n": len(ho_df), "clip": metrics.summary(cl_ho["label"], cl_ho["score"], thr_clip)}
+        if aux is not None:
+            summary["engtype_heldout"] = engtype_eval(seg_ho, ho_df, aux)
         preds.append(seg_ho)
 
     env_df = None

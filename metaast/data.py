@@ -30,7 +30,33 @@ def is_heldout(df: pd.DataFrame) -> np.ndarray:
     return df[F.SPLIT].astype(str).str.strip().str.lower().eq("test").to_numpy()
 
 
-def fold_split(df: pd.DataFrame, test_fold: int) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def hex_grouped_folds(df: pd.DataFrame, n_folds: int = N_FOLDS, seed: int = 0) -> pd.DataFrame:
+    """Airframe-grouped folds (robustness check for the engine-type head, playbook week 3).
+
+    The official folds are grouped by recording session, so the same aircraft (hex_id) can sit in training and test.
+    Here every aircraft clip of the cross-validation part is re-assigned to a fold by its hex_id (largest groups first,
+    always into the lightest fold), so no airframe appears in two folds. Background clips keep their official folds.
+    The held-out test split is untouched. Sessions may now overlap for aircraft clips, so ``fold_split`` must be called
+    with ``check_sessions=False``.
+    """
+    if F.HEX_ID not in df.columns:
+        raise ValueError("hex_grouped_folds needs a hex_id column (not present in the synthetic --tiny data)")
+    out = df.copy()
+    ac = (~is_heldout(out)) & (out["y"].to_numpy() == 1)
+    hx = out.loc[ac, F.HEX_ID].astype(str)
+    counts = hx.value_counts().sample(frac=1, random_state=seed).sort_values(ascending=False, kind="stable")
+    load = np.zeros(n_folds)
+    assign: dict[str, int] = {}
+    for h, c in counts.items():
+        k = int(np.argmin(load))
+        assign[h] = k + 1
+        load[k] += c
+    out[F.FOLD] = out[F.FOLD].astype(object)  # keep non-numeric entries ("test") untouched
+    out.loc[ac, F.FOLD] = hx.map(assign).astype(int).to_numpy()
+    return out
+
+
+def fold_split(df: pd.DataFrame, test_fold: int, check_sessions: bool = True) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Protocol 6.1: fold k is the test fold, fold k+1 (1 after 5) validates, the other three train.
     The held-out test split is excluded here and scored only with --score_heldout."""
     if not 1 <= test_fold <= N_FOLDS:
@@ -41,7 +67,7 @@ def fold_split(df: pd.DataFrame, test_fold: int) -> tuple[pd.DataFrame, pd.DataF
     test = cv[fold == test_fold]
     val = cv[fold == val_fold]
     train = cv[(fold != test_fold) & (fold != val_fold) & fold.notna()]
-    if F.SESSION in cv.columns:
+    if check_sessions and F.SESSION in cv.columns:
         s_tr, s_va, s_te = (set(x[F.SESSION]) for x in (train, val, test))
         if s_tr & s_va or s_tr & s_te or s_va & s_te:
             raise RuntimeError("Recording sessions overlap between train/val/test folds (sanity check 6.6)")
