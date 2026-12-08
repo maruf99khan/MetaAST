@@ -1,0 +1,2 @@
+[m2_f1_s0] clips train/val/test = 978/222/279  device=cuda
+No audit gate at results/audit_gate.json. Run scripts/leakage_audit.py first (or pass --audit_gate).
