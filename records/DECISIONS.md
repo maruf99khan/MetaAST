@@ -33,3 +33,6 @@ Each entry: date (Dhaka) — decision — why — evidence.
 8. **2026-12-08 — Keep the official background labels despite possible aircraft in ~5 of 50 listened clips.**
    Why: single-listener, uncertain ("maybe"); relabelling would break comparability with the published baselines.
    Report as a limitation and inspect model scores on the flagged clips. Evidence: `records/listening_50_background.md`.
+9. **2026-12-08 — Run AST 5-fold (seed 0) before resolving the shuffle-labels check.**
+   Why: deadline pressure (code evaluation 2026-12-09); no leak found in code review. Shuffle repeat with seeds 1, 2
+   stays open; if it fails, AST results are rerun. Evidence: FINDINGS.md shuffle entry.
