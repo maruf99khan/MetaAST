@@ -27,8 +27,9 @@ final configuration; corrected repeated-CV t-test and block bootstrap, never Wil
 - Kaggle: free GPU ~30 h/week. Switching accelerator restarts the session and wipes /kaggle/working, so save
   outputs as datasets or push records first.
 
-## Where things stand (2026-12-07)
-Week 1 of the playbook, about 75% done.
+## Where things stand (2026-12-09)
+See `STATUS.md` (updated 2026-12-09) for results and the ranked open problems; the Week 1 list below is historical.
+Week 1 of the playbook was about 75% done on 2026-12-07; since then: listening check, AST 5-fold, env scoring, M1/M2 fold 1 are done.
 
 Done and recorded in `records/`:
 - Leakage audit with ERA5 weather: gate PASS (context ROC-AUC 0.575); all nine context fields approved.
