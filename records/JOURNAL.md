@@ -32,3 +32,4 @@
 - Added `--score_env`; AST env AP 96.17 ± 0.91 vs CNN 90.70 ± 2.35 (all five folds better). M1 and M2 ran on fold 1 only.
 - Next: shuffle repeat seeds 1, 2; AST seeds 1, 2 with env; M1/M2 5 folds with env; then FiLM, late fusion, PaSST, EfficientAT.
 - 2026-12-09: M1 and M2 fold 1 with env scoring: 97.52 / 97.18 vs AST 96.97 env AP (inside noise). M2 not bit-reproducible.
+- 2026-12-09: CNN-MFCC under the MetaAST protocol: env AP 87.88 ± 3.19 (AST +8.3). M1 engine-type target bug found (turbofan) and fixed; M1 must be rerun.

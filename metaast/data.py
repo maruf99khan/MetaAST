@@ -50,14 +50,17 @@ def fold_split(df: pd.DataFrame, test_fold: int) -> tuple[pd.DataFrame, pd.DataF
 
 # ---------------------------------------------------------------- M1 targets
 
-ENGTYPE_CLASSES = ["jet", "turboprop", "piston"]  # others (helicopter, ...) ignored
+ENGTYPE_CLASSES = ["jet", "turboprop", "piston"]  # others (turboshaft/helicopter, ...) ignored
+# Real values in sample_meta.csv (aircraft clips): turbofan 470, turboprop 114, piston 37, turboshaft 4.
+# "turbofan" and "turbojet" are jets; matching on the substring "jet" alone silently dropped all 470 turbofan clips.
+ENGTYPE_ALIASES = {"jet": ("jet", "turbofan"), "turboprop": ("turboprop",), "piston": ("piston",)}
 N_ALT_BANDS = 4
 
 
 class AuxTargets:
     """Class A fields as auxiliary targets for aircraft clips only (-1 / NaN = ignore).
 
-    GUESS: engtype strings contain 'jet' / 'turboprop' / 'piston'; engnum parses as a number;
+    Verified on the real data (2026-12-09): engtype is turbofan / turboprop / piston / turboshaft (turboshaft ignored); engnum is 1, 2 or 4 (two vs other);
     altitude bands are quartiles of the training aircraft clips (the proposal says four bins
     without edges; fix the edges before the λ sweep).
     """
@@ -80,7 +83,10 @@ class AuxTargets:
         if "engtype" in df:
             s = df["engtype"].astype(str).str.lower()
             for k, name in enumerate(ENGTYPE_CLASSES):
-                eng[s.str.contains(name, regex=False).to_numpy()] = k
+                hit = np.zeros(n, dtype=bool)
+                for alias in ENGTYPE_ALIASES[name]:
+                    hit |= s.str.contains(alias, regex=False).to_numpy()
+                eng[hit] = k
         num = np.full(n, -1, dtype=np.int64)
         if "engnum" in df:
             v = pd.to_numeric(df["engnum"], errors="coerce").to_numpy()

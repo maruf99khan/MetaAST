@@ -142,3 +142,15 @@ Differences are at most 0.55 AP, one fold, one seed: no conclusion (RQ3/RQ4 need
 Reproducibility note: the same M2 fold-1 seed-0 config run twice gave different trajectories (first run best epoch 0,
 test-fold clip AP 0.9835; second run best epoch 3, 0.9875), while plain AST reproduced exactly. fp16/GPU nondeterminism
 in the conditioning path, so seed-level noise is about 0.4 AP on test-fold clip AP and must be covered by the 3 seeds.
+
+## CNN-MFCC under the MetaAST protocol (same folds and early stopping as AST), seed 0 (runs 2026-12-09_*cnn_metaast_s0_f1..f5)
+Env AP per fold 82.70 / 86.35 / 92.10 / 89.78 / 88.45: **87.88 ± 3.19** (published-protocol CNN: 90.70 ± 2.35). CV clip AP 96.81 ± 3.03,
+CV window AP 98.79 ± 0.81, held-out test clip AP 99.18, window AP 99.06. AST minus CNN env AP per fold: +14.27, +11.04, +3.98, +5.64,
++6.52, mean **+8.29**, all positive. Best epochs 1, 1, 48, 2, 7 (the CNN's validation clip AP saturates early, so early stopping
+picks very early epochs on most folds).
+
+## Bug: M1 engine-type target ignored turbofan clips (found 2026-12-09, fixed)
+Value counts on aircraft clips: engtype turbofan 470, turboprop 114, piston 37, turboshaft 4; engnum 2:583, 1:39, 4:3;
+altitude mean 3155, min -225, max 5675 (units not stated, likely feet; quartile bands unaffected). The AuxTargets code matched
+"jet" as a substring, which misses "turbofan", so 75% of aircraft clips had no engine-type target. Fixed with an alias list.
+Earlier M1 fold-1 results are void for RQ3 (the engine head trained on turboprop vs piston only). Rerun after the fix.

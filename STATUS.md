@@ -8,13 +8,15 @@ Ran (all recorded in `records/`): listening check (50 background clips, 5 possib
 inside noise; M2 gates ~0). Label-shuffle check inconclusive.
 
 Open problems, most important first:
-1. **Fair CNN comparison.** The published-protocol CNN trains on 4 folds with fixed epochs and no validation; AST trains on 3 folds
-   and early-stops on a validation fold. Run `scripts/cnn_baseline.py --protocol metaast` (same folds, same early stopping) before
-   claiming "AST beats the CNN by 5.5 AP". "Better on every fold" compares fold indices, not identical training sets.
+1. ~~Fair CNN comparison~~ DONE 2026-12-09: CNN-MFCC under the MetaAST protocol (same folds, early stopping) scores env AP
+   87.88 ± 3.19 (all 5 folds, seed 0); AST 96.17 ± 0.91, +8.3 AP, AST ahead on every fold (+14.3, +11.0, +4.0, +5.6, +6.5). The
+   published-protocol CNN (90.70) was the stronger CNN, so the earlier +5.5 was the conservative comparison.
 2. **One seed only.** No statistics yet. Needs AST seeds 1, 2 with `--score_env`, then the corrected repeated-CV t-test and block bootstrap.
 3. **Shuffle-labels check inconclusive** (AUC 0.77 with scrambled training labels). Repeat with seeds 1, 2 before trusting AST numbers.
-4. **M1 target mapping unverified.** `AuxTargets` assumes engtype strings contain jet/turboprop/piston and picks altitude bands as
-   quartiles. Print the real value counts; the M1 loss is non-zero so targets exist, but check they cover the classes intended.
+4. **M1 engine-type bug FOUND AND FIXED 2026-12-09.** Real engtype values are turbofan 470, turboprop 114, piston 37, turboshaft 4;
+   the code matched the substring "jet", so all 470 turbofan clips had no engine-type target. Fixed in `metaast/data.py` (turbofan counts
+   as jet; turboshaft ignored) with a test. The existing M1 fold-1 runs (env AP 97.52, test-fold clip AP 0.9854) used the broken
+   target and must be rerun; do not cite them. M1 5 folds x 3 seeds has not started, so no other result is affected.
 5. **M2 not bit-reproducible** (same config gave best epoch 0, then 3); seed noise is about 0.4 AP on fold-1 clip AP.
 6. **Thresholded metrics unstable.** Validation-chosen clip thresholds range 0.10 to 0.84 across folds, so macro-F1 and FNR at the
    threshold swing (fold 1 test-fold FNR 0.5). Headline with AP/AUC; report threshold metrics with care.
