@@ -1,0 +1,5 @@
+source,stored_as,bytes,sha256,where
+/kaggle/working/runs/ast/ast_f1_s0.json,files/ast/ast_f1_s0.json,3342,e5ca8f2e1e43d71bff33d686bbe6626b21b041f11d0c0e932cd3ad97a5f33ef7,github
+/kaggle/working/runs/ast/ast_f1_s0_pred.csv,files/ast/ast_f1_s0_pred.csv,538327,9508d266395a29de0220a84d215f69f472db187059393f51a5f90363c9ba919a,github
+/kaggle/working/runs/ast/ast_f2_s0.json,files/ast/ast_f2_s0.json,4793,e87716ba52394cd80b93e61f0b095a267450d586a873bb04ad215018466f6e3a,github
+/kaggle/working/runs/ast/ast_f2_s0_pred.csv,files/ast/ast_f2_s0_pred.csv,547539,3d75ce9fae4e6534e357715f459df74309b434bf65acb55aeda43748bc445a1c,github
