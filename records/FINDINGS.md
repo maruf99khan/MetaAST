@@ -130,3 +130,15 @@ lower AP on both models. AST clean-clip numbers (CV 99.68) hid this gap: the env
 Gate values tanh(alpha) stayed within [-0.01, 0.01] on all four conditioned layers over 6 epochs; test-fold clip AP
 0.9835 vs 0.9907 (AST), 0.9854 (M1). Healthy training; the model chose not to use the nine context fields. Per the
 playbook this is reportable, not a bug. Needs 5 folds x 3 seeds and the env set before any claim.
+
+## Environmental set, fold 1, seed 0: AST vs M1 vs M2 (2026-12-09, runs *_env_s0_f1)
+| Variant | env AP | env ROC-AUC | test-fold clip AP |
+|---|---|---|---|
+| AST | 96.97 | 98.93 | 99.07 |
+| M1 (lambda 0.3) | 97.52 | 99.07 | 98.54 |
+| M2 (all 9 fields, layers 9-12) | 97.18 | 98.93 | 98.75 |
+
+Differences are at most 0.55 AP, one fold, one seed: no conclusion (RQ3/RQ4 need 5 folds x 3 seeds and the corrected t-test).
+Reproducibility note: the same M2 fold-1 seed-0 config run twice gave different trajectories (first run best epoch 0,
+test-fold clip AP 0.9835; second run best epoch 3, 0.9875), while plain AST reproduced exactly. fp16/GPU nondeterminism
+in the conditioning path, so seed-level noise is about 0.4 AP on test-fold clip AP and must be covered by the 3 seeds.
