@@ -1,0 +1,26 @@
+[ast_f3_s0] clips train/val/test = 851/300/328  device=cuda
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2593.13it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/kaggle/working/MetaAST/scripts/train.py:258: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[ast_f3_s0] epoch  0 loss 0.4895 val_AP 0.9989 time 25s gates {}
+[ast_f3_s0] epoch  1 loss 0.1956 val_AP 1.0000 time 24s gates {}
+[ast_f3_s0] epoch  2 loss 0.1427 val_AP 1.0000 time 24s gates {}
+[ast_f3_s0] epoch  3 loss 0.1236 val_AP 0.9999 time 24s gates {}
+[ast_f3_s0] epoch  4 loss 0.0929 val_AP 0.9999 time 24s gates {}
+[ast_f3_s0] epoch  5 loss 0.0605 val_AP 0.9998 time 24s gates {}
+[ast_f3_s0] epoch  6 loss 0.0594 val_AP 1.0000 time 24s gates {}
+[ast_f3_s0] early stop at epoch 6
+[ast_f3_s0] env set: AP 0.9608  ROC-AUC 0.9830  n=3801
+[ast_f3_s0] best epoch 1  val AP 1.0000  test-fold clip AP 0.9941  ROC-AUC 0.9947  -> /kaggle/working/runs/ast_env/ast_f3_s0.json

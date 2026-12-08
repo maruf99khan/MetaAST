@@ -1,0 +1,32 @@
+[ast_f2_s0] clips train/val/test = 929/328/222  device=cuda
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2705.72it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/kaggle/working/MetaAST/scripts/train.py:258: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[ast_f2_s0] epoch  0 loss 0.5145 val_AP 0.9871 time 24s gates {}
+[ast_f2_s0] epoch  1 loss 0.2158 val_AP 0.9941 time 25s gates {}
+[ast_f2_s0] epoch  2 loss 0.1562 val_AP 0.9965 time 26s gates {}
+[ast_f2_s0] epoch  3 loss 0.1169 val_AP 0.9960 time 26s gates {}
+[ast_f2_s0] epoch  4 loss 0.0826 val_AP 0.9959 time 26s gates {}
+[ast_f2_s0] epoch  5 loss 0.0958 val_AP 0.9936 time 26s gates {}
+[ast_f2_s0] epoch  6 loss 0.0894 val_AP 0.9964 time 26s gates {}
+[ast_f2_s0] epoch  7 loss 0.0281 val_AP 0.9971 time 26s gates {}
+[ast_f2_s0] epoch  8 loss 0.0442 val_AP 0.9968 time 26s gates {}
+[ast_f2_s0] epoch  9 loss 0.0432 val_AP 0.9969 time 26s gates {}
+[ast_f2_s0] epoch 10 loss 0.0253 val_AP 0.9964 time 26s gates {}
+[ast_f2_s0] epoch 11 loss 0.0104 val_AP 0.9963 time 25s gates {}
+[ast_f2_s0] epoch 12 loss 0.0209 val_AP 0.9963 time 25s gates {}
+[ast_f2_s0] early stop at epoch 12
+[ast_f2_s0] env set: AP 0.9739  ROC-AUC 0.9880  n=3801
+[ast_f2_s0] best epoch 7  val AP 0.9971  test-fold clip AP 1.0000  ROC-AUC 1.0000  -> /kaggle/working/runs/ast_env/ast_f2_s0.json

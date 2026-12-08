@@ -1,0 +1,26 @@
+[ast_f5_s0] clips train/val/test = 850/279/350  device=cuda
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2843.40it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+[ast_f5_s0] epoch  0 loss 0.4185 val_AP 0.9815 time 25s gates {}
+[ast_f5_s0] epoch  1 loss 0.1245 val_AP 0.9801 time 24s gates {}
+[ast_f5_s0] epoch  2 loss 0.0637 val_AP 0.9306 time 24s gates {}
+[ast_f5_s0] epoch  3 loss 0.0349 val_AP 0.9895 time 24s gates {}
+[ast_f5_s0] epoch  4 loss 0.0370 val_AP 0.9697 time 24s gates {}
+[ast_f5_s0] epoch  5 loss 0.0074 val_AP 0.9727 time 24s gates {}
+[ast_f5_s0] epoch  6 loss 0.0024 val_AP 0.9855 time 23s gates {}
+[ast_f5_s0] epoch  7 loss 0.0104 val_AP 0.9814 time 24s gates {}
+[ast_f5_s0] epoch  8 loss 0.0254 val_AP 0.9826 time 23s gates {}
+[ast_f5_s0] early stop at epoch 8
+[ast_f5_s0] env set: AP 0.9497  ROC-AUC 0.9777  n=3801
+[ast_f5_s0] best epoch 3  val AP 0.9895  test-fold clip AP 0.9994  ROC-AUC 0.9997  -> /kaggle/working/runs/ast_env/ast_f5_s0.json
