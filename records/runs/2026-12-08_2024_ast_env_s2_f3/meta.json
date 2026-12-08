@@ -1,0 +1,44 @@
+{
+  "name": "ast_env_s2_f3",
+  "run_id": "2026-12-08_2024_ast_env_s2_f3",
+  "note": "",
+  "command": "python scripts/train.py --variant ast --fold 3 --seed 2 --score_env --score_heldout --data_dir /kaggle/working/data --meta /kaggle/working/data/sample_meta.csv --wav_dir /kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/wav16k --weather /kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/weather.csv --out /kaggle/working/runs/ast_env",
+  "started_utc": "2026-12-08T20:24:43+00:00",
+  "env": {
+    "commit": "cd93c0c",
+    "branch": "main",
+    "dirty_files": [
+      "ecords/runs.csv"
+    ],
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "kaggle": true,
+    "torch": "2.11.0+cu130",
+    "cuda": true,
+    "gpus": [
+      "Tesla T4",
+      "Tesla T4"
+    ],
+    "packages": {
+      "numpy": "2.1.3",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.6.1",
+      "librosa": "0.11.0",
+      "torchaudio": "2.11.0+cu130",
+      "transformers": "5.20.2",
+      "scipy": "1.16.3"
+    },
+    "kaggle_inputs": [
+      "datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb",
+      "datasets/maruf99khan/aerosonicdb-prepared"
+    ]
+  },
+  "exit_code": 0,
+  "minutes": 10.72,
+  "ended_utc": "2026-12-08T20:35:27+00:00",
+  "collected": {
+    "github": 39,
+    "kaggle_output_only": 0
+  }
+}

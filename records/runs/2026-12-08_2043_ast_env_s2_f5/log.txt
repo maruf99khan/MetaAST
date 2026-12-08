@@ -1,0 +1,43 @@
+[ast_f5_s2] clips train/val/test = 850/279/350  device=cuda
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2572.50it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/kaggle/working/MetaAST/scripts/train.py:288: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[ast_f5_s2] epoch  0 loss 0.4904 val_AP 0.9850 time 25s gates {}
+[ast_f5_s2] epoch  1 loss 0.1514 val_AP 0.9899 time 24s gates {}
+[ast_f5_s2] epoch  2 loss 0.0822 val_AP 0.9871 time 24s gates {}
+[ast_f5_s2] epoch  3 loss 0.0421 val_AP 0.9907 time 24s gates {}
+[ast_f5_s2] epoch  4 loss 0.0191 val_AP 0.9903 time 24s gates {}
+[ast_f5_s2] epoch  5 loss 0.0232 val_AP 0.9893 time 23s gates {}
+[ast_f5_s2] epoch  6 loss 0.0163 val_AP 0.9901 time 24s gates {}
+[ast_f5_s2] epoch  7 loss 0.0146 val_AP 0.9912 time 23s gates {}
+[ast_f5_s2] epoch  8 loss 0.0440 val_AP 0.9868 time 23s gates {}
+[ast_f5_s2] epoch  9 loss 0.0224 val_AP 0.9922 time 23s gates {}
+[ast_f5_s2] epoch 10 loss 0.0028 val_AP 0.9923 time 23s gates {}
+[ast_f5_s2] epoch 11 loss 0.0011 val_AP 0.9928 time 23s gates {}
+[ast_f5_s2] epoch 12 loss 0.0004 val_AP 0.9927 time 23s gates {}
+[ast_f5_s2] epoch 13 loss 0.0013 val_AP 0.9928 time 23s gates {}
+[ast_f5_s2] epoch 14 loss 0.0007 val_AP 0.9927 time 23s gates {}
+[ast_f5_s2] epoch 15 loss 0.0006 val_AP 0.9929 time 23s gates {}
+[ast_f5_s2] epoch 16 loss 0.0086 val_AP 0.9931 time 23s gates {}
+[ast_f5_s2] epoch 17 loss 0.0008 val_AP 0.9931 time 23s gates {}
+[ast_f5_s2] epoch 18 loss 0.0102 val_AP 0.9939 time 23s gates {}
+[ast_f5_s2] epoch 19 loss 0.0013 val_AP 0.9937 time 23s gates {}
+[ast_f5_s2] epoch 20 loss 0.0044 val_AP 0.9931 time 23s gates {}
+[ast_f5_s2] epoch 21 loss 0.0006 val_AP 0.9931 time 23s gates {}
+[ast_f5_s2] epoch 22 loss 0.0043 val_AP 0.9930 time 23s gates {}
+[ast_f5_s2] epoch 23 loss 0.0020 val_AP 0.9930 time 23s gates {}
+[ast_f5_s2] early stop at epoch 23
+[ast_f5_s2] env set: AP 0.9590  ROC-AUC 0.9818  n=3801
+[ast_f5_s2] best epoch 18  val AP 0.9939  test-fold clip AP 0.9966  ROC-AUC 0.9986  -> /kaggle/working/runs/ast_env/ast_f5_s2.json

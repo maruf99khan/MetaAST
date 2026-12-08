@@ -1,0 +1,30 @@
+[ast_f3_s2] clips train/val/test = 851/300/328  device=cuda
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2673.67it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/kaggle/working/MetaAST/scripts/train.py:288: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[ast_f3_s2] epoch  0 loss 0.5669 val_AP 0.9955 time 25s gates {}
+[ast_f3_s2] epoch  1 loss 0.1438 val_AP 0.9997 time 24s gates {}
+[ast_f3_s2] epoch  2 loss 0.0775 val_AP 0.9997 time 24s gates {}
+[ast_f3_s2] epoch  3 loss 0.0430 val_AP 0.9990 time 24s gates {}
+[ast_f3_s2] epoch  4 loss 0.0218 val_AP 0.9998 time 24s gates {}
+[ast_f3_s2] epoch  5 loss 0.0577 val_AP 1.0000 time 24s gates {}
+[ast_f3_s2] epoch  6 loss 0.0220 val_AP 0.9958 time 24s gates {}
+[ast_f3_s2] epoch  7 loss 0.0130 val_AP 1.0000 time 24s gates {}
+[ast_f3_s2] epoch  8 loss 0.0203 val_AP 1.0000 time 23s gates {}
+[ast_f3_s2] epoch  9 loss 0.0026 val_AP 1.0000 time 23s gates {}
+[ast_f3_s2] epoch 10 loss 0.0447 val_AP 1.0000 time 23s gates {}
+[ast_f3_s2] early stop at epoch 10
+[ast_f3_s2] env set: AP 0.9609  ROC-AUC 0.9802  n=3801
+[ast_f3_s2] best epoch 5  val AP 1.0000  test-fold clip AP 0.9963  ROC-AUC 0.9973  -> /kaggle/working/runs/ast_env/ast_f3_s2.json
