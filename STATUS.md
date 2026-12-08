@@ -25,6 +25,8 @@ Open problems, most important first:
 9. Env set protocol: scored during development on fold 1 for AST, M1, M2 (no selection was made on it); final configs must be
    scored once each with the final seeds.
 
+Overnight plan (2026-12-09): `scripts/overnight.py` queues A (M1 fixed x3 seeds, M2 x3, M1 on hex-grouped folds, M2 without hour) and B (10 more shuffle seeds, CNN seeds 1 and 2, FiLM x3, late fusion x3), run in parallel on 2 GPUs, each job recorded and pushed. `scripts/analyse.py` builds the tables.
+
 Next: items 1 to 3, then M1/M2 5 folds x 3 seeds with env, FiLM, late fusion, PaSST, EfficientAT, `scripts/analyse.py`.
 
 ## 2026-12-03

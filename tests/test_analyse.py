@@ -40,3 +40,23 @@ def test_collect_and_paired(tmp_path):
     assert analyse.paired(df[df["fold"] < 5], "ast", "cnn", "env_ap") is None  # incomplete folds are not tested
     text = analyse.comparison_table(df, "cnn", "env_ap")
     assert "| ast | +7.8" in text or "| ast | +8" in text
+
+
+def test_void_runs_and_variant_labels(tmp_path):
+    for seed in (0, 1, 2):
+        for fold in range(1, 6):
+            _write(tmp_path, f"2026-12-08_20{seed}{fold}_m", f"m{seed}{fold}",
+                   _train_json("m2", fold, seed, 0.97, 0.99, args={"epochs": 25, "fields": "mic,location,month"}))
+    _write(tmp_path, "2026-12-08_1111_bad", "bad", _train_json("m1", 1, 0, 0.5, 0.5))
+    _write(tmp_path, "2026-12-08_1112_hex", "hex", _train_json("m1", 1, 0, 0.9, 0.9, args={"epochs": 25, "fold_scheme": "hex"}))
+    (tmp_path / "void_runs.txt").write_text("2026-12-08_1111_bad  # test\n")
+    df = analyse.collect(tmp_path)
+    assert set(df["variant"]) == {"m2_nohour", "m1_hexfolds"}
+
+
+def test_shuffle_section(tmp_path):
+    for seed, auc in ((0, 0.77), (1, 0.45), (2, 0.55)):
+        _write(tmp_path, f"2026-12-08_30{seed}_s", f"s{seed}", _train_json("ast", 1, seed, 0.5, 0.5, args={"epochs": 1, "shuffle_labels": True},
+                                                                     test_fold={"clip": {"ap": 0.5, "roc_auc": auc}}))
+    text = analyse.shuffle_section(tmp_path)
+    assert "2 of 3 seeds above 0.5" in text and "| 1 | 0.450 |" in text
