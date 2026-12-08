@@ -1,0 +1,160 @@
+#!/usr/bin/env python
+"""Collect every recorded run and produce the results tables with the pre-registered statistics.
+
+Reads records/runs/*/files/**/*.json written by scripts/train.py and scripts/cnn_baseline.py --protocol metaast.
+Skips smoke tests (--tiny), the label-shuffle checks, and runs with fewer than 25 epochs allowed (timing runs).
+When a (variant, fold, seed) was run more than once, the latest run that has the metric is used.
+
+  python scripts/analyse.py                      # tables to stdout
+  python scripts/analyse.py --baseline cnn_mfcc  # paired tests of every variant against the CNN
+  python scripts/analyse.py --out results/tables.md
+
+Paired tests use the corrected repeated-CV t-test (Nadeau & Bengio) on the fold x seed differences, with n_train and n_test
+taken from the run JSON files (clips), and Holm correction over the comparisons shown. A comparison is only tested when both
+variants have all 5 folds for the same seeds. The environmental-set block bootstrap needs the *_env_pred.csv files and is
+reported by --bootstrap (seed 0 predictions of the two variants, 1-minute blocks).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from metaast import stats  # noqa: E402
+
+METRICS = {"env_ap": "Environmental AP", "cv_clip_ap": "Test-fold clip AP"}
+
+
+def _row(j: dict, path: Path):
+    """Normalise one run JSON (train.py or cnn_baseline metaast protocol) to a table row, or None."""
+    if "fold" not in j or "seed" not in j or j.get("tiny"):
+        return None
+    args = j.get("args", {})
+    if args.get("shuffle_labels") or args.get("tiny"):
+        return None
+    if "variant" in j and "args" in j and int(args.get("epochs", 25)) < 25:
+        return None  # timing / debugging run
+    if j.get("protocol") == "metaast":  # CNN-MFCC under the MetaAST protocol
+        cv, env = j.get("cv", {}).get("clip_mean", {}), j.get("env", {})
+    else:
+        cv, env = j.get("test_fold", {}).get("clip", {}), j.get("env", {})
+    if "ap" not in cv:
+        return None
+    return {"variant": j["variant"], "fold": int(j["fold"]), "seed": int(j["seed"]),
+            "env_ap": float(env["ap"]) if "ap" in env else np.nan, "cv_clip_ap": float(cv["ap"]),
+            "n_train": int(j["n_train"]), "n_test": int(j["n_test"]), "run": path.parts[path.parts.index("runs") + 1]}
+
+
+def collect(root: Path) -> pd.DataFrame:
+    rows = []
+    for p in sorted(root.glob("runs/*/files/**/*.json")):
+        try:
+            j = json.loads(p.read_text())
+        except (OSError, ValueError):
+            continue
+        r = _row(j, p) if isinstance(j, dict) else None
+        if r:
+            rows.append(r)
+    if not rows:
+        return pd.DataFrame(columns=["variant", "fold", "seed", "env_ap", "cv_clip_ap", "n_train", "n_test", "run"])
+    df = pd.DataFrame(rows).sort_values("run")
+    out = []
+    for _, g in df.groupby(["variant", "fold", "seed"]):
+        out.append(g.sort_values("run").iloc[-1] if g["env_ap"].isna().all() else g[g["env_ap"].notna()].iloc[-1])
+    return pd.DataFrame(out).reset_index(drop=True)
+
+
+def summary_table(df: pd.DataFrame) -> str:
+    lines = ["| Variant | Runs (folds x seeds) | Environmental AP | Test-fold clip AP |", "|---|---|---|---|"]
+    for v, g in df.groupby("variant"):
+        def ms(col):
+            x = g[col].dropna().to_numpy() * 100
+            return f"{x.mean():.2f} ± {x.std():.2f} (n={len(x)})" if len(x) else "n/a"
+        lines.append(f"| {v} | {len(g)} ({g['fold'].nunique()} x {g['seed'].nunique()}) | {ms('env_ap')} | {ms('cv_clip_ap')} |")
+    return "\n".join(lines)
+
+
+def paired(df: pd.DataFrame, a: str, b: str, metric: str):
+    """Corrected t-test of metric(a) - metric(b) over matching (fold, seed) pairs; None if incomplete."""
+    ga = df[df["variant"] == a].dropna(subset=[metric]).set_index(["fold", "seed"])
+    gb = df[df["variant"] == b].dropna(subset=[metric]).set_index(["fold", "seed"])
+    keys = ga.index.intersection(gb.index)
+    seeds = sorted({s for _, s in keys})
+    if not seeds or any(sum(1 for f, s in keys if s == sd) != 5 for sd in seeds):
+        return None
+    d = np.array([ga.loc[k, metric] - gb.loc[k, metric] for k in keys])
+    res = stats.corrected_repeated_cv_ttest(d, int(ga.loc[keys, "n_train"].mean()), int(ga.loc[keys, "n_test"].mean()),
+                                            k=5, r=len(seeds))
+    res.update(a=a, b=b, metric=metric, n_pairs=len(d), seeds=seeds, wins=int((d > 0).sum()))
+    return res
+
+
+def comparison_table(df: pd.DataFrame, baseline: str, metric: str) -> str:
+    res = [paired(df, v, baseline, metric) for v in sorted(df["variant"].unique()) if v != baseline]
+    res = [r for r in res if r]
+    if not res:
+        return f"_No variant has all 5 folds for matching seeds against `{baseline}` on {METRICS[metric]}._"
+    adj = stats.holm([r["p"] for r in res])
+    lines = [f"Paired differences on {METRICS[metric]} vs `{baseline}` (corrected repeated-CV t-test, Holm over {len(res)}):", "",
+             "| Variant | Mean diff (AP points) | Wins / pairs | Seeds | t | p | Holm p |", "|---|---|---|---|---|---|---|"]
+    for r, ap in zip(res, adj):
+        lines.append(f"| {r['a']} | {r['mean_diff'] * 100:+.2f} | {r['wins']}/{r['n_pairs']} | {len(r['seeds'])} | "
+                     f"{r['t']:.2f} | {r['p']:.4f} | {ap:.4f} |")
+    if any(len(r["seeds"]) < 3 for r in res):
+        lines.append("\n_Fewer than 3 seeds: the test has few degrees of freedom; treat as indicative, not as the pre-registered test._")
+    return "\n".join(lines)
+
+
+def bootstrap_section(root: Path, a: str, b: str, seed: int = 0) -> str:
+    def load(v):
+        fs = sorted(root.glob(f"runs/*/files/**/{v}_f*_s{seed}_env_pred.csv"))
+        latest = {}
+        for f in fs:
+            fold = int(f.name.split("_f")[-1].split("_")[0])
+            latest[fold] = f
+        return latest
+    la, lb = load(a), load(b)
+    folds = sorted(set(la) & set(lb))
+    if len(folds) < 5:
+        return f"_Block bootstrap needs env predictions for all 5 folds of both variants (have {len(folds)})._"
+    ya, sa, sb = [], [], []
+    for f in folds:
+        pa, pb = pd.read_csv(la[f]), pd.read_csv(lb[f])
+        key = ["filename", "window_start"]
+        m = pa.merge(pb, on=key, suffixes=("_a", "_b")).sort_values(key)
+        ya.append(m["label_a"].to_numpy()); sa.append(m["score_a"].to_numpy()); sb.append(m["score_b"].to_numpy())
+    # average the five fold models' scores per segment so one ensemble per variant is compared
+    y = ya[0]
+    r = stats.block_bootstrap_ap_diff(y, np.mean(sa, 0), np.mean(sb, 0))
+    return (f"Block bootstrap (1-minute blocks, seed {seed}, 5-fold-model average) AP({a}) - AP({b}) on the environmental set: "
+            f"{r['diff'] * 100:+.2f} points, 95% CI [{r['ci95'][0] * 100:+.2f}, {r['ci95'][1] * 100:+.2f}] ({r['n_boot']} resamples).")
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--records", default=str(Path(__file__).resolve().parents[1] / "records"))
+    p.add_argument("--baseline", default="ast", help="variant the others are compared with")
+    p.add_argument("--bootstrap", nargs=2, metavar=("A", "B"), help="block bootstrap of AP(A) - AP(B) on the environmental set")
+    p.add_argument("--out")
+    a = p.parse_args(argv)
+    root = Path(a.records)
+    df = collect(root)
+    parts = ["# Results (generated by scripts/analyse.py)", "", summary_table(df), ""]
+    for m in METRICS:
+        parts += [comparison_table(df, a.baseline, m), ""]
+    if a.bootstrap:
+        parts += [bootstrap_section(root, *a.bootstrap), ""]
+    text = "\n".join(parts)
+    print(text)
+    if a.out:
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_text(text + "\n")
+
+
+if __name__ == "__main__":
+    main()
