@@ -33,3 +33,20 @@ def test_aux_targets_ignore_background(tmp_path):
     bg = tr["y"].to_numpy() == 0
     assert (t["engtype"][bg] == -1).all() and np.isnan(t["mtow"][bg]).all()
     assert (t["engtype"][~bg] >= 0).all()
+
+
+def test_engtype_targets_cover_real_values():
+    import numpy as np
+    import pandas as pd
+
+    from metaast.data import AuxTargets
+
+    df = pd.DataFrame({
+        "y": [1, 1, 1, 1, 1, 0],
+        "engtype": ["turbofan", "turboprop", "piston", "turboshaft", "Turbofan", "turbofan"],
+        "engnum": [2, 2, 1, 2, 4, 2], "altitude": [3000, 3200, 2900, 3400, 3500, 3000],
+        "mtow": [70000, 20000, 1000, 5000, 400000, 70000],
+    })
+    enc = AuxTargets(df).encode(df)
+    assert enc["engtype"].tolist() == [0, 1, 2, -1, 0, -1]  # turboshaft ignored, background never supervised
+    assert enc["engnum"].tolist() == [1, 1, 0, 1, 0, -1]
