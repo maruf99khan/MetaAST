@@ -15,6 +15,24 @@ Two routes, both leakage-safe:
 Class A/B fields can never be model inputs: `metaast.context.resolve_fields` raises if one is requested,
 and context variants refuse to run unless `results/audit_gate.json` says the audit passed.
 
+## Task and data
+
+Binary classification: aircraft present vs background in 5-second audio segments (AeroSonicDB YPAD-0523 v1.1.2,
+Zenodo record 10215080, 1,895 clips, 22.05 kHz, 5 session-grouped folds plus a held-out test split, and a separate
+6-hour environmental test set). Dataset paper: see the proposal. Verified byte-identical to Zenodo
+(`records/runs/2026-12-02_2129_zenodo_verify/`).
+
+## Status (8 Dec 2026)
+
+| Item | State | Evidence |
+|---|---|---|
+| Leakage audit (duration/aircraft fields leak, 9 context fields pass) | done | `docs/leakage_audit.md`, `records/FINDINGS.md` |
+| CNN-MFCC baseline, published protocol | reproduced: CV AP 98.90, test 98.22, env 90.70 | `records/runs/2026-12-02_2109_cnn_published_gpu/` |
+| AST, fold 1, 2 epochs (timing) | test-fold clip AP 0.9907, 31 s/epoch on T4 | `records/runs/2026-12-03_2030_ast_epoch_timing/` |
+| AST 5 folds x 3 seeds, M1, M2, FiLM, late fusion, PaSST, EfficientAT | in progress | `records/JOURNAL.md` |
+
+Every run is recorded under `records/` (command, git commit, environment, log, small result files).
+
 ## Layout
 
 ```
@@ -38,9 +56,10 @@ scripts/
 tests/             pytest unit tests (CPU, no downloads)
 ```
 
-Coming from parallel work: `scripts/leakage_audit.py`, `scripts/prepare_audio.py`,
-`scripts/fetch_weather.py`, `metaast/audit.py` (leakage audit); `scripts/eval_env.py` and the
-CNN-MFCC baseline (`cnn_mfcc` variant). Later: PaSST / EfficientAT wrappers, `scripts/analyse.py`.
+Also in the repo: `scripts/leakage_audit.py`, `scripts/prepare_audio.py`, `scripts/fetch_weather.py`,
+`metaast/audit.py` (leakage audit); `scripts/eval_env.py`, `scripts/cnn_baseline.py` (published CNN-MFCC
+baseline); `scripts/kaggle_setup.py` and `scripts/record.py` (Kaggle setup and run recording into `records/`).
+Not yet written: PaSST / EfficientAT wrappers, `scripts/analyse.py`.
 
 ## Quick start
 
@@ -55,9 +74,9 @@ Real run (Kaggle, see playbook section 6):
 
 ```bash
 python scripts/train.py --variant ast --fold 1 --seed 0 \
-  --meta /kaggle/input/aerosonicdb-v112/sample_meta.csv \
-  --wav_dir /kaggle/input/aerosonicdb-wav16k \
-  --weather /kaggle/input/aerosonicdb-weather/weather.csv \
+  --meta /kaggle/working/data/sample_meta.csv \
+  --wav_dir /kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/wav16k \
+  --weather /kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/weather.csv \
   --out /kaggle/working/runs/ast
 ```
 
