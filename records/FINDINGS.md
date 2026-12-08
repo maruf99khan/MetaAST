@@ -76,3 +76,10 @@ Full notes: `records/listening_50_background.md`. Of 50 class-0 clips: 20 birds,
 contain aircraft (95% CI about 3-22%, n=50, subjective single listener). Implications: possible label noise in the
 background class; false positives on these clips may be correct detections. Plan: after AST runs, check the model's
 scores on the 5 flagged clips; mention as a limitation; do not relabel.
+
+## Label-shuffle sanity check, AST fold 1 (2026-12-08, run 2026-12-08_1458_ast_shuffle_labels_check)
+Training labels permuted (seed 0), 1 epoch: val AP 0.680, test-fold clip AP 0.652, ROC-AUC 0.768 (chance AUC 0.5,
+positive rate 0.37). **Inconclusive, not a pass.** Likely reading: pretrained AST features already separate
+aircraft, so a random head lands on an arbitrary direction in an informative space (AUC can be well above or below
+0.5). No code path found that leaks (no padding, clip score = mean of window scores). OPEN: repeat with seeds 1 and 2;
+if AUC does not scatter around 0.5, hunt for a leak before trusting AST numbers.
