@@ -27,10 +27,10 @@ from torch.utils.data import DataLoader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from metaast import metrics  # noqa: E402
+from metaast import envset, metrics  # noqa: E402
 from metaast.context import ContextSpec, resolve_fields  # noqa: E402
 from metaast.data import AudioStore, AuxTargets, EvalWindows, TrainCrops, fold_split, is_heldout, load_meta  # noqa: E402
-from metaast.fbank import spec_augment  # noqa: E402
+from metaast.fbank import logmel, spec_augment  # noqa: E402
 from metaast.io import git_commit, run_name, write_run  # noqa: E402
 from metaast.models import DEFAULT_CKPT, VARIANTS, MetaAST, build_ast  # noqa: E402
 from metaast.segments import SR  # noqa: E402
@@ -68,6 +68,10 @@ def parse_args(argv=None):
     p.add_argument("--workers", type=int, default=2)
     p.add_argument("--score_heldout", action="store_true",
                    help="also score the held-out test split (final configurations only)")
+    p.add_argument("--score_env", action="store_true",
+                   help="also score the environmental test set (final configurations only; needs --data_dir)")
+    p.add_argument("--data_dir", default="/kaggle/working/data",
+                   help="folder holding env_audio/ and environment_class_mappings.csv (used by --score_env)")
     p.add_argument("--save_ckpt", action="store_true")
     p.add_argument("--tiny", action="store_true", help="CPU smoke test on synthetic data")
     p.add_argument("--overfit_one_batch", action="store_true")
@@ -126,6 +130,23 @@ def predict(model, loader, dev, split: str, ds: EvalWindows, force_missing: floa
         for c, s, yv, pv in zip(batch["clip"].tolist(), batch["start"].tolist(), batch["y"].tolist(), prob):
             rows.append((split, ds.files[c], s / SR, int(yv), float(pv)))
     return pd.DataFrame(rows, columns=["split", "filename", "window_start", "label", "score"])
+
+
+def make_env_predict_fn(model, dev, n_ctx: int):
+    """Batch of 5-s waveforms at 16 kHz -> aircraft probabilities.
+
+    The environmental recordings carry no aligned metadata, so context variants see every field as missing.
+    """
+    @torch.no_grad()
+    def fn(waves):
+        model.eval()
+        x = torch.stack([logmel(w) for w in waves]).to(dev)
+        cv = torch.zeros(len(waves), n_ctx, device=dev)
+        cm = torch.ones(len(waves), n_ctx, dtype=torch.bool, device=dev)
+        with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+            logit = model(x, cv, cm)["logit"]
+        return torch.sigmoid(logit.float()).cpu().numpy()
+    return fn
 
 
 def clip_scores(seg: pd.DataFrame) -> pd.DataFrame:
@@ -294,7 +315,17 @@ def main(argv=None):
         summary["heldout"] = {"n": len(ho_df), "clip": metrics.summary(cl_ho["label"], cl_ho["score"], thr_clip)}
         preds.append(seg_ho)
 
+    env_df = None
+    if a.score_env:
+        env_df = envset.score_env(make_env_predict_fn(model, dev, ds_va.ctx_val.shape[1]), a.data_dir,
+                                  sr=SR, batch_size=a.bs * 2)
+        summary["env"] = envset.env_metrics(env_df, threshold=thr_seg)
+        print(f"[{name}] env set: AP {summary['env']['ap']:.4f}  ROC-AUC {summary['env']['roc_auc']:.4f}  "
+              f"n={summary['env']['n_segments']}", flush=True)
+
     jp, pp = write_run(a.out, name, summary, pd.concat(preds, ignore_index=True))
+    if env_df is not None:
+        env_df.to_csv(Path(a.out) / f"{name}_env_pred.csv", index=False)
     if a.save_ckpt:
         torch.save(best_state, Path(a.out) / f"{name}.pt")
     t = summary["test_fold"]["clip"]
