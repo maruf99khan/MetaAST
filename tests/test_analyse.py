@@ -1,0 +1,42 @@
+"""scripts/analyse.py: run collection, de-duplication, exclusions and the paired test, on synthetic run JSONs."""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import analyse  # noqa: E402
+
+
+def _write(root: Path, run: str, name: str, body: dict) -> None:
+    d = root / "runs" / run / "files" / "x"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / f"{name}.json").write_text(json.dumps(body))
+
+
+def _train_json(variant, fold, seed, env, cv, **extra):
+    j = {"variant": variant, "fold": fold, "seed": seed, "n_train": 978, "n_test": 280, "args": {"epochs": 25},
+         "test_fold": {"clip": {"ap": cv}}, "env": {"ap": env}}
+    j.update(extra)
+    return j
+
+
+def test_collect_and_paired(tmp_path):
+    rng = np.random.default_rng(0)
+    for seed in (0, 1, 2):
+        for fold in range(1, 6):
+            _write(tmp_path, f"2026-12-08_10{seed}{fold}_a", f"a_{seed}{fold}", _train_json("ast", fold, seed, 0.96 + rng.normal(0, 0.005), 0.99))
+            _write(tmp_path, f"2026-12-08_11{seed}{fold}_b", f"b_{seed}{fold}", _train_json("cnn", fold, seed, 0.88 + rng.normal(0, 0.005), 0.97))
+    # excluded: shuffle check, timing run (2 epochs), tiny
+    _write(tmp_path, "2026-12-09_0000_s", "s", _train_json("ast", 1, 9, 0.5, 0.5, args={"epochs": 1, "shuffle_labels": True}))
+    _write(tmp_path, "2026-12-09_0001_t", "t", _train_json("ast", 1, 8, 0.5, 0.5, args={"epochs": 2}))
+    # duplicate of ast fold 1 seed 0 without env, older and newer: the one with env wins
+    _write(tmp_path, "2026-12-09_0002_d", "d", _train_json("ast", 1, 0, np.nan, 0.5))
+    df = analyse.collect(tmp_path)
+    assert len(df) == 30 and set(df["seed"]) == {0, 1, 2}
+    r = analyse.paired(df, "ast", "cnn", "env_ap")
+    assert r["n_pairs"] == 15 and r["wins"] == 15 and r["mean_diff"] > 0.07 and r["p"] < 1e-6
+    assert analyse.paired(df[df["fold"] < 5], "ast", "cnn", "env_ap") is None  # incomplete folds are not tested
+    text = analyse.comparison_table(df, "cnn", "env_ap")
+    assert "| ast | +7.8" in text or "| ast | +8" in text
