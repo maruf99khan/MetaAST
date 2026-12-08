@@ -1,0 +1,28 @@
+[m1_f1_s0] clips train/val/test = 978/222/279  device=cuda
+/kaggle/working/MetaAST/metaast/data.py:91: RuntimeWarning: divide by zero encountered in log
+  v = np.log(pd.to_numeric(df["mtow"], errors="coerce").to_numpy(dtype=np.float64))
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2608.01it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/kaggle/working/MetaAST/scripts/train.py:258: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[m1_f1_s0] epoch  0 loss 1.4840 val_AP 0.9994 time 25s gates {}
+[m1_f1_s0] epoch  1 loss 0.9091 val_AP 1.0000 time 25s gates {}
+[m1_f1_s0] epoch  2 loss 0.6485 val_AP 0.9997 time 26s gates {}
+[m1_f1_s0] epoch  3 loss 0.5171 val_AP 0.9999 time 28s gates {}
+[m1_f1_s0] epoch  4 loss 0.4005 val_AP 0.9999 time 27s gates {}
+[m1_f1_s0] epoch  5 loss 0.3048 val_AP 0.9997 time 28s gates {}
+[m1_f1_s0] epoch  6 loss 0.2492 val_AP 0.9999 time 27s gates {}
+[m1_f1_s0] early stop at epoch 6
+[m1_f1_s0] env set: AP 0.9752  ROC-AUC 0.9907  n=3801
+[m1_f1_s0] best epoch 1  val AP 1.0000  test-fold clip AP 0.9854  ROC-AUC 0.9893  -> /kaggle/working/runs/m1_env/m1_f1_s0.json

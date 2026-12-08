@@ -1,0 +1,32 @@
+[m2_f1_s0] clips train/val/test = 978/222/279  device=cuda
+[m2_f1_s0] context fields: ['mic', 'location', 'hour', 'month', 'temperature_2m', 'relative_humidity_2m', 'wind_speed_10m', 'wind_direction_10m', 'precipitation']
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2768.22it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/kaggle/working/MetaAST/scripts/train.py:258: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+/kaggle/working/MetaAST/metaast/models/metaast.py:97: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  return {l: float(m.gate()) for l, m in self.cond_mods.items() if isinstance(m, GatedXAttn)}
+[m2_f1_s0] epoch  0 loss 0.4727 val_AP 0.9999 time 29s gates {'8': 0.006240049377083778, '9': -0.008620577864348888, '10': -0.007498370483517647, '11': 0.009018465876579285}
+[m2_f1_s0] epoch  1 loss 0.1251 val_AP 0.9999 time 28s gates {'8': 0.0005699328030459583, '9': -0.0010631347540766, '10': -0.010400606319308281, '11': 0.0062278094701468945}
+[m2_f1_s0] epoch  2 loss 0.0746 val_AP 0.9997 time 28s gates {'8': 0.0018740036757662892, '9': -0.00205640378408134, '10': -0.004462257958948612, '11': 0.008137150667607784}
+[m2_f1_s0] epoch  3 loss 0.0492 val_AP 1.0000 time 28s gates {'8': -0.004724844358861446, '9': -0.0017134048976004124, '10': -0.0016783908940851688, '11': 0.005509273149073124}
+[m2_f1_s0] epoch  4 loss 0.0295 val_AP 1.0000 time 28s gates {'8': 0.002113154623657465, '9': -0.001515120966359973, '10': -0.0005019943346269429, '11': 0.0016311471117660403}
+[m2_f1_s0] epoch  5 loss 0.0359 val_AP 0.9999 time 28s gates {'8': -0.0008209231309592724, '9': 0.001704375259578228, '10': -0.0012803012505173683, '11': 0.002079950412735343}
+[m2_f1_s0] epoch  6 loss 0.0268 val_AP 1.0000 time 27s gates {'8': -0.0012263323878869414, '9': -0.0012577087618410587, '10': -0.0011544999433681369, '11': 0.0036345398984849453}
+[m2_f1_s0] epoch  7 loss 0.0190 val_AP 0.9997 time 28s gates {'8': 0.0023070084862411022, '9': -0.0012825023150071502, '10': -0.002406866056844592, '11': 0.003582028904929757}
+[m2_f1_s0] epoch  8 loss 0.0046 val_AP 0.9997 time 27s gates {'8': -0.0002651902614161372, '9': -0.0021870422642678022, '10': -0.003550505032762885, '11': 0.005093347746878862}
+[m2_f1_s0] early stop at epoch 8
+[m2_f1_s0] env set: AP 0.9718  ROC-AUC 0.9893  n=3801
+[m2_f1_s0] best epoch 3  val AP 1.0000  test-fold clip AP 0.9875  ROC-AUC 0.9901  -> /kaggle/working/runs/m2_env/m2_f1_s0.json
