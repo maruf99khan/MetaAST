@@ -69,3 +69,10 @@ no NaN. Audit:
 - Official folds are grouped by recording session, not aircraft. 301 aircraft ids; 140 appear in more than one fold (fold counts 1:161, 2:79, 3:49, 4:9, 5:3).
 - Detection (aircraft vs background): acceptable, keep official folds.
 - Engine-type head (M1): must ALSO be evaluated on hex_id-grouped folds, as the playbook says; official folds alone would be optimistic.
+
+## Listening check, 50 random background clips (2026-12-08, gonzo)
+Full notes: `records/listening_50_background.md`. Of 50 class-0 clips: 20 birds, 9 nothing audible, 14 unspecified noise,
+2 cars, and **5 with possible aircraft** (4 "maybe", 1 clear "airplane", index 42). So roughly 10% of background clips may
+contain aircraft (95% CI about 3-22%, n=50, subjective single listener). Implications: possible label noise in the
+background class; false positives on these clips may be correct detections. Plan: after AST runs, check the model's
+scores on the 5 flagged clips; mention as a limitation; do not relabel.

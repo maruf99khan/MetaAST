@@ -20,3 +20,7 @@
 - **ERA5 weather** (run `2026-12-02_2136_fetch_weather`): 696 rows, full coverage.
 - **Audit with weather** (run `2026-12-02_2137_leakage_audit_weather`): gate PASS at 0.575, all nine context
   fields approved (decision 7). These three runs were recorded automatically by record.py on Kaggle.
+
+## 2026-12-08 (Dhaka) — Listening check
+- gonzo listened to 50 random background clips (seed 0). 5 may contain aircraft (see FINDINGS.md and
+  `listening_50_background.md`). Decision 8 added. Next: label-shuffle leakage check (AST fold 1, 1 epoch), save datasets.

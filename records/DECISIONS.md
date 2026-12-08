@@ -30,3 +30,6 @@ Each entry: date (Dhaka) — decision — why — evidence.
    Why: audit with ERA5 weather joined (1895/1895 clips matched) passes the gate: context_C mean validation
    ROC-AUC 0.575 (worst fold 0.836) <= 0.70; rule 6.4 not triggered. Highest single fields: hour 0.628,
    wind_speed_10m 0.574. Evidence: Kaggle run `2026-12-02_2137_leakage_audit_weather` (results/audit_gate.json).
+8. **2026-12-08 — Keep the official background labels despite possible aircraft in ~5 of 50 listened clips.**
+   Why: single-listener, uncertain ("maybe"); relabelling would break comparability with the published baselines.
+   Report as a limitation and inspect model scores on the flagged clips. Evidence: `records/listening_50_background.md`.
