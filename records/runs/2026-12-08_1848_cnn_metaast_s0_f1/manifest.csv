@@ -1,0 +1,7 @@
+source,stored_as,bytes,sha256,where
+/kaggle/working/runs/cnn_ma/cache/clip_mfcc.npz,,100490474,4cfe327933040a9503c3f410e48b64ba46c2d86d1e3f60feafec9543bcbcf933,kaggle-output only
+/kaggle/working/runs/cnn_ma/cnn_mfcc_f1_s0.json,files/cnn_ma/cnn_mfcc_f1_s0.json,4380,2c553aaf16fda6544738f8f091b4fc2260ba78ea83fc60e4b836161e29bdda15,github
+/kaggle/working/runs/cnn_ma/cnn_mfcc_f1_s0.pt,,166261,890122da17beb87230aad4f9d17c65c57b6edd045c83f4e977f1a5d78819bb45,kaggle-output only
+/kaggle/working/runs/cnn_ma/cnn_mfcc_f1_s0_env_pred.csv,files/cnn_ma/cnn_mfcc_f1_s0_env_pred.csv,222780,55bfd8fdc1e8b75c9e721c685065ebebf7078f67525839275527e0161ef8dfca,github
+/kaggle/working/runs/cnn_ma/cnn_mfcc_f1_s0_pred.csv,files/cnn_ma/cnn_mfcc_f1_s0_pred.csv,212339,25985b2cfbe6464dcc97bb2e119f4f34e8b0a3ab9e5efa1bde60f3d0e36b0f42,github
+/kaggle/working/runs/cnn_ma/cnn_mfcc_f1_s0_test_pred.csv,files/cnn_ma/cnn_mfcc_f1_s0_test_pred.csv,250494,26175fc1588f8e24346f1296f86fad8e9f26d760d3bbd895f52c423092f5b20c,github
