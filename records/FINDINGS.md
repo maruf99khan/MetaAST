@@ -101,3 +101,9 @@ proposal expected; the differences between models must be shown on the environme
 Caveats: held-out numbers here are clip-level, the CNN's published test AP is segment-level (not comparable yet);
 decision thresholds picked on validation vary a lot by fold (clip threshold 0.10 to 0.84), so F1/FNR at threshold are
 unstable and AP/AUC should be the headline; fold 5 validation AP is the noisiest (0.93 to 0.99 across epochs).
+
+## M1 (aircraft fields as auxiliary targets), fold 1, seed 0, lambda 0.3 (run 2026-12-08_16xx_m1_s0_f1)
+Test-fold clip AP 0.9854, ROC-AUC 0.9893 (AST audio-only fold 1: 0.9907 / 0.9927). Best epoch 1, early stop at 6.
+One fold, one seed: the 0.005 AP difference is inside seed noise, no conclusion. M2 failed to start because
+`results/audit_gate.json` was not in the repo (fresh clone); the gate file from run 2026-12-02_2137_leakage_audit_weather
+was committed to `results/` (all nine fields approved).

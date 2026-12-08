@@ -1,0 +1,17 @@
+group,class,fields,model,val_roc_auc,val_roc_auc_std,val_roc_auc_max_fold,test_roc_auc,test_roc_auc_std,test_ap,test_ap_std,verdict
+duration_only,B,duration,logreg,1.0000,0.0000,1.0000,1.0000,0.0000,1.0000,0.0000,leaks label (expected; never an input)
+artefacts_all_B,B,duration file_length offset filename_hex,mlp,1.0000,0.0000,1.0000,1.0000,0.0000,1.0000,0.0000,leaks label (expected; never an input)
+aircraft_fields_A,A,hex_id reg altitude airframe engtype engnum shortdesc typedesig manu model engmanu engmodel engfamily fueltype propmanu propmodel mtow subclass,mlp,1.0000,0.0000,1.0000,1.0000,0.0000,1.0000,0.0000,leaks label (expected; never an input)
+context_C,C,mic location hour month temperature_2m relative_humidity_2m wind_speed_10m wind_direction_10m precipitation,mlp,0.5745,0.1361,0.8357,0.5556,0.0696,0.4952,0.1333,pass
+sensor_C,C,mic location,mlp,0.5029,0.0058,0.5121,0.5009,0.0058,0.3635,0.0491,low
+time_C,C,hour month,mlp,0.5800,0.1494,0.8382,0.5931,0.0673,0.5357,0.1290,low
+weather_C,C,temperature_2m relative_humidity_2m wind_speed_10m wind_direction_10m precipitation,mlp,0.5108,0.0808,0.6738,0.5353,0.0813,0.4359,0.1194,low
+field_mic,C,mic,mlp,0.5000,0.0000,0.5000,0.5000,0.0000,0.3626,0.0494,low
+field_location,C,location,mlp,0.5025,0.0050,0.5121,0.5009,0.0055,0.3632,0.0490,low
+field_hour,C,hour,mlp,0.6283,0.1180,0.7918,0.6143,0.0958,0.5395,0.1502,low
+field_month,C,month,mlp,0.5102,0.0162,0.5436,0.5102,0.0181,0.3790,0.0469,low
+field_temperature_2m,C,temperature_2m,mlp,0.4879,0.1333,0.6729,0.4691,0.0858,0.3841,0.0981,low
+field_relative_humidity_2m,C,relative_humidity_2m,mlp,0.4941,0.0919,0.6149,0.4821,0.1306,0.3630,0.0428,low
+field_wind_speed_10m,C,wind_speed_10m,mlp,0.5744,0.0641,0.7516,0.5702,0.0676,0.4200,0.1072,low
+field_wind_direction_10m,C,wind_direction_10m,mlp,0.4807,0.0765,0.6026,0.4995,0.0613,0.3889,0.0639,low
+field_precipitation,C,precipitation,mlp,0.4582,0.0569,0.5133,0.4591,0.0558,0.3489,0.0547,low
