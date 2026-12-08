@@ -83,3 +83,21 @@ positive rate 0.37). **Inconclusive, not a pass.** Likely reading: pretrained AS
 aircraft, so a random head lands on an arbitrary direction in an informative space (AUC can be well above or below
 0.5). No code path found that leaks (no padding, clip score = mean of window scores). OPEN: repeat with seeds 1 and 2;
 if AUC does not scatter around 0.5, hunt for a leak before trusting AST numbers.
+
+## AST audio-only, 5 folds, seed 0 (runs 2026-12-08_1534..1611_ast_s0_f1..f5, commit 3950a48)
+25 epochs max, early stopping patience 5, ~26 s/epoch on T4, best epochs 1/10/1/2/3.
+
+| Fold | val clip AP | test-fold clip AP | test-fold segment AP | held-out test clip AP |
+|---|---|---|---|---|
+| 1 | 1.0000 | 0.9907 | 0.9895 | 1.0000 |
+| 2 | 0.9974 | 1.0000 | 0.9998 | 0.9999 |
+| 3 | 1.0000 | 0.9940 | 0.9934 | 1.0000 |
+| 4 | 0.9997 | 1.0000 | 0.9990 | 0.9998 |
+| 5 | 0.9895 | 0.9994 | 0.9982 | 0.9996 |
+| mean ± std | | 99.68 ± 0.38 | 99.60 ± 0.39 | 99.99 ± 0.02 |
+
+Reading: clean-clip detection is saturated (CNN baseline CV 98.90, so AST is ahead by ~0.7 AP on segment AP), as the
+proposal expected; the differences between models must be shown on the environmental set, which is not yet scored.
+Caveats: held-out numbers here are clip-level, the CNN's published test AP is segment-level (not comparable yet);
+decision thresholds picked on validation vary a lot by fold (clip threshold 0.10 to 0.84), so F1/FNR at threshold are
+unstable and AP/AUC should be the headline; fold 5 validation AP is the noisiest (0.93 to 0.99 across epochs).
