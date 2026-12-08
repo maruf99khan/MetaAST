@@ -31,3 +31,4 @@
 - Shuffle-labels check inconclusive (decision 9). AST 5-fold seed 0 done: CV clip AP 99.68 ± 0.38.
 - Added `--score_env`; AST env AP 96.17 ± 0.91 vs CNN 90.70 ± 2.35 (all five folds better). M1 and M2 ran on fold 1 only.
 - Next: shuffle repeat seeds 1, 2; AST seeds 1, 2 with env; M1/M2 5 folds with env; then FiLM, late fusion, PaSST, EfficientAT.
+- 2026-12-09: M1 and M2 fold 1 with env scoring: 97.52 / 97.18 vs AST 96.97 env AP (inside noise). M2 not bit-reproducible.
