@@ -182,3 +182,17 @@ the result is not "AudioSet already knew aircraft". (2) Frozen AST features with
 **most of AST's gain over the CNN (about 6.5 of 7.8 AP) comes from the pretrained representation; fine-tuning adds about
 1.3 AP**. (3) This explains the label-shuffle result: the frozen features separate aircraft linearly, so a randomly trained
 head lands on an informative direction. Caveat: probe and fine-tuned models use different input lengths (1024 vs 512 frames).
+
+## Threshold transfer, crop-level label noise, env error list (2026-12-09, analyse.py; results/tables.md)
+- **Validation cutoffs do not transfer for the CNN.** At its validation-chosen segment threshold the CNN raises false alarms on
+  48% of background segments of the env set (miss rate 6.3%); AST at its own validation thresholds: 9.3% false alarms,
+  6.8% misses (15 runs). At a plain 0.5: AST 2.3% / 12.5%, CNN 30.5% / 6.3%. AST's validation thresholds vary widely
+  (0.003 to 0.61) because the validation fold is saturated. Paper: report AP plus the FNR at 5% FPR, and this table to show
+  the operational cost of choosing thresholds on clean clips.
+- **Weak labels inside aircraft clips.** Of 51,327 aircraft-clip windows (test fold + held-out, AST, all runs), 8.7% score
+  below 0.5: 15.0% in the first third of a clip, 2.2% in the middle, 8.4% in the last third. The aircraft is often not yet
+  (or no longer) audible at the clip edges, so random 5-s training crops from the edges carry noisy positive labels.
+  Only 2.7% of aircraft clips have half or more low windows. Possible improvement (not planned): crop from the clip centre.
+- **Most-wrong env segments** (mean over the 15 AST models): `results/env_errors_ast.csv`. 10 of the 15 worst false alarms
+  are in recording 5 (score up to 0.95); the worst misses are in recordings 3, 4 and 6 (scores < 0.02). These are the
+  segments to listen to.

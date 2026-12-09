@@ -24,3 +24,10 @@ def test_zeroshot_tiny_writes_baselines(tmp_path):
     assert {"zs_max", "zs_aircraft", "probe_f1", "probe_f5"} <= set(env_pred.columns) and len(env_pred) == 11
     win = pd.read_csv(out / "zeroshot_pred.csv")
     assert win["zs_max"].between(0, 1).all() and (win["zs_max"] >= win["zs_aircraft"] - 1e-6).all()
+
+
+def test_zeroshot_tiny_512_frames(tmp_path):
+    env = tmp_path / "env"
+    make_env(env)
+    s = zeroshot.main(["--tiny", "--frames", "512", "--data_dir", str(env), "--out", str(tmp_path / "o"), "--bs", "8"])
+    assert s["frames"] == 512 and s["zs_max"]["env"]["n_segments"] == 11

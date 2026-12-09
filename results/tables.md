@@ -3,24 +3,13 @@
 | Variant | Runs (folds x seeds) | Environmental AP | Test-fold clip AP |
 |---|---|---|---|
 | ast | 15 (5 x 3) | 95.63 ± 1.14 (n=15) | 99.62 ± 0.50 (n=15) |
-| cnn_mfcc | 5 (5 x 1) | 87.88 ± 3.19 (n=5) | 96.81 ± 3.03 (n=5) |
+| ast_frac10 | 1 (1 x 1) | 92.73 ± 0.00 (n=1) | 98.56 ± 0.00 (n=1) |
+| cnn_mfcc | 8 (5 x 2) | 87.22 ± 3.16 (n=8) | 97.49 ± 2.65 (n=8) |
 | m2 | 1 (1 x 1) | 97.18 ± 0.00 (n=1) | 98.75 ± 0.00 (n=1) |
 
-Paired differences on Environmental AP vs `cnn_mfcc` (corrected repeated-CV t-test, Holm over 1):
+_No variant has all 5 folds for matching seeds against `cnn_mfcc` on Environmental AP._
 
-| Variant | Mean diff (AP points) | Wins / pairs | Seeds | t | p | Holm p |
-|---|---|---|---|---|---|---|
-| ast | +8.29 | 5/5 | 1 | 2.68 | 0.0554 | 0.0554 |
-
-_Fewer than 3 seeds: the test has few degrees of freedom; treat as indicative, not as the pre-registered test._
-
-Paired differences on Test-fold clip AP vs `cnn_mfcc` (corrected repeated-CV t-test, Holm over 1):
-
-| Variant | Mean diff (AP points) | Wins / pairs | Seeds | t | p | Holm p |
-|---|---|---|---|---|---|---|
-| ast | +2.88 | 5/5 | 1 | 1.11 | 0.3276 | 0.3276 |
-
-_Fewer than 3 seeds: the test has few degrees of freedom; treat as indicative, not as the pre-registered test._
+_No variant has all 5 folds for matching seeds against `cnn_mfcc` on Test-fold clip AP._
 
 Label-shuffle check (AST fold 1, 1 epoch, training labels permuted; chance ROC-AUC 0.5):
 
@@ -36,14 +25,23 @@ Block bootstrap (1-minute blocks, seed 0, 5-fold-model average) AP(ast) - AP(cnn
 
 ## Environmental AP per recording (mean ± std over runs)
 
-| Recording | aircraft share | ast | cnn_mfcc | m2 |
-|---|---|---|---|---|
-| 1_AUDIO.wav | 19% | 99.33 ± 0.33 | 90.98 ± 1.11 | 99.30 ± 0.00 |
-| 2_AUDIO.wav | 14% | 99.67 ± 0.26 | 96.67 ± 3.09 | 99.93 ± 0.00 |
-| 3_AUDIO.wav | 24% | 96.22 ± 1.49 | 93.86 ± 1.74 | 98.60 ± 0.00 |
-| 4_AUDIO.wav | 23% | 98.11 ± 0.48 | 92.64 ± 3.06 | 98.79 ± 0.00 |
-| 5_AUDIO.wav | 14% | 87.85 ± 3.85 | 76.20 ± 9.20 | 91.73 ± 0.00 |
-| 6_AUDIO.wav | 27% | 96.01 ± 0.86 | 91.90 ± 2.58 | 96.08 ± 0.00 |
+| Recording | aircraft share | ast | ast_frac10 | cnn_mfcc | m2 |
+|---|---|---|---|---|---|
+| 1_AUDIO.wav | 19% | 99.33 ± 0.33 | 98.63 ± 0.00 | 92.91 ± 2.89 | 99.30 ± 0.00 |
+| 2_AUDIO.wav | 14% | 99.67 ± 0.26 | 98.83 ± 0.00 | 97.70 ± 2.75 | 99.93 ± 0.00 |
+| 3_AUDIO.wav | 24% | 96.22 ± 1.49 | 94.47 ± 0.00 | 94.12 ± 1.46 | 98.60 ± 0.00 |
+| 4_AUDIO.wav | 23% | 98.11 ± 0.48 | 96.48 ± 0.00 | 93.72 ± 2.77 | 98.79 ± 0.00 |
+| 5_AUDIO.wav | 14% | 87.85 ± 3.85 | 79.88 ± 0.00 | 69.62 ± 14.12 | 91.73 ± 0.00 |
+| 6_AUDIO.wav | 27% | 96.01 ± 0.86 | 93.82 ± 0.00 | 93.34 ± 2.81 | 96.08 ± 0.00 |
+
+## Threshold transfer to the environmental set (mean over runs, %)
+
+| Variant | val threshold (median, range) | FPR at val thr | FNR at val thr | FPR at 0.5 | FNR at 0.5 | FNR at 5% FPR (oracle) | runs |
+|---|---|---|---|---|---|---|---|
+| ast | 0.0365 (0.003-0.61) | 9.3 | 6.8 | 2.3 | 12.5 | 8.5 | 15 |
+| ast_frac10 | 0.0491 (0.049-0.049) | 4.4 | 14.3 | 1.0 | 24.0 | 13.4 | 1 |
+| cnn_mfcc | 0.495 (0.06-0.57) | 48.0 | 6.3 | 30.5 | 6.3 | 22.3 | 8 |
+| m2 | 0.443 (0.44-0.44) | 3.2 | 7.1 | 3.0 | 7.2 | 5.4 | 1 |
 
 ## Listening-flagged background clips (ast): mean clip score and percentile among background clips
 
@@ -55,11 +53,22 @@ Block bootstrap (1-minute blocks, seed 0, 5-fold-model average) AP(ast) - AP(cnn
 | 000000_2023-04-24_12-04-09_1_1.wav | clear | 0.065 | 88 | 3 |
 | 000000_2023-04-28_11-08-41_0_1.wav | maybe | 0.035 | 88 | 3 |
 
+## Aircraft windows scored below 0.5 (ast, test fold + held-out, all runs)
+
+Overall 8.7% of 51327 windows; by position in the clip: first third 15.0%, middle 2.2%, last third 8.4%. Aircraft clips with at least half their windows low: 2.7% of 625.
+
 ## Early-stopping best epochs
 
 | Variant | best epochs (fold order, per seed) | share at epoch <= 2 |
 |---|---|---|
 | ast | 1, 7, 1, 2, 3 / 0, 2, 3, 7, 3 / 0, 8, 5, 1, 18 | 47% |
-| cnn_mfcc | 1, 1, 48, 2, 7 | 60% |
+| ast_frac10 | 4 | 0% |
+| cnn_mfcc | 1, 1, 48, 2, 7 / 2, 3, 4 | 50% |
 | m2 | 3 | 0% |
+
+Environmental AP of the best-epoch vs the last-epoch model (runs from 2026-12-09 on):
+
+| Variant | best epoch | last epoch | runs |
+|---|---|---|---|
+| ast_frac10 | 92.73 | 94.20 | 1 |
 
