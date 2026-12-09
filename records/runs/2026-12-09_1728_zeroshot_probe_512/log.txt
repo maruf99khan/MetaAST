@@ -1,0 +1,26 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/203 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 203/203 [00:00<00:00, 2440.72it/s]
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2726.99it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+[zeroshot] scoring 1895 clips on cuda
+[zeroshot] 16131 windows scored
+[zeroshot] probe fold 1: C=0.001 val AP 1.0000 test-fold clip AP 0.9834 env AP 0.9569
+[zeroshot] probe fold 2: C=0.1 val AP 0.9962 test-fold clip AP 1.0000 env AP 0.9438
+[zeroshot] probe fold 3: C=0.001 val AP 0.9996 test-fold clip AP 0.9945 env AP 0.9481
+[zeroshot] probe fold 4: C=0.01 val AP 0.9984 test-fold clip AP 0.9986 env AP 0.9460
+[zeroshot] probe fold 5: C=0.001 val AP 0.9785 test-fold clip AP 0.9990 env AP 0.9534
+[zeroshot] ZERO-SHOT (max of 6 aircraft classes): test-fold clip AP 95.11 ± 7.33, held-out clip AP 98.40, env AP 72.23 (ROC-AUC 86.41)
+[zeroshot] LINEAR PROBE (frozen AST): test-fold clip AP 99.51 ± 0.69, env AP 94.96 ± 0.54
