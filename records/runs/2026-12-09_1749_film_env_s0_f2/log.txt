@@ -1,0 +1,31 @@
+[film_f2_s0] clips train/val/test = 929/328/222  device=cuda
+[film_f2_s0] context fields: ['mic', 'location', 'hour', 'month', 'temperature_2m', 'relative_humidity_2m', 'wind_speed_10m', 'wind_direction_10m', 'precipitation']
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2228.14it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+[film_f2_s0] epoch  0 loss 0.5703 val_AP 0.9939 time 29s gates {}
+[film_f2_s0] epoch  1 loss 0.2150 val_AP 0.9942 time 29s gates {}
+[film_f2_s0] epoch  2 loss 0.1351 val_AP 0.9932 time 30s gates {}
+[film_f2_s0] epoch  3 loss 0.1406 val_AP 0.9958 time 30s gates {}
+[film_f2_s0] epoch  4 loss 0.0880 val_AP 0.9944 time 30s gates {}
+[film_f2_s0] epoch  5 loss 0.1051 val_AP 0.9969 time 30s gates {}
+[film_f2_s0] epoch  6 loss 0.0669 val_AP 0.9959 time 30s gates {}
+[film_f2_s0] epoch  7 loss 0.0355 val_AP 0.9952 time 29s gates {}
+[film_f2_s0] epoch  8 loss 0.0577 val_AP 0.9946 time 29s gates {}
+[film_f2_s0] epoch  9 loss 0.0189 val_AP 0.9942 time 29s gates {}
+[film_f2_s0] epoch 10 loss 0.0186 val_AP 0.9935 time 29s gates {}
+[film_f2_s0] early stop at epoch 10
+[film_f2_s0] env set: AP 0.9460  ROC-AUC 0.9733  n=3801
+[film_f2_s0] best epoch 5  val AP 0.9969  test-fold clip AP 1.0000  ROC-AUC 1.0000  -> /kaggle/working/runs_film/film_env_s0_f2/film_f2_s0.json
