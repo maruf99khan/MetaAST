@@ -1,0 +1,206 @@
+{
+  "name": "late_f3_s1",
+  "variant": "late",
+  "fold": 3,
+  "val_fold": 4,
+  "seed": 1,
+  "commit": "7f22a6a",
+  "args": {
+    "variant": "late",
+    "fold": 3,
+    "seed": 1,
+    "meta": "/kaggle/working/data/sample_meta.csv",
+    "wav_dir": "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/wav16k",
+    "weather": "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/weather.csv",
+    "out": "/kaggle/working/runs_late/late_env_s1_f3",
+    "pretrained": "MIT/ast-finetuned-audioset-10-10-0.4593",
+    "epochs": 25,
+    "warmup": 2,
+    "patience": 5,
+    "bs": 16,
+    "lr_backbone": 1e-05,
+    "lr_new": 0.001,
+    "wd": 0.01,
+    "lam": 0.3,
+    "layers": "8,9,10,11",
+    "fields": "all",
+    "audit_gate": "results/audit_gate.json",
+    "ignore_audit_gate": false,
+    "field_drop": 0.2,
+    "no_gate": false,
+    "all_tokens": false,
+    "freeze_layers": 0,
+    "no_specaug": false,
+    "workers": 2,
+    "score_heldout": true,
+    "score_env": true,
+    "data_dir": "/kaggle/working/data",
+    "fold_scheme": "official",
+    "save_ckpt": false,
+    "tiny": false,
+    "overfit_one_batch": false,
+    "shuffle_labels": false,
+    "train_frac": 1.0
+  },
+  "tiny": false,
+  "n_train": 851,
+  "n_val": 300,
+  "n_test": 328,
+  "context_fields": [
+    "mic",
+    "location",
+    "hour",
+    "month",
+    "temperature_2m",
+    "relative_humidity_2m",
+    "wind_speed_10m",
+    "wind_direction_10m",
+    "precipitation"
+  ],
+  "best_epoch": 3,
+  "epoch_sec_mean": 24.755013280444675,
+  "history": [
+    {
+      "epoch": 0,
+      "loss": 0.5699991226758597,
+      "val_ap": 0.9992761307670647,
+      "epoch_sec": 25.80874991416931,
+      "gates": {}
+    },
+    {
+      "epoch": 1,
+      "loss": 0.17757754653411092,
+      "val_ap": 0.9999066467513069,
+      "epoch_sec": 24.71769905090332,
+      "gates": {}
+    },
+    {
+      "epoch": 2,
+      "loss": 0.11740872542426553,
+      "val_ap": 0.9999066467513069,
+      "epoch_sec": 24.773478031158447,
+      "gates": {}
+    },
+    {
+      "epoch": 3,
+      "loss": 0.10416481860052303,
+      "val_ap": 1.0,
+      "epoch_sec": 24.719083070755005,
+      "gates": {}
+    },
+    {
+      "epoch": 4,
+      "loss": 0.05853523964387417,
+      "val_ap": 0.9998123871603936,
+      "epoch_sec": 24.612942695617676,
+      "gates": {}
+    },
+    {
+      "epoch": 5,
+      "loss": 0.050770800819901644,
+      "val_ap": 1.0,
+      "epoch_sec": 24.654486179351807,
+      "gates": {}
+    },
+    {
+      "epoch": 6,
+      "loss": 0.044243784236967704,
+      "val_ap": 1.0,
+      "epoch_sec": 24.557392835617065,
+      "gates": {}
+    },
+    {
+      "epoch": 7,
+      "loss": 0.019008062670077635,
+      "val_ap": 1.0,
+      "epoch_sec": 24.492047786712646,
+      "gates": {}
+    },
+    {
+      "epoch": 8,
+      "loss": 0.026520439615815808,
+      "val_ap": 0.9999066467513069,
+      "epoch_sec": 24.459239959716797,
+      "gates": {}
+    }
+  ],
+  "threshold": {
+    "clip": 0.252447754582938,
+    "segment": 0.00937623716890812
+  },
+  "val": {
+    "clip": {
+      "ap": 1.0,
+      "roc_auc": 1.0,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 1.0,
+      "fnr": 0.0
+    }
+  },
+  "test_fold": {
+    "clip": {
+      "ap": 0.9955643576201951,
+      "roc_auc": 0.9961279461279462,
+      "fnr_at_5fpr": 0.009259259259259259,
+      "macro_f1": 0.9895717419642005,
+      "fnr": 0.027777777777777776
+    },
+    "clip_max": {
+      "ap": 0.9966931216931219,
+      "roc_auc": 0.9974747474747474,
+      "fnr_at_5fpr": 0.009259259259259259,
+      "macro_f1": 0.9930646593648242,
+      "fnr": 0.018518518518518517
+    },
+    "segment": {
+      "ap": 0.9941504862953219,
+      "roc_auc": 0.9797000465276839,
+      "fnr_at_5fpr": 0.05695889053987122,
+      "macro_f1": 0.9214703425229741,
+      "fnr": 0.05151064883605745
+    }
+  },
+  "gates": {},
+  "fold_scheme": "official",
+  "train_frac": 1.0,
+  "last_epoch": {
+    "epoch": 8,
+    "test_fold_clip_ap": 0.996872056509871,
+    "env_ap": 0.9603032148191076
+  },
+  "deterministic": true,
+  "missing_robustness_clip_ap": {
+    "0.0": 0.9955643576201951,
+    "0.5": 0.9958358090711031,
+    "1.0": 0.9956990512036383
+  },
+  "heldout": {
+    "n": 416,
+    "clip": {
+      "ap": 1.0,
+      "roc_auc": 1.0,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 1.0,
+      "fnr": 0.0
+    }
+  },
+  "env": {
+    "n_segments": 3801,
+    "n_positive": 762,
+    "positive_rate": 0.20047355958958168,
+    "ap": 0.9706054618694598,
+    "roc_auc": 0.9866434514047047,
+    "fnr_at_5fpr": 0.06036745406824147,
+    "threshold": 0.00937623716890812,
+    "macro_f1": 0.9278645679126165,
+    "fnr": 0.06430446194225722,
+    "ap_per_recording": {
+      "1_AUDIO.wav": 0.9951742260128774,
+      "2_AUDIO.wav": 0.9952463430009558,
+      "3_AUDIO.wav": 0.9718449365187302,
+      "4_AUDIO.wav": 0.9895020951432038,
+      "5_AUDIO.wav": 0.9262941124261822,
+      "6_AUDIO.wav": 0.9693224645017237
+    }
+  }
+}
