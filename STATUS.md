@@ -2,6 +2,11 @@
 
 Update every week: what ran, what is next, open problems.
 
+## 2026-12-09 19:20: queue A/B progress
+RQ1 settled: AST vs CNN 3x3 seeds, +7.78 env AP, 15/15, corrected t-test p = 0.0016 (Holm 0.0049). Shuffle check closed
+(13 seeds scatter on both sides of 0.5; explained by linearly separable frozen features). AST with 10% of training data
+(91.8) beats CNN with all data (87.9). Running: M1 fixed (queue A), data-efficiency 25/50% then M2 (queue B).
+
 ## 2026-12-09 evening: AST 3 seeds done, critical review
 AST audio-only, 5 folds x 3 seeds (env scored): env AP 95.63 ± 1.14 (seed means 96.17 / 95.44 / 95.29), test-fold clip AP
 99.62 ± 0.50, held-out clip AP 99.97 ± 0.02. Shuffle check seeds 1, 2: AUC 0.626, 0.795 (3/3 above 0.5, still open).
