@@ -163,3 +163,22 @@ Earlier M1 fold-1 results are void for RQ3 (the engine head trained on turboprop
   percentile among background clips is 31-93 (the "clear airplane" clip at 88). Weak support at most for label noise; the model
   does not "hear" these as aircraft at its operating range.
 - **Early stopping:** 47% of AST best epochs are <= 2 (CNN 60%), confirming the saturated validation fold (review flaw 4).
+
+## Pretraining-only baselines (run 2026-12-09_1123_zeroshot_probe, scripts/zeroshot.py, commit f40e31f)
+No fine-tuning. Input = the checkpoint's own 1024-frame front-end (5-s window padded), unlike fine-tuned AST (512 frames).
+
+| Model | Env AP | Test-fold clip AP | Held-out clip AP |
+|---|---|---|---|
+| Zero-shot AudioSet head (max of 6 aircraft classes, fixed in advance) | 71.05 (ROC-AUC 85.98) | 93.52 ± 9.89 | 98.15 |
+| Frozen AST + logistic regression (per fold, C on validation) | **94.37 ± 0.97** | 99.32 ± 0.80 | |
+| Fine-tuned AST (5 folds x 3 seeds) | 95.63 ± 1.14 | 99.62 ± 0.50 | 99.97 |
+| CNN-MFCC, MetaAST protocol (seed 0) | 87.88 ± 3.19 | 96.81 ± 3.03 | 99.18 |
+
+Probe env AP per fold 95.44 / 94.97 / 94.36 / 92.87 / 94.22; fine-tuned AST seed 0 is higher on every fold
+(+1.53, +2.42, +1.72, +2.55, +0.75).
+
+Reading: (1) the AudioSet aircraft labels alone are a poor detector in this soundscape (71 env AP, far below the CNN), so
+the result is not "AudioSet already knew aircraft". (2) Frozen AST features with a linear classifier already give 94.4, so
+**most of AST's gain over the CNN (about 6.5 of 7.8 AP) comes from the pretrained representation; fine-tuning adds about
+1.3 AP**. (3) This explains the label-shuffle result: the frozen features separate aircraft linearly, so a randomly trained
+head lands on an informative direction. Caveat: probe and fine-tuned models use different input lengths (1024 vs 512 frames).
