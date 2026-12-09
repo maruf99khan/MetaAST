@@ -2,6 +2,23 @@
 
 Update every week: what ran, what is next, open problems.
 
+## 2026-12-09 evening: AST 3 seeds done, critical review
+AST audio-only, 5 folds x 3 seeds (env scored): env AP 95.63 ± 1.14 (seed means 96.17 / 95.44 / 95.29), test-fold clip AP
+99.62 ± 0.50, held-out clip AP 99.97 ± 0.02. Shuffle check seeds 1, 2: AUC 0.626, 0.795 (3/3 above 0.5, still open).
+
+Review findings (full text in the shared review doc; summary here):
+1. M2 cannot win on the env set: env audio has no context, so M2 sees all fields missing there. RQ4 must be judged on folds and
+   held-out (context present vs forced missing), where AST is at the ceiling. Frame honestly.
+2. Headline AST vs CNN is pretraining vs scratch; the AudioSet head already has aircraft classes. New `scripts/zeroshot.py`
+   gives a zero-shot AudioSet baseline and a frozen linear probe (no fine-tuning). Run it first.
+3. Two gain numbers disagree: per-fold mean +8.3 (seed 0) vs block bootstrap of the fold-model average +4.0 [+2.3, +6.2].
+   Pick one primary number; CNN seeds 1, 2 needed for the corrected t-test.
+4. Validation is saturated (AP 0.999 at epoch 0-1), so early stopping cannot rank checkpoints; report, check epoch sensitivity.
+5. Shuffle check failed the proposal's own criterion; the zero-shot / probe results test the "informative features" explanation.
+Also: crop-level label noise in long aircraft clips; report per-recording env AP.
+
+Order of runs now: zeroshot -> CNN seeds 1, 2 -> shuffle seeds 3-12 -> M1 fixed 5x3 -> data-efficiency curve -> M2/FiLM/late.
+
 ## 2026-12-09 (review at end of day 1 of the code evaluation)
 Ran (all recorded in `records/`): listening check (50 background clips, 5 possible aircraft); AST audio-only 5 folds seed 0
 (CV clip AP 99.68 ± 0.38); `--score_env` added; AST env AP 96.17 ± 0.91 vs CNN 90.70 ± 2.35; M1 and M2 fold 1 (env AP 97.52 / 97.18,
