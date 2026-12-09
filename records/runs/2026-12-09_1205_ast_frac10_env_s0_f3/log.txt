@@ -1,0 +1,31 @@
+[ast_f3_s0] clips train/val/test = 86/300/328  device=cuda
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2508.42it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/kaggle/working/MetaAST/scripts/train.py:301: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[ast_f3_s0] epoch  0 loss 0.7969 val_AP 0.9346 time 4s gates {}
+[ast_f3_s0] epoch  1 loss 0.4976 val_AP 0.9933 time 3s gates {}
+[ast_f3_s0] epoch  2 loss 0.3061 val_AP 0.9941 time 3s gates {}
+[ast_f3_s0] epoch  3 loss 0.1723 val_AP 0.9934 time 3s gates {}
+[ast_f3_s0] epoch  4 loss 0.1539 val_AP 0.9953 time 3s gates {}
+[ast_f3_s0] epoch  5 loss 0.0955 val_AP 0.9906 time 3s gates {}
+[ast_f3_s0] epoch  6 loss 0.0663 val_AP 0.9940 time 3s gates {}
+[ast_f3_s0] epoch  7 loss 0.0577 val_AP 0.9941 time 3s gates {}
+[ast_f3_s0] epoch  8 loss 0.0187 val_AP 0.9923 time 3s gates {}
+[ast_f3_s0] epoch  9 loss 0.0229 val_AP 0.9925 time 3s gates {}
+[ast_f3_s0] early stop at epoch 9
+[ast_f3_s0] env set: AP 0.8913  ROC-AUC 0.9566  n=3801
+[ast_f3_s0] best epoch 4  val AP 0.9953  test-fold clip AP 0.9663  ROC-AUC 0.9827  -> /kaggle/working/runs_ast_frac10/ast_frac10_env_s0_f3/ast_f3_s0.json
