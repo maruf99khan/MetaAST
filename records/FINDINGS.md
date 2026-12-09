@@ -212,3 +212,27 @@ linearly (linear probe env AP 94.4), not a leak. Verdict: pass with explanation;
 ## Data efficiency, first results (seed 0)
 With 10% of the training clips: AST env AP 91.81 ± 1.52, CNN 82.36 ± 7.44 (AST +9.45). AST trained on 10% of the data beats
 the CNN trained on all of it (87.85). 25% and 50% still running.
+
+## RQ3 (M1, aircraft fields as auxiliary targets), 5 folds x 3 seeds, engine-type fix applied (queue A, 2026-12-09)
+Env AP 95.76 ± 0.91 vs AST 95.63 ± 1.14: **+0.13 AP, M1 better in 6 of 15 pairs, corrected t-test p = 0.88**. Test-fold clip
+AP 99.59 vs 99.62. **RQ3 negative**: auxiliary aircraft-metadata supervision does not improve audio-only detection (threshold
+was +1.0 AP and p < 0.05). Engine-type head (test fold, official folds, 15 runs): macro-F1 0.577 ± 0.113, accuracy 0.820
+(classes jet ~75%, turboprop, piston; always-"jet" gives macro-F1 about 0.29).
+
+## Engine type on airframe-grouped folds (m1hex, seed 0)
+Macro-F1 0.569 ± 0.160 (per fold 0.68 / 0.70 / 0.58 / 0.59 / 0.30), accuracy 0.833: about the same as on official folds
+(0.577), so the aircraft overlap across official folds does not inflate the engine-type result.
+**Detection on hex folds is not valid and must not be reported as such**: hex fold 1 test-fold clip AP 0.63 (others 0.98-1.00)
+while its env AP is 0.96. In the hex scheme aircraft clips move between folds but background clips keep their official folds,
+so training sees aircraft clips from the same recording sessions as the test-fold background clips. A model can then link
+session acoustics to the label. This supports session-grouped folds for detection (official scheme) and is worth one
+sentence in the paper as evidence of a session shortcut.
+
+## Data efficiency, complete (seed 0, env AP)
+| Training clips | AST | CNN |
+|---|---|---|
+| 10% | 91.81 ± 1.52 | 82.36 ± 7.44 |
+| 25% | 95.49 ± 1.43 | 89.74 ± 3.70 |
+| 50% | 95.62 ± 0.88 | 85.46 ± 5.55 |
+| 100% | 95.63 ± 1.14 (3 seeds) | 87.85 ± 2.90 (3 seeds) |
+AST saturates at 25% of the data; the CNN is noisy (one seed) and never reaches AST's 10% score.

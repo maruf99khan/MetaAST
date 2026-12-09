@@ -66,7 +66,9 @@ def queue_a() -> list[dict]:
                  "cmd": f"python scripts/zeroshot.py --frames 512 --meta {DATA}/sample_meta.csv --wav_dir {PREP}/wav16k "
                         f"--data_dir {DATA} --out {{out}}"}]
     return (cnn + shuffle + variant_jobs("m1", [0, 1, 2], tag="m1fixed", ckpt=True)
-            + variant_jobs("m1", [0], tag="m1hex", extra="--fold_scheme hex") + probe512)
+            + variant_jobs("m1", [0], tag="m1hex", extra="--fold_scheme hex") + probe512
+            # moved from queue B on 2026-12-09 so both GPUs stay busy in the second session
+            + variant_jobs("film", [0, 1, 2], ckpt=True))
 
 
 def queue_b() -> list[dict]:
@@ -81,7 +83,7 @@ def queue_b() -> list[dict]:
         eff += variant_jobs("ast", [0], tag=f"ast_frac{pct}", extra=f"--train_frac {frac}")
         eff += [cnn_job(0, k, frac) for k in FOLDS]
     return (eff + variant_jobs("m2", [0, 1, 2], ckpt=True) + variant_jobs("m2", [0], tag="m2nohour", extra=f"--fields {NOHOUR}")
-            + variant_jobs("film", [0, 1, 2], ckpt=True) + variant_jobs("late", [0, 1, 2], ckpt=True))
+            + variant_jobs("late", [0, 1, 2], ckpt=True))
 
 
 QUEUES = {"A": queue_a, "B": queue_b}
