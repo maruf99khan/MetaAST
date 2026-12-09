@@ -242,3 +242,10 @@ Linear probe env AP **94.96 ± 0.54** (per fold 95.69 / 94.38 / 94.81 / 94.60 / 
 72.23. With matched input, fine-tuned AST (95.63 ± 1.14, 3 seeds) is only **+0.67 AP** above frozen features (seed 0
 per fold: +1.28, +3.01, +1.27, +0.82, -0.37). Conclusion stands and is sharper: almost all of AST's gain over the CNN
 (+7.8) comes from the pretrained representation; fine-tuning adds well under 1 AP on the real-world set.
+
+## RQ4, M2 (gated field-token cross-attention), 5 folds x 3 seeds (2026-12-10 night)
+Env AP 96.02 ± 1.19 vs AST 95.63: +0.39, 10/15 pairs, corrected t-test p = 0.66. Test-fold clip AP 99.63 vs 99.62: +0.01,
+6/15, p = 0.95. **Context present vs forced missing (test-fold clip AP, mean of 15 runs): 0.9963 / 0.9963 / 0.9963 at 0 / 50 /
+100 % missing**, and every learned gate stays within |tanh(alpha)| <= 0.012 (median 0.006). M2 ignores the nine context fields
+completely; the small env difference cannot come from context (the env set has none) and is seed noise. **RQ4 negative for
+M2.** FiLM (2 seeds so far): env 95.66, same as AST. Late fusion and M2-without-hour still running.
