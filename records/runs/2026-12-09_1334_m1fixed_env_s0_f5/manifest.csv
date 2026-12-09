@@ -1,0 +1,5 @@
+source,stored_as,bytes,sha256,where
+/kaggle/working/runs_m1fixed/m1fixed_env_s0_f5/m1_f5_s0.json,files/m1fixed_env_s0_f5/m1_f5_s0.json,4725,59059a3acd41862555fb346fcb672f1706cccad37a8c4ee9a64c007dcc403ff7,github
+/kaggle/working/runs_m1fixed/m1fixed_env_s0_f5/m1_f5_s0.pt,,171516788,50ee4a0810ddaa9d5c3049e4abc998ce2434f4307a8f0181ea7188cccb503d54,kaggle-output only
+/kaggle/working/runs_m1fixed/m1fixed_env_s0_f5/m1_f5_s0_env_pred.csv,files/m1fixed_env_s0_f5/m1_f5_s0_env_pred.csv,226588,2b7befafc5edb8b2a4ad6bb71e10c7817286520c43b1f43f6441734a89d2a5b7,github
+/kaggle/working/runs_m1fixed/m1fixed_env_s0_f5/m1_f5_s0_pred.csv,files/m1fixed_env_s0_f5/m1_f5_s0_pred.csv,560087,2b89339fc745923a7ce5e321be3a937ea9bc30b531258dbe41acd97263d8c061,github
