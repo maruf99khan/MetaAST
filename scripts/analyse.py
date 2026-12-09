@@ -39,6 +39,9 @@ def _label(j: dict) -> str:
     fields = str(args.get("fields", "all"))
     if fields != "all":
         v += "_nohour" if "hour" not in fields.split(",") and "time" not in fields.split(",") else "_fieldsubset"
+    frac = j.get("train_frac", args.get("train_frac", 1.0)) or 1.0
+    if float(frac) < 1:
+        v += f"_frac{int(round(100 * float(frac)))}"
     for flag, tag in (("no_gate", "_nogate"), ("all_tokens", "_alltokens")):
         if args.get(flag):
             v += tag

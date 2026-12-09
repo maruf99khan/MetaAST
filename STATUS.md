@@ -17,7 +17,17 @@ Review findings (full text in the shared review doc; summary here):
 5. Shuffle check failed the proposal's own criterion; the zero-shot / probe results test the "informative features" explanation.
 Also: crop-level label noise in long aircraft clips; report per-recording env AP.
 
-Order of runs now: zeroshot -> CNN seeds 1, 2 -> shuffle seeds 3-12 -> M1 fixed 5x3 -> data-efficiency curve -> M2/FiLM/late.
+Plan changes from the review (DECISIONS 10-13), now in `scripts/overnight.py`:
+- First, by hand: `scripts/zeroshot.py` (zero-shot AudioSet + frozen linear probe, ~15 min).
+- Queue A (GPU 0): CNN seeds 1, 2 -> shuffle seeds 3-12 -> M1 fixed 5x3 -> M1 on hex folds.
+- Queue B (GPU 1): NEW data-efficiency curve (AST and CNN on 10/25/50 % of training clips, seed 0, `--train_frac`)
+  -> M2 x3 -> M2 without hour -> FiLM x3 -> late x3.
+- M2/FiLM/late are judged on folds + held-out with context present vs forced missing, not on the env set.
+- Primary RQ1 number: paired block bootstrap on the env set (pre-registered in proposal 6.3); per-fold mean
+  difference reported alongside with the explanation of why it is larger.
+- PaSST/EfficientAT moved to "only if time allows".
+- Zero-GPU analyses to add to analyse.py: per-recording env AP, false-alarm listening on the env set, threshold transfer,
+  epoch sensitivity from the saved histories.
 
 ## 2026-12-09 (review at end of day 1 of the code evaluation)
 Ran (all recorded in `records/`): listening check (50 background clips, 5 possible aircraft); AST audio-only 5 folds seed 0
