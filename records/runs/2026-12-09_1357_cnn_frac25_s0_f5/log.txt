@@ -1,0 +1,135 @@
+  features 0/1895
+  features 200/1895
+  features 400/1895
+  features 600/1895
+  features 800/1895
+  features 1000/1895
+  features 1200/1895
+  features 1400/1895
+  features 1600/1895
+  features 1800/1895
+/kaggle/working/MetaAST/scripts/cnn_baseline.py:125: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  return float(loss)
+epoch   0 loss 18.1578 val clip AP 98.33
+epoch   1 loss 6.5253 val clip AP 98.48
+epoch   2 loss 4.1762 val clip AP 98.46
+epoch   3 loss 1.8358 val clip AP 98.61
+epoch   4 loss 1.1550 val clip AP 98.66
+epoch   5 loss 0.8236 val clip AP 98.83
+epoch   6 loss 0.7330 val clip AP 98.91
+epoch   7 loss 0.6203 val clip AP 98.92
+epoch   8 loss 0.6317 val clip AP 98.94
+epoch   9 loss 0.5827 val clip AP 98.95
+epoch  10 loss 0.5145 val clip AP 98.99
+epoch  11 loss 0.5429 val clip AP 98.97
+epoch  12 loss 0.5231 val clip AP 99.01
+epoch  13 loss 0.4378 val clip AP 99.05
+epoch  14 loss 0.3882 val clip AP 99.06
+epoch  15 loss 0.4465 val clip AP 99.06
+epoch  16 loss 0.4435 val clip AP 99.03
+epoch  17 loss 0.3518 val clip AP 99.04
+epoch  18 loss 0.4039 val clip AP 99.04
+epoch  19 loss 0.3270 val clip AP 99.06
+epoch  20 loss 0.4311 val clip AP 99.08
+epoch  21 loss 0.3808 val clip AP 99.05
+epoch  22 loss 0.3575 val clip AP 98.98
+epoch  23 loss 0.4473 val clip AP 98.88
+epoch  24 loss 0.3365 val clip AP 98.87
+epoch  25 loss 0.3910 val clip AP 98.94
+epoch  26 loss 0.3698 val clip AP 98.77
+epoch  27 loss 0.2938 val clip AP 98.40
+epoch  28 loss 0.3432 val clip AP 98.37
+epoch  29 loss 0.3083 val clip AP 98.45
+epoch  30 loss 0.3301 val clip AP 98.20
+epoch  31 loss 0.2915 val clip AP 98.17
+epoch  32 loss 0.2883 val clip AP 98.19
+epoch  33 loss 0.2616 val clip AP 98.10
+epoch  34 loss 0.2962 val clip AP 98.02
+epoch  35 loss 0.3607 val clip AP 97.87
+epoch  36 loss 0.2650 val clip AP 97.78
+epoch  37 loss 0.2594 val clip AP 97.58
+epoch  38 loss 0.2775 val clip AP 97.71
+epoch  39 loss 0.3604 val clip AP 97.38
+epoch  40 loss 0.2492 val clip AP 97.20
+{
+  "name": "cnn_mfcc_frac25_f5_s0",
+  "commit": "ecb602a",
+  "protocol": "metaast",
+  "variant": "cnn_mfcc_frac25",
+  "fold": 5,
+  "val_fold": 1,
+  "seed": 0,
+  "train_frac": 0.25,
+  "n_train": 213,
+  "n_val": 279,
+  "n_test": 350,
+  "best_epoch": 20,
+  "epoch_seconds": 0.35838071892901163,
+  "val": {
+    "clip_ap": 0.9908296723059783,
+    "threshold": 0.2768196951597929,
+    "window_threshold": 0.022485196590423584
+  },
+  "cv": {
+    "clip_mean": {
+      "ap": 0.9906691558087618,
+      "roc_auc": 0.9952881752044932,
+      "fnr_at_5fpr": 0.036036036036036036,
+      "macro_f1": 0.4143826599512481,
+      "fnr": 0.0
+    },
+    "clip_max": {
+      "ap": 0.9986103758510814,
+      "roc_auc": 0.9993214972294471,
+      "fnr_at_5fpr": 0.0
+    },
+    "window": {
+      "ap": 0.9915388932457716,
+      "roc_auc": 0.9743888318728455,
+      "fnr_at_5fpr": 0.1268867924528302,
+      "macro_f1": 0.4276780310671777,
+      "fnr": 0.0
+    }
+  },
+  "test_split": {
+    "clip_mean": {
+      "ap": 0.9974054702349472,
+      "roc_auc": 0.9992671191409362,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 0.2875187326054378,
+      "fnr": 0.0
+    },
+    "clip_max": {
+      "ap": 0.9992707510059327,
+      "roc_auc": 0.9997769493037632,
+      "fnr_at_5fpr": 0.0
+    },
+    "window": {
+      "ap": 0.9970613968616355,
+      "roc_auc": 0.9935125229828866,
+      "fnr_at_5fpr": 0.021929824561403508,
+      "macro_f1": 0.4059347181008902,
+      "fnr": 0.0
+    }
+  },
+  "env": {
+    "n_segments": 3801,
+    "n_positive": 762,
+    "positive_rate": 0.20047355958958168,
+    "ap": 0.9133071273177886,
+    "roc_auc": 0.9659267665579314,
+    "fnr_at_5fpr": 0.15223097112860892,
+    "threshold": 0.022485196590423584,
+    "macro_f1": 0.16699539776462854,
+    "fnr": 0.0,
+    "ap_per_recording": {
+      "1_AUDIO.wav": 0.9354817573488146,
+      "2_AUDIO.wav": 0.9986631789263368,
+      "3_AUDIO.wav": 0.9663429579441298,
+      "4_AUDIO.wav": 0.9595101935052894,
+      "5_AUDIO.wav": 0.7687811981549927,
+      "6_AUDIO.wav": 0.9693384319926448
+    }
+  }
+}
