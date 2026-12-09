@@ -27,24 +27,36 @@ final configuration; corrected repeated-CV t-test and block bootstrap, never Wil
 - Kaggle: free GPU ~30 h/week. Switching accelerator restarts the session and wipes /kaggle/working, so save
   outputs as datasets or push records first.
 
-## Where things stand (2026-12-09)
-See `STATUS.md` (updated 2026-12-09) for results and the ranked open problems; the Week 1 list below is historical.
-Week 1 of the playbook was about 75% done on 2026-12-07; since then: listening check, AST 5-fold, env scoring, M1/M2 fold 1 are done.
+## Where things stand (updated 2026-12-09 evening)
+Results and ranked open problems: `STATUS.md`. Every decision: `records/DECISIONS.md` (1-15). Findings: `records/FINDINGS.md`.
+- Done: data verification, leakage audit (gate PASS), CNN reproduction, listening check, AST 5 folds x 3 seeds with env
+  (env AP 95.63 ± 1.14), CNN under the MetaAST protocol seed 0 (87.88 ± 3.19), M1/M2 fold 1 only (M1 run void, bug fixed).
+- Critical review 2026-12-09 changed the plan (decisions 10-13): zero-shot/linear-probe baselines, data-efficiency curve,
+  M2 judged in-domain (env set has no context), block bootstrap is the primary RQ1 statistic, PaSST/EfficientAT optional.
 
-Done and recorded in `records/`:
-- Leakage audit with ERA5 weather: gate PASS (context ROC-AUC 0.575); all nine context fields approved.
-- Kaggle copy of AeroSonicDB verified byte-identical to Zenodo v1.1.2; times are local Adelaide time.
-- eval_env.py checks the environmental set; CNN-MFCC baseline reproduced (CV 98.90, test 98.22, env 90.70 AP).
-- 16 kHz audio and weather.csv produced on Kaggle (in the saved notebook output, not yet Kaggle datasets).
-- Known risk: `hour` partially leaks by collection design (decision 6); plan an M2 ablation without it.
-
-Still to do for the Week 1 gate:
-1. Save `/kaggle/working/wav16k` and `weather.csv` from the notebook output as private Kaggle datasets
-   `aerosonicdb-wav16k` and `aerosonicdb-weather`.
-2. Listen to 50 random background clips (cell in the old chat: `meta[meta["class"]==0].sample(50, random_state=0)`,
-   play with IPython Audio) and note any aircraft or ground noise.
-3. One real AST run, fold 1, 2 epochs, on GPU, through `record.py`, to time an epoch.
-4. Update `STATUS.md`; then Week 2 (AST 5 folds x 3 seeds, PaSST, EfficientAT).
+## How runs are done now (changed 2026-12-09; follow this in every later phase)
+1. **Batches of runs go through `scripts/overnight.py`**, never hand-written loops: `--queue A` on GPU 0 and `--queue B` on
+   GPU 1 in parallel (`--list` shows the jobs). It skips jobs already recorded, gives every job its own output folder,
+   wraps each in `record.py run` and pushes after each job. New experiments are added as new jobs in its queues.
+   Queue A: CNN seeds 1-2 -> shuffle seeds 3-12 -> M1 fixed 5x3 -> M1 hex folds. Queue B: data-efficiency
+   (`--train_frac` 0.1/0.25/0.5, AST and CNN) -> M2 x3 -> M2 no hour -> FiLM x3 -> late x3.
+2. **One output folder per run.** Never collect a shared folder again: identical files are now kept once
+   (`record.py` checks sha256; old copies removed with `record.py dedupe`).
+3. **Final configurations** use `--score_env --score_heldout`; seed-0 final runs of M1/M2/FiLM/late also `--save_ckpt`
+   (fp16 weights stay in /kaggle/working; after the session save the `runs_*` folders as a Kaggle dataset).
+4. **Every train.py run now also records** `last_epoch` (test-fold clip AP and env AP of the last-epoch model, for epoch
+   sensitivity), `train_frac`, `deterministic`, and `record.py` stores sha256 of input files in `meta.json` -> `inputs`.
+5. **Deterministic kernels are on** in `train.py` (cudnn deterministic, `use_deterministic_algorithms(warn_only=True)`).
+   Runs before 2026-12-09 evening were not; AST was bit-reproducible anyway, M2 was not.
+6. **Tables only from `scripts/analyse.py`**: `python scripts/analyse.py --baseline cnn_mfcc --bootstrap ast cnn_mfcc --out
+   results/tables.md`. It uses the latest valid run per (variant, fold, seed), skips `records/void_runs.txt`, keeps
+   robustness variants apart (`_frac10`, `_hexfolds`, `_nohour`, ...), and adds per-recording env AP, flagged-clip scores
+   and best-vs-last-epoch tables. The bootstrap uses exactly those runs (fixed: it used to glob file names, which the
+   `--train_frac` runs share with the main runs).
+7. **Context models (M2, FiLM, late)**: judge on folds and held-out with context present vs forced missing
+   (`missing_robustness_clip_ap` in the run JSON). On the env set they always see all fields missing.
+8. **Report** the primary RQ1 number as the paired block bootstrap; give the per-fold mean difference next to it and say
+   why it is larger (the bootstrap scores the average of the five fold models).
 
 ## Kaggle setup that works
 - Dataset in the Kaggle notebook: `gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb`. Its folders are nested

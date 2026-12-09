@@ -26,8 +26,10 @@ Plan changes from the review (DECISIONS 10-13), now in `scripts/overnight.py`:
 - Primary RQ1 number: paired block bootstrap on the env set (pre-registered in proposal 6.3); per-fold mean
   difference reported alongside with the explanation of why it is larger.
 - PaSST/EfficientAT moved to "only if time allows".
-- Zero-GPU analyses to add to analyse.py: per-recording env AP, false-alarm listening on the env set, threshold transfer,
-  epoch sensitivity from the saved histories.
+- Done the same evening: analyse.py per-recording env AP, flagged-clip scores, best epochs; records dedupe; input
+  fingerprints; deterministic kernels; last-epoch scores; seed-0 checkpoints for final context/M1 runs (decisions 14, 15).
+  Still to add: false-alarm listening on the env set (recording 5 first), threshold transfer table.
+- How every later run is done: `records/HANDOFF.md`, section "How runs are done now".
 
 ## 2026-12-09 (review at end of day 1 of the code evaluation)
 Ran (all recorded in `records/`): listening check (50 background clips, 5 possible aircraft); AST audio-only 5 folds seed 0

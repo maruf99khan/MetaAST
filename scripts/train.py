@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import random
 import sys
 import tempfile
@@ -21,7 +22,10 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import torch
+
+# Deterministic cuBLAS (needed by torch.use_deterministic_algorithms); must be set before CUDA starts.
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+import torch  # noqa: E402
 import torch.nn.functional as Fn
 from torch.utils.data import DataLoader
 
@@ -75,7 +79,8 @@ def parse_args(argv=None):
                    help="folder holding env_audio/ and environment_class_mappings.csv (used by --score_env)")
     p.add_argument("--fold_scheme", choices=["official", "hex"], default="official",
                    help="official = session-grouped folds; hex = aircraft clips regrouped by hex_id (no airframe in two folds)")
-    p.add_argument("--save_ckpt", action="store_true")
+    p.add_argument("--save_ckpt", action="store_true",
+                   help="save the best-epoch weights (fp16, ~170 MB for AST) next to the run JSON; final seed-0 runs only")
     p.add_argument("--tiny", action="store_true", help="CPU smoke test on synthetic data")
     p.add_argument("--overfit_one_batch", action="store_true")
     p.add_argument("--shuffle_labels", action="store_true")
@@ -91,10 +96,15 @@ def parse_args(argv=None):
 
 
 def seed_all(seed: int) -> None:
+    """Seeds plus deterministic kernels (from 2026-12-09: M2 gave different results on identical reruns).
+    warn_only: an op without a deterministic kernel warns instead of failing the run."""
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.benchmark = False
+    torch.backends.cudnn.deterministic = True
+    torch.use_deterministic_algorithms(True, warn_only=True)
 
 
 def apply_audit_gate(names: list[str], gate_path: str, ignore: bool) -> list[str]:
@@ -307,6 +317,16 @@ def main(argv=None):
                 print(f"[{name}] early stop at epoch {epoch}")
                 break
 
+    # Epoch sensitivity (review 2026-12-09, flaw 4): the validation fold is saturated, so also score the last-epoch
+    # model. Reported only, never used for a choice.
+    last_epoch = {"epoch": history[-1]["epoch"] if history else -1}
+    if history and history[-1]["epoch"] != best_epoch:
+        cl_last = clip_scores(predict(model, te_loader, dev, "test", ds_te))
+        last_epoch["test_fold_clip_ap"] = metrics.average_precision(cl_last["label"], cl_last["score"])
+        if a.score_env:
+            env_last = envset.score_env(make_env_predict_fn(model, dev, ds_va.ctx_val.shape[1]), a.data_dir,
+                                        sr=SR, batch_size=a.bs * 2)
+            last_epoch["env_ap"] = envset.env_metrics(env_last)["ap"]
     model.load_state_dict(best_state)
     seg_va = predict(model, va_loader, dev, "val", ds_va)
     seg_te = predict(model, te_loader, dev, "test", ds_te)
@@ -331,6 +351,8 @@ def main(argv=None):
         "gates": model.gate_values(),
         "fold_scheme": a.fold_scheme,
         "train_frac": a.train_frac,
+        "last_epoch": last_epoch,
+        "deterministic": True,
     }
     if aux is not None:
         summary["engtype_test_fold"] = engtype_eval(seg_te, test_df, aux)
@@ -366,7 +388,8 @@ def main(argv=None):
     if env_df is not None:
         env_df.to_csv(Path(a.out) / f"{name}_env_pred.csv", index=False)
     if a.save_ckpt:
-        torch.save(best_state, Path(a.out) / f"{name}.pt")
+        torch.save({k: (v.half() if v.is_floating_point() else v) for k, v in best_state.items()},
+                   Path(a.out) / f"{name}.pt")
     t = summary["test_fold"]["clip"]
     print(f"[{name}] best epoch {best_epoch}  val AP {best_ap:.4f}  test-fold clip AP {t['ap']:.4f}  "
           f"ROC-AUC {t['roc_auc']:.4f}  -> {jp}")

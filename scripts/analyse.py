@@ -75,7 +75,9 @@ def _row(j: dict, path: Path):
     return {"variant": _label(j) if "args" in j else j["variant"], "fold": int(j["fold"]), "seed": int(j["seed"]),
             "env_ap": float(env["ap"]) if "ap" in env else np.nan, "cv_clip_ap": float(cv["ap"]),
             "n_train": int(j["n_train"]), "n_test": int(j["n_test"]), "run": path.parts[path.parts.index("runs") + 1],
-            "best_epoch": j.get("best_epoch", np.nan), "json": str(path)}
+            "best_epoch": j.get("best_epoch", np.nan), "json": str(path),
+            "env_ap_last": float(j.get("last_epoch", {}).get("env_ap", env.get("ap", np.nan)) if "ap" in env else np.nan)
+            if "last_epoch" in j else np.nan}
 
 
 def collect(root: Path) -> pd.DataFrame:
@@ -265,6 +267,11 @@ def epoch_section(df: pd.DataFrame) -> str:
     for v, g in df.dropna(subset=["best_epoch"]).groupby("variant"):
         eps = [", ".join(str(int(e)) for e in gs.sort_values("fold")["best_epoch"]) for _, gs in g.groupby("seed")]
         out.append(f"| {v} | {' / '.join(eps)} | {100 * (g['best_epoch'] <= 2).mean():.0f}% |")
+    if "env_ap_last" in df and df["env_ap_last"].notna().any():
+        out += ["", "Environmental AP of the best-epoch vs the last-epoch model (runs from 2026-12-09 on):", "",
+                "| Variant | best epoch | last epoch | runs |", "|---|---|---|---|"]
+        for v, g in df.dropna(subset=["env_ap_last", "env_ap"]).groupby("variant"):
+            out.append(f"| {v} | {100 * g['env_ap'].mean():.2f} | {100 * g['env_ap_last'].mean():.2f} | {len(g)} |")
     return "\n".join(out)
 
 

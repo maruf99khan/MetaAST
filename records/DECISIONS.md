@@ -47,3 +47,9 @@ Each entry: date (Dhaka) — decision — why — evidence.
 13. **2026-12-09 — Add a data-efficiency curve (AST vs CNN on 10/25/50 % of training clips, seed 0, same clips for both).**
     Why: cheap, practical for noise monitoring with few labels, and gives a second finding beyond "pretrained wins".
     PaSST/EfficientAT move to optional.
+14. **2026-12-09 — Deterministic GPU kernels for all runs from now on; record last-epoch scores.**
+    Why: M2 gave different results on identical reruns (STATUS item 5), and the saturated validation fold makes early stopping
+    nearly arbitrary (review flaw 4). The last-epoch env AP is reported only, never used to choose anything.
+15. **2026-12-09 — Save seed-0 checkpoints of the final M1/M2/FiLM/late runs (fp16) and keep them as a Kaggle dataset.**
+    Why: the proposal promises checkpoints of the final models; GitHub cannot hold them, Kaggle working storage holds ~20
+    checkpoints. AST seed-0 checkpoints were not kept; rerun AST fold models with `--save_ckpt` only if they are needed.
