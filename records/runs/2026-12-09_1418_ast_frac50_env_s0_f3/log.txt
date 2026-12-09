@@ -1,0 +1,27 @@
+[ast_f3_s0] clips train/val/test = 426/300/328  device=cuda
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 3002.58it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+[ast_f3_s0] epoch  0 loss 0.6340 val_AP 0.9974 time 13s gates {}
+[ast_f3_s0] epoch  1 loss 0.2475 val_AP 0.9996 time 13s gates {}
+[ast_f3_s0] epoch  2 loss 0.1577 val_AP 0.9999 time 14s gates {}
+[ast_f3_s0] epoch  3 loss 0.0789 val_AP 0.9994 time 13s gates {}
+[ast_f3_s0] epoch  4 loss 0.0705 val_AP 0.9999 time 13s gates {}
+[ast_f3_s0] epoch  5 loss 0.0429 val_AP 0.9997 time 13s gates {}
+[ast_f3_s0] epoch  6 loss 0.0434 val_AP 0.9979 time 13s gates {}
+[ast_f3_s0] epoch  7 loss 0.0515 val_AP 0.9962 time 13s gates {}
+[ast_f3_s0] early stop at epoch 7
+[ast_f3_s0] env set: AP 0.9397  ROC-AUC 0.9714  n=3801
+[ast_f3_s0] best epoch 2  val AP 0.9999  test-fold clip AP 0.9968  ROC-AUC 0.9981  -> /kaggle/working/runs_ast_frac50/ast_frac50_env_s0_f3/ast_f3_s0.json
