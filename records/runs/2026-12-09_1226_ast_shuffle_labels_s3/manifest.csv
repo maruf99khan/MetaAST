@@ -1,0 +1,3 @@
+source,stored_as,bytes,sha256,where
+/kaggle/working/runs_shuf/ast_shuffle_labels_s3/ast_f1_s3.json,files/ast_shuffle_labels_s3/ast_f1_s3.json,2529,81c5bd78a8a7ff910d81c04d336920cba1dd66f9c0b3c1cd210e589d7a15ffff,github
+/kaggle/working/runs_shuf/ast_shuffle_labels_s3/ast_f1_s3_pred.csv,files/ast_shuffle_labels_s3/ast_f1_s3_pred.csv,327711,a5bb23fdd43b3ddbebbb82dfddac2023ee654016194f9c2d4b701ae9fb79a605,github
