@@ -2,9 +2,8 @@
 
 | Variant | Runs (folds x seeds) | Environmental AP | Test-fold clip AP |
 |---|---|---|---|
-| ast | 5 (5 x 1) | 96.17 ± 0.91 (n=5) | 99.68 ± 0.38 (n=5) |
+| ast | 15 (5 x 3) | 95.63 ± 1.14 (n=15) | 99.62 ± 0.50 (n=15) |
 | cnn_mfcc | 5 (5 x 1) | 87.88 ± 3.19 (n=5) | 96.81 ± 3.03 (n=5) |
-| m1 | 1 (1 x 1) | 97.52 ± 0.00 (n=1) | 98.54 ± 0.00 (n=1) |
 | m2 | 1 (1 x 1) | 97.18 ± 0.00 (n=1) | 98.75 ± 0.00 (n=1) |
 
 Paired differences on Environmental AP vs `cnn_mfcc` (corrected repeated-CV t-test, Holm over 1):
@@ -23,5 +22,44 @@ Paired differences on Test-fold clip AP vs `cnn_mfcc` (corrected repeated-CV t-t
 
 _Fewer than 3 seeds: the test has few degrees of freedom; treat as indicative, not as the pre-registered test._
 
+Label-shuffle check (AST fold 1, 1 epoch, training labels permuted; chance ROC-AUC 0.5):
+
+| Seed | Test-fold ROC-AUC | Test-fold clip AP |
+|---|---|---|
+| 0 | 0.768 | 0.652 |
+| 1 | 0.626 | 0.439 |
+| 2 | 0.795 | 0.696 |
+
+Mean ROC-AUC 0.729, 3 of 3 seeds above 0.5 (a leak-free pipeline scatters on both sides; two-sided sign test p = 0.250).
+
 Block bootstrap (1-minute blocks, seed 0, 5-fold-model average) AP(ast) - AP(cnn_mfcc) on the environmental set: +4.02 points, 95% CI [+2.30, +6.16] (10000 resamples).
+
+## Environmental AP per recording (mean ± std over runs)
+
+| Recording | aircraft share | ast | cnn_mfcc | m2 |
+|---|---|---|---|---|
+| 1_AUDIO.wav | 19% | 99.33 ± 0.33 | 90.98 ± 1.11 | 99.30 ± 0.00 |
+| 2_AUDIO.wav | 14% | 99.67 ± 0.26 | 96.67 ± 3.09 | 99.93 ± 0.00 |
+| 3_AUDIO.wav | 24% | 96.22 ± 1.49 | 93.86 ± 1.74 | 98.60 ± 0.00 |
+| 4_AUDIO.wav | 23% | 98.11 ± 0.48 | 92.64 ± 3.06 | 98.79 ± 0.00 |
+| 5_AUDIO.wav | 14% | 87.85 ± 3.85 | 76.20 ± 9.20 | 91.73 ± 0.00 |
+| 6_AUDIO.wav | 27% | 96.01 ± 0.86 | 91.90 ± 2.58 | 96.08 ± 0.00 |
+
+## Listening-flagged background clips (ast): mean clip score and percentile among background clips
+
+| Clip | heard | mean score | percentile | models |
+|---|---|---|---|---|
+| 000000_2022-12-12_14-56-41_0_1.wav | maybe | 0.009 | 71 | 3 |
+| 000000_2023-03-01_13-35-06_1_1.wav | maybe | 0.029 | 93 | 3 |
+| 000000_2023-04-15_09-00-12_0_1.wav | maybe | 0.002 | 31 | 3 |
+| 000000_2023-04-24_12-04-09_1_1.wav | clear | 0.065 | 88 | 3 |
+| 000000_2023-04-28_11-08-41_0_1.wav | maybe | 0.035 | 88 | 3 |
+
+## Early-stopping best epochs
+
+| Variant | best epochs (fold order, per seed) | share at epoch <= 2 |
+|---|---|---|
+| ast | 1, 7, 1, 2, 3 / 0, 2, 3, 7, 3 / 0, 8, 5, 1, 18 | 47% |
+| cnn_mfcc | 1, 1, 48, 2, 7 | 60% |
+| m2 | 3 | 0% |
 

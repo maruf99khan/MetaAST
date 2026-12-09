@@ -55,11 +55,53 @@ def _git(*args: str) -> str:
         return ""
 
 
+def dirty_files() -> list[str]:
+    """Changed files outside records/ ("git status --porcelain" lines are 'XY path'; do not strip the leading space)."""
+    try:
+        out = subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True, stderr=subprocess.DEVNULL)
+    except Exception:
+        return []
+    return [l[3:] for l in out.splitlines() if len(l) > 3 and not l[3:].startswith("records/")]
+
+
+def input_fingerprints(command: list[str], max_mb: float = 50.0) -> dict:
+    """sha256 of every existing input file named in the command (sample_meta.csv, weather.csv, ...), and the file
+    count of every input folder, so a later reader can tell exactly which data a run used."""
+    out = {}
+    for arg in command:
+        for part in arg.split("="):
+            q = Path(part)
+            if not part.startswith("/") or not q.exists() or str(q).startswith(str(ROOT)):
+                continue
+            if q.is_file() and q.stat().st_size <= max_mb * 1e6:
+                out[part] = {"sha256": sha256(q), "bytes": q.stat().st_size}
+            elif q.is_dir() and part not in out:
+                try:
+                    out[part] = {"n_files": sum(1 for f in q.rglob("*") if f.is_file())}
+                except OSError:
+                    pass
+    return out
+
+
+def known_files() -> dict[str, str]:
+    """sha256 -> 'run_id/stored_as' for every result file already kept in records/ (first copy wins)."""
+    seen: dict[str, str] = {}
+    for m in sorted((RECORDS / "runs").glob("*/manifest.csv")):
+        try:
+            with open(m, newline="") as f:
+                for r in csv.DictReader(f):
+                    if r.get("where") == "github" and r.get("sha256") and r["sha256"] not in seen:
+                        seen[r["sha256"]] = f"{m.parent.name}/{r['stored_as']}"
+        except OSError:
+            pass
+    return seen
+
+
 def environment() -> dict:
     env = {
         "commit": _git("rev-parse", "--short", "HEAD") or "unknown",
         "branch": _git("rev-parse", "--abbrev-ref", "HEAD"),
-        "dirty_files": [l[3:] for l in _git("status", "--porcelain").splitlines() if not l[3:].startswith("records/")],
+        "dirty_files": dirty_files(),
         "python": sys.version.split()[0],
         "platform": platform.platform(),
         "cpu_count": os.cpu_count(),
@@ -99,7 +141,10 @@ def sha256(path: Path) -> str:
 
 
 def collect(paths: list[str], dest: Path, max_mb: float) -> list[dict]:
+    """Copy small result files into dest. A file identical to one already kept by an earlier run (a shared output
+    folder collected again) is not copied a second time: its manifest row points to the first copy."""
     rows = []
+    seen = known_files()
     for p in paths:
         src = Path(p)
         files = [src] if src.is_file() else sorted(q for q in src.rglob("*") if q.is_file()) if src.exists() else []
@@ -110,11 +155,17 @@ def collect(paths: list[str], dest: Path, max_mb: float) -> list[dict]:
             rel = Path(src.name) / f.relative_to(base) if src.is_dir() else Path(f.name)
             size = f.stat().st_size
             small = f.suffix.lower() in SMALL_EXT and size <= max_mb * 1e6
+            digest = sha256(f) if size <= 2e9 else ""
+            if small and digest in seen:
+                rows.append({"source": str(f), "stored_as": "", "bytes": size, "sha256": digest,
+                             "where": f"same as {seen[digest]}"})
+                continue
             if small:
                 (dest / rel).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(f, dest / rel)
+                seen[digest] = f"{dest.parent.name}/files/{rel}"
             rows.append({"source": str(f), "stored_as": f"files/{rel}" if small else "",
-                         "bytes": size, "sha256": sha256(f) if size <= 2e9 else "",
+                         "bytes": size, "sha256": digest,
                          "where": "github" if small else "kaggle-output only"})
     return rows
 
@@ -140,7 +191,8 @@ def finish(run_id: str, d: Path, meta: dict, collect_paths: list[str], max_mb: f
             w.writeheader()
             w.writerows(rows)
     meta["collected"] = {"github": sum(r["where"] == "github" for r in rows),
-                         "kaggle_output_only": sum(r["where"] != "github" for r in rows)}
+                         "already_kept": sum(r["where"].startswith("same as") for r in rows),
+                         "kaggle_output_only": sum(r["where"] == "kaggle-output only" for r in rows)}
     (d / "meta.json").write_text(json.dumps(meta, indent=2, default=str))
     new = not INDEX.exists()
     with open(INDEX, "a", newline="") as f:
@@ -162,7 +214,8 @@ def cmd_run(a) -> int:
         sys.exit("give the command after --, e.g. record.py run --name x -- python scripts/train.py ...")
     run_id, d = new_run_dir(a.name)
     meta = {"name": a.name, "run_id": run_id, "note": a.note or "", "command": " ".join(a.command),
-            "started_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "env": environment()}
+            "started_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "env": environment(),
+            "inputs": input_fingerprints(a.command)}
     print(f"[record] {run_id}  commit {meta['env']['commit']}  device {device_label(meta['env'])}", flush=True)
     env = dict(os.environ, PYTHONUNBUFFERED="1")  # so progress prints live instead of at the end
     t0 = time.time()
@@ -196,6 +249,44 @@ def cmd_collect(a) -> int:
     finish(run_id, d, meta, a.collect, a.max_mb)
     if a.push:
         cmd_push(a)
+    return 0
+
+
+def cmd_dedupe(a) -> int:
+    """One-off clean-up: remove later copies of identical result files (from shared output folders collected by
+    several runs), keeping the first copy, which belongs to the run that produced the file."""
+    seen: dict[str, str] = {}
+    removed = freed = 0
+    for d in sorted((RECORDS / "runs").iterdir()):
+        m = d / "manifest.csv"
+        if not m.exists():
+            continue
+        with open(m, newline="") as f:
+            rows = list(csv.DictReader(f))
+        changed = False
+        for r in rows:
+            if r.get("where") != "github" or not r.get("sha256"):
+                continue
+            if r["sha256"] in seen:
+                p = d / r["stored_as"]
+                if p.exists():
+                    freed += p.stat().st_size
+                    if not a.dry_run:
+                        p.unlink()
+                removed += 1
+                r["where"], r["stored_as"] = f"same as {seen[r['sha256']]}", ""
+                changed = True
+            else:
+                seen[r["sha256"]] = f"{d.name}/{r['stored_as']}"
+        if changed and not a.dry_run:
+            with open(m, "w", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=list(rows[0]))
+                w.writeheader()
+                w.writerows(rows)
+            for sub in sorted((d / "files").rglob("*"), reverse=True):
+                if sub.is_dir() and not any(sub.iterdir()):
+                    sub.rmdir()
+    print(f"[record] {'would remove' if a.dry_run else 'removed'} {removed} duplicate files ({freed / 1e6:.1f} MB)")
     return 0
 
 
@@ -269,9 +360,11 @@ def main() -> int:
             s.add_argument("--command_text", help="the command that produced these results")
     s = sub.add_parser("push")
     s.add_argument("--message")
+    s = sub.add_parser("dedupe")
+    s.add_argument("--dry_run", action="store_true")
     a = p.parse_args(argv)
     a.command = command
-    return {"run": cmd_run, "collect": cmd_collect, "push": cmd_push}[a.cmd](a)
+    return {"run": cmd_run, "collect": cmd_collect, "push": cmd_push, "dedupe": cmd_dedupe}[a.cmd](a)
 
 
 if __name__ == "__main__":

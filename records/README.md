@@ -36,3 +36,10 @@ python scripts/record.py push
 (fine-grained token, only this repository, permission *Contents: read and write*; add it under
 **Add-ons → Secrets** in the notebook). Without it nothing is lost: the run is still saved in
 `/kaggle/working/MetaAST/records`, and pasting the output in the thread is enough for Claude to commit it.
+
+## Duplicate result files (2026-12-09)
+Before 2026-12-09 several runs wrote into one shared output folder, and each record copied the whole folder again (101 MB of
+which 83 MB were repeats). `python scripts/record.py dedupe` removed the later copies; each manifest row now says
+`same as <run_id>/<path>` for those. The first copy kept is the one from the run that produced the file. `record.py run`
+now skips identical files automatically, stores sha256 fingerprints of input files (`meta.json` -> `inputs`), and lists changed
+code files correctly (`dirty_files` used to lose the first letter of the first path).
