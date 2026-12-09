@@ -1,0 +1,38 @@
+[ast_f2_s0] clips train/val/test = 93/328/222  device=cuda
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 19632.28it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+[ast_f2_s0] epoch  0 loss 0.9468 val_AP 0.7036 time 4s gates {}
+[ast_f2_s0] epoch  1 loss 0.6510 val_AP 0.9612 time 3s gates {}
+[ast_f2_s0] epoch  2 loss 0.2930 val_AP 0.9789 time 3s gates {}
+[ast_f2_s0] epoch  3 loss 0.1601 val_AP 0.9852 time 3s gates {}
+[ast_f2_s0] epoch  4 loss 0.1159 val_AP 0.9853 time 3s gates {}
+[ast_f2_s0] epoch  5 loss 0.0506 val_AP 0.9899 time 3s gates {}
+[ast_f2_s0] epoch  6 loss 0.0357 val_AP 0.9920 time 3s gates {}
+[ast_f2_s0] epoch  7 loss 0.0293 val_AP 0.9924 time 3s gates {}
+[ast_f2_s0] epoch  8 loss 0.0088 val_AP 0.9928 time 3s gates {}
+[ast_f2_s0] epoch  9 loss 0.0139 val_AP 0.9930 time 3s gates {}
+[ast_f2_s0] epoch 10 loss 0.0100 val_AP 0.9934 time 3s gates {}
+[ast_f2_s0] epoch 11 loss 0.0058 val_AP 0.9935 time 3s gates {}
+[ast_f2_s0] epoch 12 loss 0.0034 val_AP 0.9933 time 3s gates {}
+[ast_f2_s0] epoch 13 loss 0.0037 val_AP 0.9935 time 3s gates {}
+[ast_f2_s0] epoch 14 loss 0.0034 val_AP 0.9932 time 3s gates {}
+[ast_f2_s0] epoch 15 loss 0.0022 val_AP 0.9931 time 3s gates {}
+[ast_f2_s0] epoch 16 loss 0.0026 val_AP 0.9931 time 3s gates {}
+[ast_f2_s0] epoch 17 loss 0.0023 val_AP 0.9929 time 3s gates {}
+[ast_f2_s0] epoch 18 loss 0.0021 val_AP 0.9930 time 3s gates {}
+[ast_f2_s0] early stop at epoch 18
+[ast_f2_s0] env set: AP 0.9232  ROC-AUC 0.9665  n=3801
+[ast_f2_s0] best epoch 13  val AP 0.9935  test-fold clip AP 0.9998  ROC-AUC 0.9998  -> /kaggle/working/runs_ast_frac10/ast_frac10_env_s0_f2/ast_f2_s0.json
