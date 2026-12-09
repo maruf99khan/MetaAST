@@ -1,0 +1,31 @@
+[ast_f4_s0] clips train/val/test = 83/350/300  device=cuda
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2230.90it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+[ast_f4_s0] epoch  0 loss 0.8349 val_AP 0.9176 time 3s gates {}
+[ast_f4_s0] epoch  1 loss 0.4864 val_AP 0.9859 time 3s gates {}
+[ast_f4_s0] epoch  2 loss 0.2491 val_AP 0.9889 time 3s gates {}
+[ast_f4_s0] epoch  3 loss 0.1245 val_AP 0.9951 time 3s gates {}
+[ast_f4_s0] epoch  4 loss 0.1351 val_AP 0.9957 time 3s gates {}
+[ast_f4_s0] epoch  5 loss 0.0922 val_AP 0.9955 time 3s gates {}
+[ast_f4_s0] epoch  6 loss 0.0176 val_AP 0.9966 time 3s gates {}
+[ast_f4_s0] epoch  7 loss 0.0391 val_AP 0.9950 time 3s gates {}
+[ast_f4_s0] epoch  8 loss 0.0192 val_AP 0.9938 time 3s gates {}
+[ast_f4_s0] epoch  9 loss 0.0150 val_AP 0.9931 time 3s gates {}
+[ast_f4_s0] epoch 10 loss 0.0119 val_AP 0.9945 time 3s gates {}
+[ast_f4_s0] epoch 11 loss 0.0080 val_AP 0.9955 time 3s gates {}
+[ast_f4_s0] early stop at epoch 11
+[ast_f4_s0] env set: AP 0.9356  ROC-AUC 0.9707  n=3801
+[ast_f4_s0] best epoch 6  val AP 0.9966  test-fold clip AP 0.9931  ROC-AUC 0.9969  -> /kaggle/working/runs_ast_frac10/ast_frac10_env_s0_f4/ast_f4_s0.json
