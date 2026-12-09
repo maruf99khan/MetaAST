@@ -1,0 +1,104 @@
+{
+  "name": "ast_f1_s6",
+  "variant": "ast",
+  "fold": 1,
+  "val_fold": 2,
+  "seed": 6,
+  "commit": "8391a57",
+  "args": {
+    "variant": "ast",
+    "fold": 1,
+    "seed": 6,
+    "meta": "/kaggle/working/data/sample_meta.csv",
+    "wav_dir": "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/wav16k",
+    "weather": "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/weather.csv",
+    "out": "/kaggle/working/runs_shuf/ast_shuffle_labels_s6",
+    "pretrained": "MIT/ast-finetuned-audioset-10-10-0.4593",
+    "epochs": 1,
+    "warmup": 2,
+    "patience": 5,
+    "bs": 16,
+    "lr_backbone": 1e-05,
+    "lr_new": 0.001,
+    "wd": 0.01,
+    "lam": 0.3,
+    "layers": "8,9,10,11",
+    "fields": "all",
+    "audit_gate": "results/audit_gate.json",
+    "ignore_audit_gate": false,
+    "field_drop": 0.2,
+    "no_gate": false,
+    "all_tokens": false,
+    "freeze_layers": 0,
+    "no_specaug": false,
+    "workers": 2,
+    "score_heldout": false,
+    "score_env": false,
+    "data_dir": "/kaggle/working/data",
+    "fold_scheme": "official",
+    "save_ckpt": false,
+    "tiny": false,
+    "overfit_one_batch": false,
+    "shuffle_labels": true,
+    "train_frac": 1.0
+  },
+  "tiny": false,
+  "n_train": 978,
+  "n_val": 222,
+  "n_test": 279,
+  "context_fields": [],
+  "best_epoch": 0,
+  "epoch_sec_mean": 27.98271369934082,
+  "history": [
+    {
+      "epoch": 0,
+      "loss": 0.996895893675382,
+      "val_ap": 0.4083069560974135,
+      "epoch_sec": 27.98271369934082,
+      "gates": {}
+    }
+  ],
+  "threshold": {
+    "clip": 0.3908958522712483,
+    "segment": 0.22884514927864075
+  },
+  "val": {
+    "clip": {
+      "ap": 0.4083069560974135,
+      "roc_auc": 0.45499999999999996,
+      "fnr_at_5fpr": 0.97,
+      "macro_f1": 0.3962703962703963,
+      "fnr": 0.0
+    }
+  },
+  "test_fold": {
+    "clip": {
+      "ap": 0.3304207106870791,
+      "roc_auc": 0.4762087912087912,
+      "fnr_at_5fpr": 0.9903846153846154,
+      "macro_f1": 0.28852758656269806,
+      "fnr": 0.009615384615384616
+    },
+    "clip_max": {
+      "ap": 0.6114848466741136,
+      "roc_auc": 0.7585439560439561,
+      "fnr_at_5fpr": 0.8365384615384616,
+      "macro_f1": 0.29053814311058546,
+      "fnr": 0.0
+    },
+    "segment": {
+      "ap": 0.7818139038277009,
+      "roc_auc": 0.48505566470203015,
+      "fnr_at_5fpr": 0.962180746561886,
+      "macro_f1": 0.44289754187513597,
+      "fnr": 0.0
+    }
+  },
+  "gates": {},
+  "fold_scheme": "official",
+  "train_frac": 1.0,
+  "last_epoch": {
+    "epoch": 0
+  },
+  "deterministic": true
+}
