@@ -275,12 +275,98 @@ def epoch_section(df: pd.DataFrame) -> str:
     return "\n".join(out)
 
 
+def _thr_metrics(y: np.ndarray, p: np.ndarray, thr: float) -> tuple[float, float]:
+    pred = p >= thr
+    fpr = float(pred[y == 0].mean()) if (y == 0).any() else np.nan
+    fnr = float((~pred[y == 1]).mean()) if (y == 1).any() else np.nan
+    return fpr, fnr
+
+
+def threshold_section(df: pd.DataFrame) -> str:
+    """Does a cutoff chosen on the validation fold still work on the real-world set? (review: threshold transfer)
+
+    For each run: false-alarm rate (FPR) and miss rate (FNR) on the environmental set at the run's validation-chosen
+    segment threshold, and at a plain 0.5. The FNR at 5% FPR is the oracle operating point (not reachable without env labels).
+    """
+    rows = []
+    for _, r in df.iterrows():
+        f = _pred_file(r, "env")
+        if f is None:
+            continue
+        try:
+            j = json.loads(Path(r["json"]).read_text())
+        except (OSError, ValueError):
+            continue
+        thr = (j.get("threshold") or {}).get("segment", j.get("val", {}).get("window_threshold"))
+        if thr is None:
+            continue
+        e = pd.read_csv(f)
+        y, p = e["label"].to_numpy().astype(int), e["score"].to_numpy().astype(float)
+        fpr_v, fnr_v = _thr_metrics(y, p, float(thr))
+        fpr_h, fnr_h = _thr_metrics(y, p, 0.5)
+        rows.append({"variant": r["variant"], "thr": float(thr), "fpr_v": fpr_v, "fnr_v": fnr_v, "fpr_h": fpr_h, "fnr_h": fnr_h,
+                     "fnr5": j.get("env", {}).get("fnr_at_5fpr", np.nan)})
+    if not rows:
+        return ""
+    t = pd.DataFrame(rows)
+    out = ["## Threshold transfer to the environmental set (mean over runs, %)", "",
+           "| Variant | val threshold (median, range) | FPR at val thr | FNR at val thr | FPR at 0.5 | FNR at 0.5 | FNR at 5% FPR (oracle) | runs |",
+           "|---|---|---|---|---|---|---|---|"]
+    for v, g in t.groupby("variant"):
+        out.append(f"| {v} | {g['thr'].median():.3g} ({g['thr'].min():.2g}-{g['thr'].max():.2g}) | {100 * g['fpr_v'].mean():.1f} | "
+                   f"{100 * g['fnr_v'].mean():.1f} | {100 * g['fpr_h'].mean():.1f} | {100 * g['fnr_h'].mean():.1f} | "
+                   f"{100 * g['fnr5'].mean():.1f} | {len(g)} |")
+    return "\n".join(out)
+
+
+def crop_noise_section(df: pd.DataFrame, variant: str = "ast") -> str:
+    """Label noise in long aircraft clips: share of 5-s windows of aircraft clips (test fold + held-out) that the model
+    scores below 0.5, by position in the clip. Many low windows in the first/last third support 'aircraft not audible for the
+    whole clip', i.e. weak labels for random training crops."""
+    parts = []
+    for _, r in df[df["variant"] == variant].iterrows():
+        f = _pred_file(r, "clips")
+        if f is None:
+            continue
+        p = pd.read_csv(f)
+        p = p[(p["split"].isin(["test", "heldout"])) & (p["label"] == 1)].copy()
+        if p.empty:
+            continue
+        end = p.groupby("filename")["window_start"].transform("max")
+        p["pos"] = np.where(end > 0, p["window_start"] / end.replace(0, np.nan), 0.5)
+        p["third"] = pd.cut(p["pos"].fillna(0.5), [-0.01, 1 / 3, 2 / 3, 1.01], labels=["first", "middle", "last"])
+        parts.append(p.assign(low=p["score"] < 0.5))
+    if not parts:
+        return ""
+    a = pd.concat(parts)
+    by = a.groupby("third", observed=True)["low"].mean()
+    clip_low = a.groupby(["filename"])["low"].mean()
+    return (f"## Aircraft windows scored below 0.5 ({variant}, test fold + held-out, all runs)\n\n"
+            f"Overall {100 * a['low'].mean():.1f}% of {len(a)} windows; by position in the clip: first third "
+            f"{100 * by.get('first', np.nan):.1f}%, middle {100 * by.get('middle', np.nan):.1f}%, last third "
+            f"{100 * by.get('last', np.nan):.1f}%. Aircraft clips with at least half their windows low: "
+            f"{100 * (clip_low >= 0.5).mean():.1f}% of {len(clip_low)}.")
+
+
+def env_errors(df: pd.DataFrame, variant: str = "ast", k: int = 15) -> pd.DataFrame:
+    """Environmental segments the model gets most wrong, averaged over all its runs: false alarms (label 0, high score)
+    and misses (label 1, low score). Used to pick segments for listening."""
+    fs = [f for _, r in df[df["variant"] == variant].iterrows() if (f := _pred_file(r, "env")) is not None]
+    if not fs:
+        return pd.DataFrame()
+    e = pd.concat([pd.read_csv(f) for f in fs]).groupby(["filename", "window_start", "label"], as_index=False)["score"].mean()
+    fa = e[e["label"] == 0].nlargest(k, "score").assign(kind="false alarm")
+    miss = e[e["label"] == 1].nsmallest(k, "score").assign(kind="miss")
+    return pd.concat([fa, miss]).reset_index(drop=True)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--records", default=str(Path(__file__).resolve().parents[1] / "records"))
     p.add_argument("--baseline", default="ast", help="variant the others are compared with")
     p.add_argument("--bootstrap", nargs=2, metavar=("A", "B"), help="block bootstrap of AP(A) - AP(B) on the environmental set")
     p.add_argument("--out")
+    p.add_argument("--env_errors", help="write the most-wrong environmental segments (AST) to this CSV, for listening")
     a = p.parse_args(argv)
     root = Path(a.records)
     df = collect(root)
@@ -292,9 +378,14 @@ def main(argv=None):
         parts += [sh, ""]
     if a.bootstrap:
         parts += [bootstrap_section(df, *a.bootstrap), ""]
-    for sec in (per_recording_section(df), flagged_section(df), epoch_section(df)):
+    for sec in (per_recording_section(df), threshold_section(df), flagged_section(df), crop_noise_section(df),
+                epoch_section(df)):
         if sec:
             parts += [sec, ""]
+    if a.env_errors:
+        err = env_errors(df)
+        Path(a.env_errors).parent.mkdir(parents=True, exist_ok=True)
+        err.to_csv(a.env_errors, index=False)
     text = "\n".join(parts)
     print(text)
     if a.out:

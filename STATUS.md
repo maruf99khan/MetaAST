@@ -28,7 +28,9 @@ Plan changes from the review (DECISIONS 10-13), now in `scripts/overnight.py`:
 - PaSST/EfficientAT moved to "only if time allows".
 - Done the same evening: analyse.py per-recording env AP, flagged-clip scores, best epochs; records dedupe; input
   fingerprints; deterministic kernels; last-epoch scores; seed-0 checkpoints for final context/M1 runs (decisions 14, 15).
-  Still to add: false-alarm listening on the env set (recording 5 first), threshold transfer table.
+  Also done: threshold-transfer table, crop-level label-noise check, env error list (`results/env_errors_ast.csv`),
+  5-s (512-frame) probe added as the last job of queue A. Still to do (needs gonzo, after the queue cell ends, because it
+  blocks the notebook): listen to the 30 segments in `results/env_errors_ast.csv`.
 - How every later run is done: `records/HANDOFF.md`, section "How runs are done now".
 
 ## 2026-12-09 (review at end of day 1 of the code evaluation)

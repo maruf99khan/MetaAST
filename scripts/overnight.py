@@ -62,8 +62,11 @@ def queue_a() -> list[dict]:
                          f"--variant ast --fold 1 --seed {s} --epochs 1 --shuffle_labels") for s in range(3, 13)]
     cnn = [cnn_job(s, k) for s in (1, 2) for k in FOLDS]
     # M1 jobs get the tag "m1fixed" so they never collide with the void pre-fix M1 runs (records/void_runs.txt)
+    probe512 = [{"name": "zeroshot_probe_512", "out": "/kaggle/working/runs_zeroshot512/zeroshot_probe_512",
+                 "cmd": f"python scripts/zeroshot.py --frames 512 --meta {DATA}/sample_meta.csv --wav_dir {PREP}/wav16k "
+                        f"--data_dir {DATA} --out {{out}}"}]
     return (cnn + shuffle + variant_jobs("m1", [0, 1, 2], tag="m1fixed", ckpt=True)
-            + variant_jobs("m1", [0], tag="m1hex", extra="--fold_scheme hex"))
+            + variant_jobs("m1", [0], tag="m1hex", extra="--fold_scheme hex") + probe512)
 
 
 def queue_b() -> list[dict]:

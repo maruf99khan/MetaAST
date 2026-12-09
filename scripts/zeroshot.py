@@ -53,6 +53,9 @@ def parse_args(argv=None):
     p.add_argument("--out", default="runs_zeroshot")
     p.add_argument("--pretrained", default=DEFAULT_CKPT)
     p.add_argument("--bs", type=int, default=32)
+    p.add_argument("--frames", type=int, default=1024, choices=[1024, 512],
+                   help="1024 = the checkpoint's own input (5-s window padded); 512 = the fine-tuned models' input "
+                        "(position embeddings sliced as in train.py), so the probe matches fine-tuned AST exactly")
     p.add_argument("--no_env", action="store_true")
     p.add_argument("--tiny", action="store_true", help="synthetic data + tiny random AST (CPU smoke test)")
     return p.parse_args(argv)
@@ -61,18 +64,24 @@ def parse_args(argv=None):
 class Scorer:
     """Batch of 16 kHz windows -> (zero-shot scores dict, pooled embeddings)."""
 
-    def __init__(self, pretrained: str | None, dev, tiny: bool = False):
+    def __init__(self, pretrained: str | None, dev, tiny: bool = False, frames: int = 1024):
         from transformers import ASTConfig, ASTFeatureExtractor, ASTForAudioClassification
 
         if tiny:
             cfg = ASTConfig(hidden_size=32, num_hidden_layers=1, num_attention_heads=2, intermediate_size=64,
-                            max_length=1024, num_labels=len(AIRCRAFT_LABELS) + 1,
+                            max_length=frames, num_labels=len(AIRCRAFT_LABELS) + 1,
                             id2label={i: n for i, n in enumerate(AIRCRAFT_LABELS + ("Speech",))})
             self.model = ASTForAudioClassification(cfg)
-            self.fe = ASTFeatureExtractor(sampling_rate=SR)
+            self.fe = ASTFeatureExtractor(sampling_rate=SR, max_length=frames)
         else:
             self.model = ASTForAudioClassification.from_pretrained(pretrained)
             self.fe = ASTFeatureExtractor.from_pretrained(pretrained)
+            if frames != self.model.config.max_length:
+                from metaast.models import build_ast
+
+                # same encoder weights, position embeddings sliced to 512 frames exactly as for fine-tuning
+                self.model.audio_spectrogram_transformer = build_ast(pretrained, max_length=frames)
+                self.fe = ASTFeatureExtractor.from_pretrained(pretrained, max_length=frames)
         self.model.to(dev).eval()
         self.dev = dev
         names = self.model.config.id2label
@@ -163,12 +172,12 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
 
     df = load_meta(a.meta)
-    scorer = Scorer(None if a.tiny else a.pretrained, dev, tiny=a.tiny)
+    scorer = Scorer(None if a.tiny else a.pretrained, dev, tiny=a.tiny, frames=a.frames)
     print(f"[zeroshot] scoring {len(df)} clips on {dev}", flush=True)
     win, emb = score_clips(df, AudioStore(a.wav_dir), scorer, a.bs)
     print(f"[zeroshot] {len(win)} windows scored", flush=True)
 
-    summary = {"name": "zeroshot", "commit": git_commit(), "args": vars(a), "aircraft_labels": list(AIRCRAFT_LABELS),
+    summary = {"name": "zeroshot", "frames": a.frames, "commit": git_commit(), "args": vars(a), "aircraft_labels": list(AIRCRAFT_LABELS),
                "primary_score": "zs_max", "n_windows": len(win)}
     ho_files = df.loc[is_heldout(df), F.FILENAME].astype(str)
     folds = {k: fold_split(df, k, check_sessions=not a.tiny) for k in range(1, N_FOLDS + 1)}
