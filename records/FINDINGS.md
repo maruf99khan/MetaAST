@@ -154,3 +154,12 @@ Value counts on aircraft clips: engtype turbofan 470, turboprop 114, piston 37, 
 altitude mean 3155, min -225, max 5675 (units not stated, likely feet; quartile bands unaffected). The AuxTargets code matched
 "jet" as a substring, which misses "turbofan", so 75% of aircraft clips had no engine-type target. Fixed with an alias list.
 Earlier M1 fold-1 results are void for RQ3 (the engine head trained on turboprop vs piston only). Rerun after the fix.
+
+## Zero-GPU analyses from saved predictions (2026-12-09, scripts/analyse.py, results/tables.md)
+- **Per recording (env set):** AST AP 99.3 / 99.7 / 96.2 / 98.1 / **87.9** / 96.0 on recordings 1-6 (mean over 15 models);
+  CNN (seed 0) 91.0 / 96.7 / 93.9 / 92.6 / **76.2** / 91.9. Recording 5 is hardest for both; AST's gain is largest there (+11.7)
+  and on recording 1 (+8.4). Error analysis should start with recording 5.
+- **Listening-flagged background clips:** AST mean clip scores 0.002-0.065, i.e. the model calls none of them aircraft; their
+  percentile among background clips is 31-93 (the "clear airplane" clip at 88). Weak support at most for label noise; the model
+  does not "hear" these as aircraft at its operating range.
+- **Early stopping:** 47% of AST best epochs are <= 2 (CNN 60%), confirming the saturated validation fold (review flaw 4).

@@ -74,7 +74,8 @@ def _row(j: dict, path: Path):
         return None
     return {"variant": _label(j) if "args" in j else j["variant"], "fold": int(j["fold"]), "seed": int(j["seed"]),
             "env_ap": float(env["ap"]) if "ap" in env else np.nan, "cv_clip_ap": float(cv["ap"]),
-            "n_train": int(j["n_train"]), "n_test": int(j["n_test"]), "run": path.parts[path.parts.index("runs") + 1]}
+            "n_train": int(j["n_train"]), "n_test": int(j["n_test"]), "run": path.parts[path.parts.index("runs") + 1],
+            "best_epoch": j.get("best_epoch", np.nan), "json": str(path)}
 
 
 def collect(root: Path) -> pd.DataFrame:
@@ -164,22 +165,27 @@ def comparison_table(df: pd.DataFrame, baseline: str, metric: str) -> str:
     return "\n".join(lines)
 
 
-def bootstrap_section(root: Path, a: str, b: str, seed: int = 0) -> str:
+def _pred_file(row, kind: str) -> Path | None:
+    """The prediction file written next to a run's JSON: kind 'env' -> *_env_pred.csv, 'clips' -> *_pred.csv.
+    Duplicate copies were removed by record.py dedupe, so the file sits in the same run folder as its JSON."""
+    j = Path(row["json"])
+    f = j.with_name(j.stem + ("_env_pred.csv" if kind == "env" else "_pred.csv"))
+    return f if f.exists() else None
+
+
+def bootstrap_section(df: pd.DataFrame, a: str, b: str, seed: int = 0) -> str:
+    """Uses exactly the runs chosen by collect() (void runs excluded, robustness variants kept apart)."""
     def load(v):
-        fs = sorted(root.glob(f"runs/*/files/**/{v}_f*_s{seed}_env_pred.csv"))
-        latest = {}
-        for f in fs:
-            fold = int(f.name.split("_f")[-1].split("_")[0])
-            latest[fold] = f
-        return latest
+        rows = df[(df["variant"] == v) & (df["seed"] == seed)]
+        return {int(r["fold"]): f for _, r in rows.iterrows() if (f := _pred_file(r, "env")) is not None}
     la, lb = load(a), load(b)
     folds = sorted(set(la) & set(lb))
     if len(folds) < 5:
         return f"_Block bootstrap needs env predictions for all 5 folds of both variants (have {len(folds)})._"
     ya, sa, sb = [], [], []
+    key = ["filename", "window_start"]
     for f in folds:
         pa, pb = pd.read_csv(la[f]), pd.read_csv(lb[f])
-        key = ["filename", "window_start"]
         m = pa.merge(pb, on=key, suffixes=("_a", "_b")).sort_values(key)
         ya.append(m["label_a"].to_numpy()); sa.append(m["score_a"].to_numpy()); sb.append(m["score_b"].to_numpy())
     # average the five fold models' scores per segment so one ensemble per variant is compared
@@ -187,6 +193,79 @@ def bootstrap_section(root: Path, a: str, b: str, seed: int = 0) -> str:
     r = stats.block_bootstrap_ap_diff(y, np.mean(sa, 0), np.mean(sb, 0))
     return (f"Block bootstrap (1-minute blocks, seed {seed}, 5-fold-model average) AP({a}) - AP({b}) on the environmental set: "
             f"{r['diff'] * 100:+.2f} points, 95% CI [{r['ci95'][0] * 100:+.2f}, {r['ci95'][1] * 100:+.2f}] ({r['n_boot']} resamples).")
+
+
+def per_recording_section(df: pd.DataFrame) -> str:
+    """Environmental AP of each of the six recordings, mean over the runs of each variant."""
+    from metaast import metrics
+
+    rows = []
+    for _, r in df.iterrows():
+        f = _pred_file(r, "env")
+        if f is None:
+            continue
+        e = pd.read_csv(f)
+        for rec, g in e.groupby("filename"):
+            if g["label"].nunique() == 2:
+                rows.append({"variant": r["variant"], "recording": rec, "ap": metrics.average_precision(g["label"], g["score"]),
+                             "pos_rate": g["label"].mean()})
+    if not rows:
+        return ""
+    t = pd.DataFrame(rows).groupby(["recording", "variant"]).agg(ap=("ap", "mean"), sd=("ap", "std"), n=("ap", "size"),
+                                                                 pos=("pos_rate", "first")).reset_index()
+    variants = sorted(t["variant"].unique())
+    out = ["## Environmental AP per recording (mean ± std over runs)", "",
+           "| Recording | aircraft share | " + " | ".join(variants) + " |", "|---|---|" + "---|" * len(variants)]
+    for rec, g in t.groupby("recording"):
+        cells = []
+        for v in variants:
+            x = g[g["variant"] == v]
+            cells.append(f"{100 * x['ap'].iloc[0]:.2f} ± {100 * (x['sd'].iloc[0] if x['n'].iloc[0] > 1 else 0):.2f}" if len(x) else "")
+        out.append(f"| {rec} | {100 * g['pos'].iloc[0]:.0f}% | " + " | ".join(cells) + " |")
+    return "\n".join(out)
+
+
+FLAGGED_BACKGROUND = {  # records/listening_50_background.md: background clips where gonzo heard a possible aircraft
+    "000000_2023-03-01_13-35-06_1_1.wav": "maybe", "000000_2022-12-12_14-56-41_0_1.wav": "maybe",
+    "000000_2023-04-28_11-08-41_0_1.wav": "maybe", "000000_2023-04-15_09-00-12_0_1.wav": "maybe",
+    "000000_2023-04-24_12-04-09_1_1.wav": "clear"}
+
+
+def flagged_section(df: pd.DataFrame, variant: str = "ast") -> str:
+    """Clip scores of the listening-flagged background clips: percentile among all background clips scored by the
+    same model (test fold or held-out). A high percentile supports 'the model hears an aircraft that the label misses'."""
+    rows = []
+    for _, r in df[df["variant"] == variant].iterrows():
+        f = _pred_file(r, "clips")
+        if f is None:
+            continue
+        p = pd.read_csv(f)
+        p = p[p["split"].isin(["test", "heldout"])]
+        c = p.groupby("filename").agg(label=("label", "first"), score=("score", "mean"))
+        bg = c[c["label"] == 0]
+        for fn, how in FLAGGED_BACKGROUND.items():
+            if fn in bg.index:
+                rows.append({"clip": fn, "heard": how, "score": bg.loc[fn, "score"],
+                             "pct": 100 * (bg["score"] < bg.loc[fn, "score"]).mean()})
+    if not rows:
+        return ""
+    t = pd.DataFrame(rows).groupby(["clip", "heard"]).agg(score=("score", "mean"), pct=("pct", "mean"), n=("pct", "size"))
+    out = [f"## Listening-flagged background clips ({variant}): mean clip score and percentile among background clips", "",
+           "| Clip | heard | mean score | percentile | models |", "|---|---|---|---|---|"]
+    for (clip, how), x in t.iterrows():
+        out.append(f"| {clip} | {how} | {x['score']:.3f} | {x['pct']:.0f} | {int(x['n'])} |")
+    return "\n".join(out)
+
+
+def epoch_section(df: pd.DataFrame) -> str:
+    """Best (early-stopping) epochs per variant: a saturated validation fold shows up as many best epochs of 0-2."""
+    if "best_epoch" not in df or df["best_epoch"].isna().all():
+        return ""
+    out = ["## Early-stopping best epochs", "", "| Variant | best epochs (fold order, per seed) | share at epoch <= 2 |", "|---|---|---|"]
+    for v, g in df.dropna(subset=["best_epoch"]).groupby("variant"):
+        eps = [", ".join(str(int(e)) for e in gs.sort_values("fold")["best_epoch"]) for _, gs in g.groupby("seed")]
+        out.append(f"| {v} | {' / '.join(eps)} | {100 * (g['best_epoch'] <= 2).mean():.0f}% |")
+    return "\n".join(out)
 
 
 def main(argv=None):
@@ -205,7 +284,10 @@ def main(argv=None):
     if sh:
         parts += [sh, ""]
     if a.bootstrap:
-        parts += [bootstrap_section(root, *a.bootstrap), ""]
+        parts += [bootstrap_section(df, *a.bootstrap), ""]
+    for sec in (per_recording_section(df), flagged_section(df), epoch_section(df)):
+        if sec:
+            parts += [sec, ""]
     text = "\n".join(parts)
     print(text)
     if a.out:
