@@ -3,13 +3,32 @@
 | Variant | Runs (folds x seeds) | Environmental AP | Test-fold clip AP |
 |---|---|---|---|
 | ast | 15 (5 x 3) | 95.63 ± 1.14 (n=15) | 99.62 ± 0.50 (n=15) |
-| ast_frac10 | 1 (1 x 1) | 92.73 ± 0.00 (n=1) | 98.56 ± 0.00 (n=1) |
-| cnn_mfcc | 8 (5 x 2) | 87.22 ± 3.16 (n=8) | 97.49 ± 2.65 (n=8) |
+| ast_frac10 | 5 (5 x 1) | 91.81 ± 1.52 (n=5) | 98.68 ± 1.13 (n=5) |
+| ast_frac25 | 2 (2 x 1) | 95.83 ± 1.40 (n=2) | 99.39 ± 0.60 (n=2) |
+| cnn_mfcc | 15 (5 x 3) | 87.85 ± 2.90 (n=15) | 97.53 ± 2.12 (n=15) |
+| cnn_mfcc_frac10 | 5 (5 x 1) | 82.36 ± 7.44 (n=5) | 92.23 ± 8.37 (n=5) |
+| m1 | 2 (2 x 1) | 96.78 ± 0.10 (n=2) | 99.55 ± 0.45 (n=2) |
 | m2 | 1 (1 x 1) | 97.18 ± 0.00 (n=1) | 98.75 ± 0.00 (n=1) |
 
-_No variant has all 5 folds for matching seeds against `cnn_mfcc` on Environmental AP._
+Paired differences on Environmental AP vs `cnn_mfcc` (corrected repeated-CV t-test, Holm over 3):
 
-_No variant has all 5 folds for matching seeds against `cnn_mfcc` on Test-fold clip AP._
+| Variant | Mean diff (AP points) | Wins / pairs | Seeds | t | p | Holm p |
+|---|---|---|---|---|---|---|
+| ast | +7.78 | 15/15 | 3 | 3.89 | 0.0016 | 0.0049 |
+| ast_frac10 | +3.93 | 4/5 | 1 | 0.44 | 0.6812 | 1.0000 |
+| cnn_mfcc_frac10 | -5.52 | 2/5 | 1 | -0.27 | 0.8009 | 1.0000 |
+
+_Fewer than 3 seeds: the test has few degrees of freedom; treat as indicative, not as the pre-registered test._
+
+Paired differences on Test-fold clip AP vs `cnn_mfcc` (corrected repeated-CV t-test, Holm over 3):
+
+| Variant | Mean diff (AP points) | Wins / pairs | Seeds | t | p | Holm p |
+|---|---|---|---|---|---|---|
+| ast | +2.08 | 14/15 | 3 | 1.42 | 0.1761 | 0.5283 |
+| ast_frac10 | +1.88 | 4/5 | 1 | 0.29 | 0.7891 | 1.0000 |
+| cnn_mfcc_frac10 | -4.58 | 1/5 | 1 | -0.26 | 0.8069 | 1.0000 |
+
+_Fewer than 3 seeds: the test has few degrees of freedom; treat as indicative, not as the pre-registered test._
 
 Label-shuffle check (AST fold 1, 1 epoch, training labels permuted; chance ROC-AUC 0.5):
 
@@ -18,29 +37,42 @@ Label-shuffle check (AST fold 1, 1 epoch, training labels permuted; chance ROC-A
 | 0 | 0.768 | 0.652 |
 | 1 | 0.626 | 0.439 |
 | 2 | 0.795 | 0.696 |
+| 3 | 0.810 | 0.671 |
+| 4 | 0.648 | 0.436 |
+| 5 | 0.609 | 0.444 |
+| 6 | 0.476 | 0.330 |
+| 7 | 0.753 | 0.670 |
+| 8 | 0.864 | 0.836 |
+| 9 | 0.916 | 0.878 |
+| 10 | 0.079 | 0.224 |
+| 11 | 0.551 | 0.373 |
+| 12 | 0.376 | 0.292 |
 
-Mean ROC-AUC 0.729, 3 of 3 seeds above 0.5 (a leak-free pipeline scatters on both sides; two-sided sign test p = 0.250).
+Mean ROC-AUC 0.636, 10 of 13 seeds above 0.5 (a leak-free pipeline scatters on both sides; two-sided sign test p = 0.092).
 
 Block bootstrap (1-minute blocks, seed 0, 5-fold-model average) AP(ast) - AP(cnn_mfcc) on the environmental set: +4.02 points, 95% CI [+2.30, +6.16] (10000 resamples).
 
 ## Environmental AP per recording (mean ± std over runs)
 
-| Recording | aircraft share | ast | ast_frac10 | cnn_mfcc | m2 |
-|---|---|---|---|---|---|
-| 1_AUDIO.wav | 19% | 99.33 ± 0.33 | 98.63 ± 0.00 | 92.91 ± 2.89 | 99.30 ± 0.00 |
-| 2_AUDIO.wav | 14% | 99.67 ± 0.26 | 98.83 ± 0.00 | 97.70 ± 2.75 | 99.93 ± 0.00 |
-| 3_AUDIO.wav | 24% | 96.22 ± 1.49 | 94.47 ± 0.00 | 94.12 ± 1.46 | 98.60 ± 0.00 |
-| 4_AUDIO.wav | 23% | 98.11 ± 0.48 | 96.48 ± 0.00 | 93.72 ± 2.77 | 98.79 ± 0.00 |
-| 5_AUDIO.wav | 14% | 87.85 ± 3.85 | 79.88 ± 0.00 | 69.62 ± 14.12 | 91.73 ± 0.00 |
-| 6_AUDIO.wav | 27% | 96.01 ± 0.86 | 93.82 ± 0.00 | 93.34 ± 2.81 | 96.08 ± 0.00 |
+| Recording | aircraft share | ast | ast_frac10 | ast_frac25 | cnn_mfcc | cnn_mfcc_frac10 | m1 | m2 |
+|---|---|---|---|---|---|---|---|---|
+| 1_AUDIO.wav | 19% | 99.33 ± 0.33 | 98.20 ± 0.50 | 99.42 ± 0.03 | 93.07 ± 3.73 | 91.29 ± 5.43 | 99.46 ± 0.04 | 99.30 ± 0.00 |
+| 2_AUDIO.wav | 14% | 99.67 ± 0.26 | 98.99 ± 0.59 | 99.61 ± 0.07 | 98.31 ± 2.14 | 94.52 ± 6.14 | 99.83 ± 0.02 | 99.93 ± 0.00 |
+| 3_AUDIO.wav | 24% | 96.22 ± 1.49 | 93.80 ± 0.52 | 97.61 ± 1.54 | 94.62 ± 1.59 | 90.34 ± 7.23 | 97.81 ± 0.51 | 98.60 ± 0.00 |
+| 4_AUDIO.wav | 23% | 98.11 ± 0.48 | 97.01 ± 1.01 | 97.32 ± 1.08 | 94.16 ± 2.44 | 91.47 ± 6.81 | 97.78 ± 0.38 | 98.79 ± 0.00 |
+| 5_AUDIO.wav | 14% | 87.85 ± 3.85 | 74.24 ± 8.62 | 88.03 ± 4.52 | 69.98 ± 11.42 | 59.58 ± 13.52 | 90.95 ± 2.47 | 91.73 ± 0.00 |
+| 6_AUDIO.wav | 27% | 96.01 ± 0.86 | 94.12 ± 0.71 | 96.18 ± 1.18 | 93.90 ± 2.25 | 89.74 ± 6.37 | 96.99 ± 0.36 | 96.08 ± 0.00 |
 
 ## Threshold transfer to the environmental set (mean over runs, %)
 
 | Variant | val threshold (median, range) | FPR at val thr | FNR at val thr | FPR at 0.5 | FNR at 0.5 | FNR at 5% FPR (oracle) | runs |
 |---|---|---|---|---|---|---|---|
 | ast | 0.0365 (0.003-0.61) | 9.3 | 6.8 | 2.3 | 12.5 | 8.5 | 15 |
-| ast_frac10 | 0.0491 (0.049-0.049) | 4.4 | 14.3 | 1.0 | 24.0 | 13.4 | 1 |
-| cnn_mfcc | 0.495 (0.06-0.57) | 48.0 | 6.3 | 30.5 | 6.3 | 22.3 | 8 |
+| ast_frac10 | 0.0664 (0.017-0.13) | 16.6 | 8.8 | 4.5 | 17.0 | 15.0 | 5 |
+| ast_frac25 | 0.106 (0.036-0.18) | 7.0 | 7.5 | 2.0 | 12.1 | 8.0 | 2 |
+| cnn_mfcc | 0.489 (0.06-0.75) | 45.2 | 5.9 | 31.6 | 6.0 | 21.7 | 15 |
+| cnn_mfcc_frac10 | 0.531 (0.49-0.87) | 48.9 | 4.5 | 52.3 | 3.0 | 30.3 | 5 |
+| m1 | 0.308 (0.077-0.54) | 2.5 | 9.8 | 1.0 | 13.8 | 5.8 | 2 |
 | m2 | 0.443 (0.44-0.44) | 3.2 | 7.1 | 3.0 | 7.2 | 5.4 | 1 |
 
 ## Listening-flagged background clips (ast): mean clip score and percentile among background clips
@@ -62,13 +94,18 @@ Overall 8.7% of 51327 windows; by position in the clip: first third 15.0%, middl
 | Variant | best epochs (fold order, per seed) | share at epoch <= 2 |
 |---|---|---|
 | ast | 1, 7, 1, 2, 3 / 0, 2, 3, 7, 3 / 0, 8, 5, 1, 18 | 47% |
-| ast_frac10 | 4 | 0% |
-| cnn_mfcc | 1, 1, 48, 2, 7 / 2, 3, 4 | 50% |
+| ast_frac10 | 4, 13, 4, 6, 2 | 20% |
+| ast_frac25 | 3, 7 | 0% |
+| cnn_mfcc | 1, 1, 48, 2, 7 / 2, 3, 4, 1, 1 / 1, 0, 49, 72, 8 | 53% |
+| cnn_mfcc_frac10 | 48, 34, 10, 10, 3 | 0% |
+| m1 | 5, 4 | 0% |
 | m2 | 3 | 0% |
 
 Environmental AP of the best-epoch vs the last-epoch model (runs from 2026-12-09 on):
 
 | Variant | best epoch | last epoch | runs |
 |---|---|---|---|
-| ast_frac10 | 92.73 | 94.20 | 1 |
+| ast_frac10 | 91.81 | 93.28 | 5 |
+| ast_frac25 | 95.83 | 95.56 | 2 |
+| m1 | 96.78 | 96.79 | 2 |
 

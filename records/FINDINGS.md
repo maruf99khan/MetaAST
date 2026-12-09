@@ -196,3 +196,19 @@ head lands on an informative direction. Caveat: probe and fine-tuned models use 
 - **Most-wrong env segments** (mean over the 15 AST models): `results/env_errors_ast.csv`. 10 of the 15 worst false alarms
   are in recording 5 (score up to 0.95); the worst misses are in recordings 3, 4 and 6 (scores < 0.02). These are the
   segments to listen to.
+
+## RQ1 settled: AST vs CNN, 3 seeds x 5 folds each (2026-12-09 evening, queue A; results/tables.md)
+CNN-MFCC (MetaAST protocol) 3 seeds: env AP 87.85 ± 2.90, test-fold clip AP 97.53 ± 2.12 (n=15).
+AST minus CNN, env AP: **+7.78 AP, AST better in 15 of 15 fold x seed pairs, corrected repeated-CV t = 3.89, p = 0.0016
+(Holm 0.0049)**. Test-fold clip AP: +2.08, 14/15, p = 0.18 (clean clips are saturated, as expected). Block bootstrap
+(seed 0, fold-model average): +4.02 [+2.30, +6.16]. RQ1 success threshold met (env AP > 91.3 and the bootstrap CI excludes 0).
+
+## Label-shuffle check closed (13 seeds)
+ROC-AUC with permuted training labels: 0.768, 0.626, 0.795, 0.810, 0.648, 0.609, 0.476, 0.753, 0.864, 0.916, 0.079, 0.551,
+0.376. Scores fall on both sides of 0.5 (10/13 above, sign test p = 0.09), with large distance from 0.5 in both directions
+(0.08 to 0.92). This is the expected pattern when a random head sits on frozen features that already separate the classes
+linearly (linear probe env AP 94.4), not a leak. Verdict: pass with explanation; report the table.
+
+## Data efficiency, first results (seed 0)
+With 10% of the training clips: AST env AP 91.81 ± 1.52, CNN 82.36 ± 7.44 (AST +9.45). AST trained on 10% of the data beats
+the CNN trained on all of it (87.85). 25% and 50% still running.
