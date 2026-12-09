@@ -1,0 +1,253 @@
+{
+  "name": "m1_f4_s1",
+  "variant": "m1",
+  "fold": 4,
+  "val_fold": 5,
+  "seed": 1,
+  "commit": "0dd3732",
+  "args": {
+    "variant": "m1",
+    "fold": 4,
+    "seed": 1,
+    "meta": "/kaggle/working/data/sample_meta.csv",
+    "wav_dir": "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/wav16k",
+    "weather": "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/weather.csv",
+    "out": "/kaggle/working/runs_m1fixed/m1fixed_env_s1_f4",
+    "pretrained": "MIT/ast-finetuned-audioset-10-10-0.4593",
+    "epochs": 25,
+    "warmup": 2,
+    "patience": 5,
+    "bs": 16,
+    "lr_backbone": 1e-05,
+    "lr_new": 0.001,
+    "wd": 0.01,
+    "lam": 0.3,
+    "layers": "8,9,10,11",
+    "fields": "all",
+    "audit_gate": "results/audit_gate.json",
+    "ignore_audit_gate": false,
+    "field_drop": 0.2,
+    "no_gate": false,
+    "all_tokens": false,
+    "freeze_layers": 0,
+    "no_specaug": false,
+    "workers": 2,
+    "score_heldout": true,
+    "score_env": true,
+    "data_dir": "/kaggle/working/data",
+    "fold_scheme": "official",
+    "save_ckpt": false,
+    "tiny": false,
+    "overfit_one_batch": false,
+    "shuffle_labels": false,
+    "train_frac": 1.0
+  },
+  "tiny": false,
+  "n_train": 829,
+  "n_val": 350,
+  "n_test": 300,
+  "context_fields": [],
+  "best_epoch": 9,
+  "epoch_sec_mean": 23.297278547286986,
+  "history": [
+    {
+      "epoch": 0,
+      "loss": 1.6175977727946114,
+      "val_ap": 0.9770997681909751,
+      "epoch_sec": 24.17664074897766,
+      "gates": {}
+    },
+    {
+      "epoch": 1,
+      "loss": 1.0461402103012682,
+      "val_ap": 0.9930973287954017,
+      "epoch_sec": 23.09980010986328,
+      "gates": {}
+    },
+    {
+      "epoch": 2,
+      "loss": 0.8773597934666801,
+      "val_ap": 0.993614794567234,
+      "epoch_sec": 23.276087522506714,
+      "gates": {}
+    },
+    {
+      "epoch": 3,
+      "loss": 0.7048027398539525,
+      "val_ap": 0.9984476570978026,
+      "epoch_sec": 23.208689212799072,
+      "gates": {}
+    },
+    {
+      "epoch": 4,
+      "loss": 0.5132566167443406,
+      "val_ap": 0.9977183952499333,
+      "epoch_sec": 23.269354343414307,
+      "gates": {}
+    },
+    {
+      "epoch": 5,
+      "loss": 0.4015907513744691,
+      "val_ap": 0.9969930447086774,
+      "epoch_sec": 23.27612328529358,
+      "gates": {}
+    },
+    {
+      "epoch": 6,
+      "loss": 0.3142033920568578,
+      "val_ap": 0.9982324521667838,
+      "epoch_sec": 23.219083309173584,
+      "gates": {}
+    },
+    {
+      "epoch": 7,
+      "loss": 0.21339634674436905,
+      "val_ap": 0.9986711913420432,
+      "epoch_sec": 23.315464735031128,
+      "gates": {}
+    },
+    {
+      "epoch": 8,
+      "loss": 0.2086645575130687,
+      "val_ap": 0.9955046575464742,
+      "epoch_sec": 23.21818208694458,
+      "gates": {}
+    },
+    {
+      "epoch": 9,
+      "loss": 0.2084959794347193,
+      "val_ap": 0.999298822307672,
+      "epoch_sec": 23.275689840316772,
+      "gates": {}
+    },
+    {
+      "epoch": 10,
+      "loss": 0.11511140261941097,
+      "val_ap": 0.9991494616829141,
+      "epoch_sec": 23.215773820877075,
+      "gates": {}
+    },
+    {
+      "epoch": 11,
+      "loss": 0.15993171451868965,
+      "val_ap": 0.9973227901324357,
+      "epoch_sec": 23.273149728775024,
+      "gates": {}
+    },
+    {
+      "epoch": 12,
+      "loss": 0.08398081433466252,
+      "val_ap": 0.9978134201151045,
+      "epoch_sec": 23.232521533966064,
+      "gates": {}
+    },
+    {
+      "epoch": 13,
+      "loss": 0.0844518181265277,
+      "val_ap": 0.9991444899499498,
+      "epoch_sec": 23.16771364212036,
+      "gates": {}
+    },
+    {
+      "epoch": 14,
+      "loss": 0.06506472064510864,
+      "val_ap": 0.9989176839556735,
+      "epoch_sec": 23.234904289245605,
+      "gates": {}
+    }
+  ],
+  "threshold": {
+    "clip": 0.5142240382861928,
+    "segment": 0.04328484088182449
+  },
+  "val": {
+    "clip": {
+      "ap": 0.999298822307672,
+      "roc_auc": 0.9996607486147235,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 0.9933712121212122,
+      "fnr": 0.018018018018018018
+    }
+  },
+  "test_fold": {
+    "clip": {
+      "ap": 0.9996370565284457,
+      "roc_auc": 0.9998028682667193,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 0.9736838807503854,
+      "fnr": 0.06796116504854369
+    },
+    "clip_max": {
+      "ap": 0.9997252244000732,
+      "roc_auc": 0.9998521512000395,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 0.9926075600019713,
+      "fnr": 0.009708737864077669
+    },
+    "segment": {
+      "ap": 0.9975318069224076,
+      "roc_auc": 0.9913242102500924,
+      "fnr_at_5fpr": 0.04078549848942598,
+      "macro_f1": 0.937374238138287,
+      "fnr": 0.052870090634441085
+    }
+  },
+  "gates": {},
+  "fold_scheme": "official",
+  "train_frac": 1.0,
+  "last_epoch": {
+    "epoch": 14,
+    "test_fold_clip_ap": 0.9996370565284457,
+    "env_ap": 0.9368068544066384
+  },
+  "deterministic": true,
+  "engtype_test_fold": {
+    "macro_f1": 0.6305220883534136,
+    "accuracy": 0.8058252427184466,
+    "n_clips": 103,
+    "classes": {
+      "jet": 74,
+      "turboprop": 23,
+      "piston": 6
+    }
+  },
+  "heldout": {
+    "n": 416,
+    "clip": {
+      "ap": 0.9991792088622492,
+      "roc_auc": 0.9997450849185865,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 0.990023582077621,
+      "fnr": 0.020202020202020204
+    }
+  },
+  "engtype_heldout": {
+    "macro_f1": 0.708837757224854,
+    "accuracy": 0.8686868686868687,
+    "n_clips": 99,
+    "classes": {
+      "jet": 73,
+      "turboprop": 18,
+      "piston": 8
+    }
+  },
+  "env": {
+    "n_segments": 3801,
+    "n_positive": 762,
+    "positive_rate": 0.20047355958958168,
+    "ap": 0.9392784751873112,
+    "roc_auc": 0.9726242573577613,
+    "fnr_at_5fpr": 0.1115485564304462,
+    "threshold": 0.04328484088182449,
+    "macro_f1": 0.8755911893321752,
+    "fnr": 0.08923884514435695,
+    "ap_per_recording": {
+      "1_AUDIO.wav": 0.9936754651590468,
+      "2_AUDIO.wav": 0.9910275672369606,
+      "3_AUDIO.wav": 0.9374778426917796,
+      "4_AUDIO.wav": 0.9806007860460614,
+      "5_AUDIO.wav": 0.8426719674211506,
+      "6_AUDIO.wav": 0.9521174056408611
+    }
+  }
+}
