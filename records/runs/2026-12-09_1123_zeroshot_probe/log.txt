@@ -1,0 +1,13 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/203 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 203/203 [00:00<00:00, 2755.65it/s]
+[zeroshot] scoring 1895 clips on cuda
+[zeroshot] 16131 windows scored
+[zeroshot] probe fold 1: C=0.01 val AP 1.0000 test-fold clip AP 0.9799 env AP 0.9544
+[zeroshot] probe fold 2: C=0.001 val AP 0.9934 test-fold clip AP 1.0000 env AP 0.9497
+[zeroshot] probe fold 3: C=0.001 val AP 0.9980 test-fold clip AP 0.9931 env AP 0.9436
+[zeroshot] probe fold 4: C=0.001 val AP 0.9971 test-fold clip AP 0.9943 env AP 0.9287
+[zeroshot] probe fold 5: C=0.001 val AP 0.9810 test-fold clip AP 0.9989 env AP 0.9422
+[zeroshot] ZERO-SHOT (max of 6 aircraft classes): test-fold clip AP 93.52 ± 9.89, held-out clip AP 98.15, env AP 71.05 (ROC-AUC 85.98)
+[zeroshot] LINEAR PROBE (frozen AST): test-fold clip AP 99.32 ± 0.80, env AP 94.37 ± 0.97

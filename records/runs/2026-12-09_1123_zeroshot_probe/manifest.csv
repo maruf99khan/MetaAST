@@ -1,0 +1,4 @@
+source,stored_as,bytes,sha256,where
+/kaggle/working/runs_zeroshot/zeroshot.json,files/runs_zeroshot/zeroshot.json,4837,135c0753d476f8372059d3d226a3b2a6c22d26dbe46ca3625c23fe2f1c82b324,github
+/kaggle/working/runs_zeroshot/zeroshot_env_pred.csv,files/runs_zeroshot/zeroshot_env_pred.csv,667145,14115b3eab49f12f59bcf4138f9df2863d4aa0049c14bf9990b99e1d7c146e79,github
+/kaggle/working/runs_zeroshot/zeroshot_pred.csv,files/runs_zeroshot/zeroshot_pred.csv,2926651,37948ed700797076a3365912b4915b13aaab2f64a09ff7924682cf9a4170863f,github
