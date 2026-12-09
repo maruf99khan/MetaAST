@@ -1,0 +1,118 @@
+  features 0/1895
+  features 200/1895
+  features 400/1895
+  features 600/1895
+  features 800/1895
+  features 1000/1895
+  features 1200/1895
+  features 1400/1895
+  features 1600/1895
+  features 1800/1895
+/kaggle/working/MetaAST/scripts/cnn_baseline.py:125: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  return float(loss)
+epoch   0 loss 11.2354 val clip AP 98.93
+epoch   1 loss 2.5276 val clip AP 99.74
+epoch   2 loss 0.9172 val clip AP 99.75
+epoch   3 loss 0.6996 val clip AP 99.89
+epoch   4 loss 0.5672 val clip AP 99.85
+epoch   5 loss 0.5462 val clip AP 99.82
+epoch   6 loss 0.4335 val clip AP 99.88
+epoch   7 loss 0.4697 val clip AP 99.87
+epoch   8 loss 0.4142 val clip AP 99.86
+epoch   9 loss 0.3959 val clip AP 99.87
+epoch  10 loss 0.3711 val clip AP 99.86
+epoch  11 loss 0.3481 val clip AP 99.87
+epoch  12 loss 0.3256 val clip AP 99.86
+epoch  13 loss 0.3032 val clip AP 99.85
+epoch  14 loss 0.2621 val clip AP 99.82
+epoch  15 loss 0.2853 val clip AP 99.80
+epoch  16 loss 0.2432 val clip AP 99.79
+epoch  17 loss 0.2780 val clip AP 99.79
+epoch  18 loss 0.2675 val clip AP 99.79
+epoch  19 loss 0.1837 val clip AP 99.78
+epoch  20 loss 0.3579 val clip AP 99.76
+epoch  21 loss 0.1977 val clip AP 99.73
+epoch  22 loss 0.2276 val clip AP 99.73
+epoch  23 loss 0.2631 val clip AP 99.80
+{
+  "name": "cnn_mfcc_frac50_f1_s0",
+  "commit": "8fa3081",
+  "protocol": "metaast",
+  "variant": "cnn_mfcc_frac50",
+  "fold": 1,
+  "val_fold": 2,
+  "seed": 0,
+  "train_frac": 0.5,
+  "n_train": 489,
+  "n_val": 222,
+  "n_test": 279,
+  "best_epoch": 3,
+  "epoch_seconds": 0.4077678124109904,
+  "val": {
+    "clip_ap": 0.9988657425306066,
+    "threshold": 0.5542870789766312,
+    "window_threshold": 0.5353369116783142
+  },
+  "cv": {
+    "clip_mean": {
+      "ap": 0.9907115758275362,
+      "roc_auc": 0.9912637362637362,
+      "fnr_at_5fpr": 0.038461538461538464,
+      "macro_f1": 0.9323366192561735,
+      "fnr": 0.16346153846153846
+    },
+    "clip_max": {
+      "ap": 0.9957203312774894,
+      "roc_auc": 0.9968131868131869,
+      "fnr_at_5fpr": 0.019230769230769232
+    },
+    "window": {
+      "ap": 0.9965914873438064,
+      "roc_auc": 0.9860791467864158,
+      "fnr_at_5fpr": 0.07465618860510806,
+      "macro_f1": 0.795303172789602,
+      "fnr": 0.21168958742632613
+    }
+  },
+  "test_split": {
+    "clip_mean": {
+      "ap": 0.9755902884347285,
+      "roc_auc": 0.9927667845648918,
+      "fnr_at_5fpr": 0.030303030303030304,
+      "macro_f1": 0.938152504294965,
+      "fnr": 0.1414141414141414
+    },
+    "clip_max": {
+      "ap": 0.9945864684237887,
+      "roc_auc": 0.9981837300449288,
+      "fnr_at_5fpr": 0.020202020202020204
+    },
+    "window": {
+      "ap": 0.9801319531715283,
+      "roc_auc": 0.9558887433562292,
+      "fnr_at_5fpr": 0.17007797270955166,
+      "macro_f1": 0.8780317598163886,
+      "fnr": 0.11842105263157894
+    }
+  },
+  "env": {
+    "n_segments": 3801,
+    "n_positive": 762,
+    "positive_rate": 0.20047355958958168,
+    "ap": 0.8590993875387001,
+    "roc_auc": 0.9411707297693416,
+    "fnr_at_5fpr": 0.24540682414698162,
+    "threshold": 0.5353369116783142,
+    "macro_f1": 0.795695075594142,
+    "fnr": 0.12073490813648294,
+    "ap_per_recording": {
+      "1_AUDIO.wav": 0.8599646545706833,
+      "2_AUDIO.wav": 0.9493866903087589,
+      "3_AUDIO.wav": 0.8815945792975575,
+      "4_AUDIO.wav": 0.9465359283813135,
+      "5_AUDIO.wav": 0.7279072949529666,
+      "6_AUDIO.wav": 0.9035097267535105
+    }
+  }
+}
