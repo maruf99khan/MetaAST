@@ -1,0 +1,38 @@
+[late_f2_s2] clips train/val/test = 929/328/222  device=cuda
+[late_f2_s2] context fields: ['mic', 'location', 'hour', 'month', 'temperature_2m', 'relative_humidity_2m', 'wind_speed_10m', 'wind_direction_10m', 'precipitation']
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2756.61it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/kaggle/working/MetaAST/scripts/train.py:301: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[late_f2_s2] epoch  0 loss 0.5537 val_AP 0.9915 time 28s gates {}
+[late_f2_s2] epoch  1 loss 0.1339 val_AP 0.9968 time 27s gates {}
+[late_f2_s2] epoch  2 loss 0.0889 val_AP 0.9956 time 27s gates {}
+[late_f2_s2] epoch  3 loss 0.0661 val_AP 0.9970 time 27s gates {}
+[late_f2_s2] epoch  4 loss 0.0401 val_AP 0.9972 time 27s gates {}
+[late_f2_s2] epoch  5 loss 0.0344 val_AP 0.9990 time 27s gates {}
+[late_f2_s2] epoch  6 loss 0.0363 val_AP 0.9985 time 27s gates {}
+[late_f2_s2] epoch  7 loss 0.0300 val_AP 0.9986 time 27s gates {}
+[late_f2_s2] epoch  8 loss 0.0327 val_AP 0.9988 time 27s gates {}
+[late_f2_s2] epoch  9 loss 0.0417 val_AP 0.9988 time 27s gates {}
+[late_f2_s2] epoch 10 loss 0.0185 val_AP 0.9992 time 27s gates {}
+[late_f2_s2] epoch 11 loss 0.0175 val_AP 0.9990 time 27s gates {}
+[late_f2_s2] epoch 12 loss 0.0033 val_AP 0.9992 time 27s gates {}
+[late_f2_s2] epoch 13 loss 0.0029 val_AP 0.9986 time 27s gates {}
+[late_f2_s2] epoch 14 loss 0.0025 val_AP 0.9989 time 27s gates {}
+[late_f2_s2] epoch 15 loss 0.0078 val_AP 0.9983 time 27s gates {}
+[late_f2_s2] early stop at epoch 15
+[late_f2_s2] env set: AP 0.9457  ROC-AUC 0.9720  n=3801
+[late_f2_s2] best epoch 10  val AP 0.9992  test-fold clip AP 0.9997  ROC-AUC 0.9998  -> /kaggle/working/runs_late/late_env_s2_f2/late_f2_s2.json
