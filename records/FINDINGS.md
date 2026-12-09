@@ -236,3 +236,9 @@ sentence in the paper as evidence of a session shortcut.
 | 50% | 95.62 ± 0.88 | 85.46 ± 5.55 |
 | 100% | 95.63 ± 1.14 (3 seeds) | 87.85 ± 2.90 (3 seeds) |
 AST saturates at 25% of the data; the CNN is noisy (one seed) and never reaches AST's 10% score.
+
+## Frozen probe with the fine-tuned models' 512-frame input (run zeroshot_probe_512, 2026-12-09 night)
+Linear probe env AP **94.96 ± 0.54** (per fold 95.69 / 94.38 / 94.81 / 94.60 / 95.34), test-fold clip AP 99.51; zero-shot
+72.23. With matched input, fine-tuned AST (95.63 ± 1.14, 3 seeds) is only **+0.67 AP** above frozen features (seed 0
+per fold: +1.28, +3.01, +1.27, +0.82, -0.37). Conclusion stands and is sharper: almost all of AST's gain over the CNN
+(+7.8) comes from the pretrained representation; fine-tuning adds well under 1 AP on the real-world set.
