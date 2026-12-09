@@ -1,0 +1,62 @@
+{
+  "name": "m1fixed_env_s0_f1",
+  "run_id": "2026-12-09_1245_m1fixed_env_s0_f1",
+  "note": "",
+  "command": "/usr/bin/python3 scripts/train.py --variant m1 --fold 1 --seed 0 --score_env --score_heldout --data_dir /kaggle/working/data --save_ckpt --meta /kaggle/working/data/sample_meta.csv --wav_dir /kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/wav16k --weather /kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/weather.csv --out /kaggle/working/runs_m1fixed/m1fixed_env_s0_f1",
+  "started_utc": "2026-12-09T12:45:27+00:00",
+  "env": {
+    "commit": "57caa4a",
+    "branch": "main",
+    "dirty_files": [],
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "kaggle": true,
+    "torch": "2.11.0+cu130",
+    "cuda": true,
+    "gpus": [
+      "Tesla T4"
+    ],
+    "packages": {
+      "numpy": "2.1.3",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.6.1",
+      "librosa": "0.11.0",
+      "torchaudio": "2.11.0+cu130",
+      "transformers": "5.20.2",
+      "scipy": "1.16.3"
+    },
+    "kaggle_inputs": [
+      "datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb",
+      "datasets/maruf99khan/aerosonicdb-prepared"
+    ]
+  },
+  "inputs": {
+    "/usr/bin/python3": {
+      "sha256": "a35753ccb97941cce1467786cce892e608141f09d717188a3235d4f51a754446",
+      "bytes": 6532024
+    },
+    "/kaggle/working/data": {
+      "n_files": 3
+    },
+    "/kaggle/working/data/sample_meta.csv": {
+      "sha256": "4dced5bcd953bc97a39cf54d2b585a7875ef7d9c43f3660951560869b009090c",
+      "bytes": 307055
+    },
+    "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/wav16k": {
+      "n_files": 1896
+    },
+    "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/weather.csv": {
+      "sha256": "8811e0cf9f356d99e9f717941858f9d8941dcabc38b6afd4c2333ee052851667",
+      "bytes": 25260
+    }
+  },
+  "exit_code": 0,
+  "minutes": 12.74,
+  "ended_utc": "2026-12-09T12:58:15+00:00",
+  "collected": {
+    "github": 3,
+    "already_kept": 0,
+    "kaggle_output_only": 1
+  }
+}
