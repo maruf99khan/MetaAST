@@ -237,6 +237,9 @@ def run_metaast(a):
     kf = [f for f in folds if int(float(f)) == a.fold][0]
     vf = [f for f in folds if int(float(f)) == a.fold % 5 + 1][0]
     trn = tr_all[~tr_all[COL["fold"]].isin([kf, vf])]
+    if a.train_frac < 1:
+        from metaast.data import subsample_train
+        trn = subsample_train(trn, a.train_frac, seed=a.seed, label_col=COL["label"], key_col=COL["file"])
     val = tr_all[tr_all[COL["fold"]] == vf]
     tst = tr_all[tr_all[COL["fold"]] == kf]
     held = df[df[COL["split"]] == "test"]
@@ -285,7 +288,7 @@ def run_metaast(a):
 
     tdf = windows_df(clips, tst[COL["file"]], tst[COL["label"]], model, dev).assign(split="test_fold")
     summary = {"name": name, "commit": git_commit(), "protocol": "metaast", "variant": a.variant, "fold": a.fold, "val_fold": a.fold % 5 + 1, "seed": a.seed,
-               "n_train": int(len(trn)), "n_val": int(len(val)), "n_test": int(len(tst)),
+               "train_frac": a.train_frac, "n_train": int(len(trn)), "n_val": int(len(val)), "n_test": int(len(tst)),
                "best_epoch": best_ep, "epoch_seconds": epoch_s,
                "val": {"clip_ap": best, "threshold": thr_clip, "window_threshold": thr_win},
                "cv": block(tdf), "log": log}
@@ -320,6 +323,8 @@ def main():
     p.add_argument("--score_final", action="store_true",
                    help="metaast protocol: also score the held-out test split and env set (final configs only)")
     p.add_argument("--skip_env", action="store_true")
+    p.add_argument("--train_frac", type=float, default=1.0,
+                   help="metaast protocol: keep this fraction of training clips, stratified by label")
     p.add_argument("--tiny", action="store_true", help="few clips, 2 epochs: CPU smoke test")
     a = p.parse_args()
     if a.protocol == "published":

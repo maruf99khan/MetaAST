@@ -96,3 +96,17 @@ def test_engtype_eval_macro_f1():
     r = train.engtype_eval(seg, clips, AuxTargets(clips))
     assert r["n_clips"] == 3 and r["classes"] == {"jet": 1, "turboprop": 1, "piston": 1}
     assert abs(r["accuracy"] - 2 / 3) < 1e-9  # clip c (piston) predicted turboprop
+
+
+def test_subsample_train_is_stratified_and_deterministic():
+    import pandas as pd
+    from metaast.data import subsample_train
+
+    df = pd.DataFrame({"filename": [f"c{i:03d}.wav" for i in range(200)], "y": [1] * 50 + [0] * 150})
+    s1 = subsample_train(df, 0.1, seed=0)
+    assert (s1["y"] == 1).sum() == 5 and (s1["y"] == 0).sum() == 15
+    # same rows in another order and with string labels (as in cnn_baseline) give the same clips
+    other = df.sample(frac=1, random_state=3).assign(y=lambda d: d["y"].astype(str))
+    assert set(subsample_train(other, 0.1, seed=0)["filename"]) == set(s1["filename"])
+    assert set(subsample_train(df, 0.1, seed=1)["filename"]) != set(s1["filename"])
+    assert subsample_train(df, 1.0) is df

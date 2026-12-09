@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from metaast import envset, metrics  # noqa: E402
 from metaast.context import ContextSpec, resolve_fields  # noqa: E402
 from metaast.data import (ENGTYPE_CLASSES, AudioStore, AuxTargets, EvalWindows, TrainCrops, fold_split,  # noqa: E402
-                          hex_grouped_folds, is_heldout, load_meta)
+                          hex_grouped_folds, is_heldout, load_meta, subsample_train)
 from metaast.fbank import logmel, spec_augment  # noqa: E402
 from metaast.io import git_commit, run_name, write_run  # noqa: E402
 from metaast.models import DEFAULT_CKPT, VARIANTS, MetaAST, build_ast  # noqa: E402
@@ -79,6 +79,8 @@ def parse_args(argv=None):
     p.add_argument("--tiny", action="store_true", help="CPU smoke test on synthetic data")
     p.add_argument("--overfit_one_batch", action="store_true")
     p.add_argument("--shuffle_labels", action="store_true")
+    p.add_argument("--train_frac", type=float, default=1.0,
+                   help="keep this fraction of training clips, stratified by label (data-efficiency curve)")
     a = p.parse_args(argv)
     if a.tiny:
         a.epochs, a.warmup, a.patience, a.bs, a.workers = 2, 1, 2, 4, 0
@@ -201,6 +203,7 @@ def main(argv=None):
     if a.fold_scheme == "hex":
         df = hex_grouped_folds(df)
     train_df, val_df, test_df = fold_split(df, a.fold, check_sessions=a.fold_scheme == "official")
+    train_df = subsample_train(train_df, a.train_frac, seed=a.seed)
     if a.shuffle_labels:
         train_df = train_df.assign(y=np.random.default_rng(a.seed).permutation(train_df["y"].to_numpy()))
     print(f"[{name}] clips train/val/test = {len(train_df)}/{len(val_df)}/{len(test_df)}  device={dev}")
@@ -327,6 +330,7 @@ def main(argv=None):
         },
         "gates": model.gate_values(),
         "fold_scheme": a.fold_scheme,
+        "train_frac": a.train_frac,
     }
     if aux is not None:
         summary["engtype_test_fold"] = engtype_eval(seg_te, test_df, aux)

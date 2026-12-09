@@ -40,22 +40,42 @@ def variant_jobs(variant: str, seeds, tag: str | None = None, extra: str = "") -
             for s in seeds for k in FOLDS]
 
 
+def cnn_job(seed: int, fold: int, frac: float = 1.0) -> dict:
+    tag = "cnn_metaast" if frac >= 1 else f"cnn_frac{int(round(100 * frac))}"
+    name = f"{tag}_s{seed}_f{fold}"
+    variant = "" if frac >= 1 else f" --variant cnn_mfcc_frac{int(round(100 * frac))} --train_frac {frac}"
+    return {"name": name, "out": f"/kaggle/working/runs_{tag}/{name}",
+            "cmd": f"python scripts/cnn_baseline.py --protocol metaast --data_dir {DATA} --fold {fold} --seed {seed} "
+                   f"--score_final{variant} --out {{out}}"}
+
+
 def queue_a() -> list[dict]:
-    """M1 (engine-type fixed) and M2 on 3 seeds, then the two robustness checks."""
+    """Review 2026-12-09 order: what the main claims need first.
+
+    CNN seeds 1, 2 (paired corrected t-test for RQ1), 10 more label-shuffle seeds (open sanity check),
+    M1 with the engine-type fix on 3 seeds (RQ3), then M1 on airframe-grouped folds (engine-type result).
+    """
+    shuffle = [train_job(f"ast_shuffle_labels_s{s}", "/kaggle/working/runs_shuf",
+                         f"--variant ast --fold 1 --seed {s} --epochs 1 --shuffle_labels") for s in range(3, 13)]
+    cnn = [cnn_job(s, k) for s in (1, 2) for k in FOLDS]
     # M1 jobs get the tag "m1fixed" so they never collide with the void pre-fix M1 runs (records/void_runs.txt)
-    return (variant_jobs("m1", [0, 1, 2], tag="m1fixed") + variant_jobs("m2", [0, 1, 2])
-            + variant_jobs("m1", [0], tag="m1hex", extra="--fold_scheme hex")
-            + variant_jobs("m2", [0], tag="m2nohour", extra=f"--fields {NOHOUR}"))
+    return (cnn + shuffle + variant_jobs("m1", [0, 1, 2], tag="m1fixed")
+            + variant_jobs("m1", [0], tag="m1hex", extra="--fold_scheme hex"))
 
 
 def queue_b() -> list[dict]:
-    """Label-shuffle repeat, CNN seeds, then the FiLM and late-fusion comparisons."""
-    shuffle = [train_job(f"ast_shuffle_labels_s{s}", "/kaggle/working/runs_shuf",
-                         f"--variant ast --fold 1 --seed {s} --epochs 1 --shuffle_labels") for s in range(3, 13)]
-    cnn = [{"name": f"cnn_metaast_s{s}_f{k}", "out": f"/kaggle/working/runs_cnn_ma/cnn_metaast_s{s}_f{k}",
-            "cmd": f"python scripts/cnn_baseline.py --protocol metaast --data_dir {DATA} --fold {k} --seed {s} "
-                   "--score_final --out {out}"} for s in (1, 2) for k in FOLDS]
-    return shuffle + cnn + variant_jobs("film", [0, 1, 2]) + variant_jobs("late", [0, 1, 2])
+    """Data-efficiency curve (AST vs CNN on 10/25/50 % of training clips, seed 0), then the context models.
+
+    M2 is judged on the folds and held-out split with context present vs forced missing (train.py records
+    missing_robustness_clip_ap); on the env set it always sees all fields missing (review flaw 1).
+    """
+    eff = []
+    for frac in (0.1, 0.25, 0.5):
+        pct = int(round(100 * frac))
+        eff += variant_jobs("ast", [0], tag=f"ast_frac{pct}", extra=f"--train_frac {frac}")
+        eff += [cnn_job(0, k, frac) for k in FOLDS]
+    return (eff + variant_jobs("m2", [0, 1, 2]) + variant_jobs("m2", [0], tag="m2nohour", extra=f"--fields {NOHOUR}")
+            + variant_jobs("film", [0, 1, 2]) + variant_jobs("late", [0, 1, 2]))
 
 
 QUEUES = {"A": queue_a, "B": queue_b}

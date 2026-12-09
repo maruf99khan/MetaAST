@@ -25,8 +25,9 @@ def test_queues_are_valid_and_unique():
 def test_queue_contents():
     a = [j["name"] for j in overnight.queue_a()]
     b = [j["name"] for j in overnight.queue_b()]
-    assert len(a) == 15 + 15 + 5 + 5 and len(b) == 10 + 10 + 15 + 15
-    assert "m1fixed_env_s0_f1" in a and "m1hex_env_s0_f1" in a and "m2nohour_env_s0_f5" in a and "ast_shuffle_labels_s12" in b
+    assert len(a) == 10 + 10 + 15 + 5 and len(b) == 30 + 15 + 5 + 15 + 15
+    assert a[0] == "cnn_metaast_s1_f1" and "ast_shuffle_labels_s12" in a and "m1fixed_env_s2_f5" in a and "m1hex_env_s0_f1" in a
+    assert b[0] == "ast_frac10_env_s0_f1" and "cnn_frac50_s0_f5" in b and "m2nohour_env_s0_f5" in b
 
 
 def test_each_job_has_its_own_output_folder():

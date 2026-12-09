@@ -36,3 +36,14 @@ Each entry: date (Dhaka) — decision — why — evidence.
 9. **2026-12-08 — Run AST 5-fold (seed 0) before resolving the shuffle-labels check.**
    Why: deadline pressure (code evaluation 2026-12-09); no leak found in code review. Shuffle repeat with seeds 1, 2
    stays open; if it fails, AST results are rerun. Evidence: FINDINGS.md shuffle entry.
+10. **2026-12-09 — Add pretraining-only baselines (zero-shot AudioSet head, frozen linear probe) before more fine-tuning runs.**
+    Why: the AST checkpoint's AudioSet labels include aircraft classes, so AST vs a scratch CNN mixes pretraining and fine-tuning.
+    Primary zero-shot score fixed in advance: max sigmoid over the six AudioSet aircraft classes. Evidence: review 2026-12-09.
+11. **2026-12-09 — Judge M2/FiLM/late fusion on folds and held-out (context present vs forced missing), not on the env set.**
+    Why: the env recordings carry no date, time, mic or location, so context models see all fields missing there.
+12. **2026-12-09 — Primary RQ1 statistic: paired block bootstrap on the env set (proposal 6.3).** The per-fold mean difference
+    (+8.3, seed 0) is reported alongside; it is larger because the bootstrap scores the average of the five fold models,
+    which helps the CNN more. CNN seeds 1, 2 run first so the corrected t-test is also valid.
+13. **2026-12-09 — Add a data-efficiency curve (AST vs CNN on 10/25/50 % of training clips, seed 0, same clips for both).**
+    Why: cheap, practical for noise monitoring with few labels, and gives a second finding beyond "pretrained wins".
+    PaSST/EfficientAT move to optional.

@@ -30,6 +30,24 @@ def is_heldout(df: pd.DataFrame) -> np.ndarray:
     return df[F.SPLIT].astype(str).str.strip().str.lower().eq("test").to_numpy()
 
 
+def subsample_train(df: pd.DataFrame, frac: float, seed: int = 0, label_col: str = "y",
+                    key_col: str = F.FILENAME) -> pd.DataFrame:
+    """Keep a fraction of the training clips, stratified by label (data-efficiency curve).
+
+    The draw depends only on ``seed`` and ``frac``, so AST and CNN runs with the same seed see the same clips
+    when given the same training rows (rows are ordered by ``key_col`` before sampling). ``frac`` >= 1 returns ``df`` unchanged.
+    """
+    if not 0 < frac:
+        raise ValueError(f"train_frac must be > 0, got {frac}")
+    if frac >= 1:
+        return df
+    parts = []
+    for i, (_, g) in enumerate(df.sort_values(key_col).groupby(label_col, sort=True)):
+        n = max(1, int(round(frac * len(g))))
+        parts.append(g.sample(n=n, random_state=seed + 1000 * i))
+    return pd.concat(parts).loc[lambda d: d.index.sort_values()]
+
+
 def hex_grouped_folds(df: pd.DataFrame, n_folds: int = N_FOLDS, seed: int = 0) -> pd.DataFrame:
     """Airframe-grouped folds (robustness check for the engine-type head, playbook week 3).
 
