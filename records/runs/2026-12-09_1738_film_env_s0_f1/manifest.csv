@@ -1,0 +1,5 @@
+source,stored_as,bytes,sha256,where
+/kaggle/working/runs_film/film_env_s0_f1/film_f1_s0.json,files/film_env_s0_f1/film_f1_s0.json,4627,55415aa55c742b1142821da291bdf92c2b1db46b33343302cd6b03aa1e5b3fbb,github
+/kaggle/working/runs_film/film_env_s0_f1/film_f1_s0.pt,,173239998,323b952b3fc3b21d16aeba9b46fdfcbe98083821017872b1d9e45b546e7fb004,kaggle-output only
+/kaggle/working/runs_film/film_env_s0_f1/film_f1_s0_env_pred.csv,files/film_env_s0_f1/film_f1_s0_env_pred.csv,229992,db2a75f2c892429a3be1d4e864ddc9c2525cb4fa51fdaa8a9db757f149d52a15,github
+/kaggle/working/runs_film/film_env_s0_f1/film_f1_s0_pred.csv,files/film_env_s0_f1/film_f1_s0_pred.csv,537749,6e6df48e191298995e7fc5236366ba4dd36f207ccdb1d8e55d6b681243e660d6,github
