@@ -1,0 +1,44 @@
+[m1_f2_s0] clips train/val/test = 927/325/227  device=cuda
+/kaggle/working/MetaAST/metaast/data.py:141: RuntimeWarning: divide by zero encountered in log
+  v = np.log(pd.to_numeric(df["mtow"], errors="coerce").to_numpy(dtype=np.float64))
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 7547.12it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/kaggle/working/MetaAST/scripts/train.py:301: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[m1_f2_s0] epoch  0 loss 1.5654 val_AP 0.9771 time 27s gates {}
+[m1_f2_s0] epoch  1 loss 0.9624 val_AP 0.9974 time 26s gates {}
+[m1_f2_s0] epoch  2 loss 0.7878 val_AP 0.9964 time 26s gates {}
+[m1_f2_s0] epoch  3 loss 0.5657 val_AP 0.9985 time 26s gates {}
+[m1_f2_s0] epoch  4 loss 0.4457 val_AP 0.9992 time 26s gates {}
+[m1_f2_s0] epoch  5 loss 0.3183 val_AP 0.9942 time 26s gates {}
+[m1_f2_s0] epoch  6 loss 0.2599 val_AP 0.9979 time 26s gates {}
+[m1_f2_s0] epoch  7 loss 0.2281 val_AP 0.9990 time 26s gates {}
+[m1_f2_s0] epoch  8 loss 0.1369 val_AP 0.9995 time 26s gates {}
+[m1_f2_s0] epoch  9 loss 0.0830 val_AP 0.9996 time 26s gates {}
+[m1_f2_s0] epoch 10 loss 0.1023 val_AP 0.9996 time 26s gates {}
+[m1_f2_s0] epoch 11 loss 0.1052 val_AP 0.9999 time 26s gates {}
+[m1_f2_s0] epoch 12 loss 0.0943 val_AP 0.9995 time 26s gates {}
+[m1_f2_s0] epoch 13 loss 0.0686 val_AP 0.9998 time 26s gates {}
+[m1_f2_s0] epoch 14 loss 0.0769 val_AP 0.9993 time 26s gates {}
+[m1_f2_s0] epoch 15 loss 0.0505 val_AP 0.9994 time 26s gates {}
+[m1_f2_s0] epoch 16 loss 0.0431 val_AP 0.9997 time 26s gates {}
+[m1_f2_s0] early stop at epoch 16
+/kaggle/working/MetaAST/metaast/data.py:141: RuntimeWarning: divide by zero encountered in log
+  v = np.log(pd.to_numeric(df["mtow"], errors="coerce").to_numpy(dtype=np.float64))
+/kaggle/working/MetaAST/metaast/data.py:141: RuntimeWarning: divide by zero encountered in log
+  v = np.log(pd.to_numeric(df["mtow"], errors="coerce").to_numpy(dtype=np.float64))
+[m1_f2_s0] env set: AP 0.9618  ROC-AUC 0.9832  n=3801
+[m1_f2_s0] best epoch 11  val AP 0.9999  test-fold clip AP 0.9967  ROC-AUC 0.9971  -> /kaggle/working/runs_m1hex/m1hex_env_s0_f2/m1_f2_s0.json
