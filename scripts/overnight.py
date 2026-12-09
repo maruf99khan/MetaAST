@@ -33,10 +33,13 @@ def train_job(name: str, base: str, extra: str) -> dict:
     return {"name": name, "out": f"{base}/{name}", "cmd": f"python scripts/train.py {extra} {COMMON} --out {{out}}"}
 
 
-def variant_jobs(variant: str, seeds, tag: str | None = None, extra: str = "") -> list[dict]:
+def variant_jobs(variant: str, seeds, tag: str | None = None, extra: str = "", ckpt: bool = False) -> list[dict]:
+    """ckpt: keep the seed-0 best-epoch weights (proposal deliverable: checkpoints of the final models). They stay in
+    /kaggle/working (listed in each record's manifest); save them as a Kaggle dataset after the session."""
     tag = tag or variant
     return [train_job(f"{tag}_env_s{s}_f{k}", f"/kaggle/working/runs_{tag}",
-                      f"--variant {variant} --fold {k} --seed {s} {FINAL} {extra}".strip())
+                      f"--variant {variant} --fold {k} --seed {s} {FINAL} {extra}"
+                      f"{' --save_ckpt' if ckpt and s == 0 else ''}".strip())
             for s in seeds for k in FOLDS]
 
 
@@ -59,7 +62,7 @@ def queue_a() -> list[dict]:
                          f"--variant ast --fold 1 --seed {s} --epochs 1 --shuffle_labels") for s in range(3, 13)]
     cnn = [cnn_job(s, k) for s in (1, 2) for k in FOLDS]
     # M1 jobs get the tag "m1fixed" so they never collide with the void pre-fix M1 runs (records/void_runs.txt)
-    return (cnn + shuffle + variant_jobs("m1", [0, 1, 2], tag="m1fixed")
+    return (cnn + shuffle + variant_jobs("m1", [0, 1, 2], tag="m1fixed", ckpt=True)
             + variant_jobs("m1", [0], tag="m1hex", extra="--fold_scheme hex"))
 
 
@@ -74,8 +77,8 @@ def queue_b() -> list[dict]:
         pct = int(round(100 * frac))
         eff += variant_jobs("ast", [0], tag=f"ast_frac{pct}", extra=f"--train_frac {frac}")
         eff += [cnn_job(0, k, frac) for k in FOLDS]
-    return (eff + variant_jobs("m2", [0, 1, 2]) + variant_jobs("m2", [0], tag="m2nohour", extra=f"--fields {NOHOUR}")
-            + variant_jobs("film", [0, 1, 2]) + variant_jobs("late", [0, 1, 2]))
+    return (eff + variant_jobs("m2", [0, 1, 2], ckpt=True) + variant_jobs("m2", [0], tag="m2nohour", extra=f"--fields {NOHOUR}")
+            + variant_jobs("film", [0, 1, 2], ckpt=True) + variant_jobs("late", [0, 1, 2], ckpt=True))
 
 
 QUEUES = {"A": queue_a, "B": queue_b}
