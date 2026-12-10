@@ -64,6 +64,8 @@ def _row(j: dict, path: Path):
     args = j.get("args", {})
     if args.get("shuffle_labels") or args.get("tiny"):
         return None
+    if "_ckpt/" in str(args.get("out", "")):
+        return None  # weight-keeping reruns (overnight.py CK1/CK2): reproducibility check only, never in the tables
     if "variant" in j and "args" in j and int(args.get("epochs", 25)) < 25:
         return None  # timing / debugging run
     if j.get("protocol") == "metaast":  # CNN-MFCC under the MetaAST protocol
