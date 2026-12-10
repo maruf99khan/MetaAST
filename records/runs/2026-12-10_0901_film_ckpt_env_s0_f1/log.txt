@@ -1,0 +1,30 @@
+[film_f1_s0] clips train/val/test = 978/222/279  device=cuda
+[film_f1_s0] context fields: ['mic', 'location', 'hour', 'month', 'temperature_2m', 'relative_humidity_2m', 'wind_speed_10m', 'wind_direction_10m', 'precipitation']
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2477.58it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/kaggle/working/MetaAST/scripts/train.py:301: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[film_f1_s0] epoch  0 loss 0.4968 val_AP 0.9998 time 79s gates {}
+[film_f1_s0] epoch  1 loss 0.1644 val_AP 1.0000 time 31s gates {}
+[film_f1_s0] epoch  2 loss 0.0969 val_AP 0.9988 time 29s gates {}
+[film_f1_s0] epoch  3 loss 0.0617 val_AP 0.9997 time 30s gates {}
+[film_f1_s0] epoch  4 loss 0.0379 val_AP 0.9990 time 30s gates {}
+[film_f1_s0] epoch  5 loss 0.0409 val_AP 0.9994 time 30s gates {}
+[film_f1_s0] epoch  6 loss 0.0318 val_AP 0.9995 time 29s gates {}
+[film_f1_s0] early stop at epoch 6
+[film_f1_s0] env set: AP 0.9760  ROC-AUC 0.9907  n=3801
+[film_f1_s0] best epoch 1  val AP 1.0000  test-fold clip AP 0.9877  ROC-AUC 0.9879  -> /kaggle/working/runs_film_ckpt/film_ckpt_env_s0_f1/film_f1_s0.json
