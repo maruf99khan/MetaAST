@@ -1,0 +1,5 @@
+source,stored_as,bytes,sha256,where
+/kaggle/working/runs_m2_ckpt/m2_ckpt_env_s0_f1/m2_f1_s0.json,files/m2_ckpt_env_s0_f1/m2_f1_s0.json,6698,35e72ee4a7f0880f5b15e908091cab9df55138734d2004232d860f94c3f6c1c7,github
+/kaggle/working/runs_m2_ckpt/m2_ckpt_env_s0_f1/m2_f1_s0.pt,,182575364,e389745e0679cc4fd3cc41c95b0e932fe8881c1f69b27db1020daf805785f70c,kaggle-output only
+/kaggle/working/runs_m2_ckpt/m2_ckpt_env_s0_f1/m2_f1_s0_env_pred.csv,files/m2_ckpt_env_s0_f1/m2_f1_s0_env_pred.csv,231152,d4b3557f4f38d2dd817489b01447d534cab33b193affa2370391ef09d22b4b0d,github
+/kaggle/working/runs_m2_ckpt/m2_ckpt_env_s0_f1/m2_f1_s0_pred.csv,files/m2_ckpt_env_s0_f1/m2_f1_s0_pred.csv,538924,4ab651ca3f87172af772e7fb4f97d852ac848ce309781315a74c0f4667a4af85,github
