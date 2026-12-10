@@ -2,6 +2,14 @@
 
 Update every week: what ran, what is next, open problems.
 
+## 2026-12-10 morning: all planned main experiments done
+RQ1 positive (AST vs CNN +7.78 env AP, 15/15, p = 0.0016). RQ2 audit done. RQ3 negative (M1 +0.13, p = 0.88). RQ4 negative
+(M2 / FiLM / late +0.39 / +0.29 / +0.11, all p > 0.6; context removal changes nothing; no-hour same). Extra findings:
+pretraining does almost all the work (frozen probe 94.96 vs fine-tuned 95.63, zero-shot 72), AST saturates at 25% of the
+data, CNN validation thresholds give 48% false alarms on real audio, session shortcut on hex folds, crop-level label noise.
+Left: listen to `results/env_errors_ast.csv` segments; save checkpoints as a Kaggle dataset; optional PaSST/EfficientAT;
+novelty re-check; write the paper (8-10 pages ACL).
+
 ## 2026-12-09 19:20: queue A/B progress
 RQ1 settled: AST vs CNN 3x3 seeds, +7.78 env AP, 15/15, corrected t-test p = 0.0016 (Holm 0.0049). Shuffle check closed
 (13 seeds scatter on both sides of 0.5; explained by linearly separable frozen features). AST with 10% of training data
