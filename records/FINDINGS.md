@@ -283,3 +283,12 @@ RQ4 conclusion; (2) the paper reports the recorded 3-seed runs for all tables an
 ±1 AP per fold, not bit-exact; (3) the released seed-0 checkpoints are the rerun models, so their own scores (the
 `*_ckpt` JSONs) are the ones quoted next to the weights. Weights: 20 fp16 `.pt` files, ~172 MB each, in the
 `metaast-checkpoints` Kaggle notebook output (sha256 in each run's manifest.csv).
+
+### Third run of the same 20 configs (checkpoint v2, 2026-12-10 afternoon; these are the released weights)
+v1's `.pt` files were lost to Kaggle's 500-output-file limit (HANDOFF), so the 20 jobs ran again with `overnight.py --force`
+(runs `2026-12-10_09xx/10xx_*_ckpt_*`). Env AP seed-0 mean, recorded / v1 / v2: M1 95.71 / 95.71 / 95.99, M2 96.23 / 96.70 /
+96.43, FiLM 95.55 / 95.09 / 95.06, late 96.31 / 96.08 / 96.21. Over 3 runs of each of the 20 fold configs the env AP SD is
+mean 0.26, median 0.02 points; 12/20 folds agree within 0.1. All large changes come with a different early-stopping epoch
+(e.g. M2 f4 best epoch 8 / 15 / 8 -> 93.81 / 96.33 / 94.80; M1 f5 1 / 1 / 2 -> 95.45 / 95.45 / 96.86), so the noise source is
+tiny numeric drift amplified by best-epoch selection on a saturated validation fold, not training instability. Conclusions
+above unchanged. **The released checkpoints are the v2 runs; quote their own `*_ckpt` JSON scores next to the weights.**
