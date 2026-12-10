@@ -64,3 +64,9 @@ Results and ranked open problems: `STATUS.md`. Every decision: `records/DECISION
 - Clone with `git clone https://github.com/maruf99khan/MetaAST.git` (default branch is main).
 - A Kaggle secret `GITHUB_TOKEN` (fine-grained, this repo only, Contents read/write) is already set up on gonzo's
   notebook, so `python scripts/record.py push` works from Kaggle.
+
+### Kaggle output: 500-file limit (learned 2026-12-10)
+A committed notebook keeps at most 500 output files. The first `metaast-checkpoints` version (v1) left the MetaAST clone
+(498 files) in /kaggle/working, and with the two logs that filled the limit, so the 20 `.pt` folders were not saved even
+though the run created them. Rule: a commit notebook must delete the repo clone and the data folder before it ends, so that
+only the files to keep are left. To regenerate jobs that were already recorded, use `overnight.py --force`.

@@ -126,6 +126,8 @@ def main(argv=None) -> int:
     p.add_argument("--repo", default=".")
     p.add_argument("--max_hours", type=float, default=7.0)
     p.add_argument("--list", action="store_true")
+    p.add_argument("--force", action="store_true",
+                   help="run jobs even if already recorded (new run folder); used to regenerate lost checkpoints")
     a = p.parse_args(argv)
     jobs = QUEUES[a.queue]()
     if a.list:
@@ -140,7 +142,7 @@ def main(argv=None) -> int:
         if (time.time() - t0) / 3600 > a.max_hours:
             print(f"[overnight] {a.max_hours} h used, not starting {j['name']} or later jobs", flush=True)
             break
-        if already_done(repo, j["name"]):
+        if not a.force and already_done(repo, j["name"]):
             print(f"[overnight] skip {j['name']} (already recorded)", flush=True)
             continue
         print(f"[overnight {a.queue}] {i}/{len(jobs)} {j['name']} (t+{(time.time() - t0) / 60:.0f} min)", flush=True)
