@@ -249,3 +249,17 @@ Env AP 96.02 ± 1.19 vs AST 95.63: +0.39, 10/15 pairs, corrected t-test p = 0.66
 100 % missing**, and every learned gate stays within |tanh(alpha)| <= 0.012 (median 0.006). M2 ignores the nine context fields
 completely; the small env difference cannot come from context (the env set has none) and is seed noise. **RQ4 negative for
 M2.** FiLM (2 seeds so far): env 95.66, same as AST. Late fusion and M2-without-hour still running.
+
+## RQ4 complete: context conditioning, 5 folds x 3 seeds each (overnight 2026-12-10)
+| Variant | Env AP | vs AST (pairs won, p) | Test-fold clip AP | Clip AP with 0 / 50 / 100 % context missing |
+|---|---|---|---|---|
+| AST (audio only) | 95.63 ± 1.14 | | 99.62 | |
+| M2 gated cross-attention | 96.02 ± 1.19 | +0.39 (10/15, p = 0.66) | 99.63 | 99.63 / 99.63 / 99.63 |
+| FiLM | 95.92 ± 0.85 | +0.29 (11/15, p = 0.74) | 99.66 | 99.66 / 99.70 / 99.70 |
+| Late fusion | 95.74 ± 1.01 | +0.11 (8/15, p = 0.84) | 99.61 | 99.61 / 99.61 / 99.61 |
+| M2 without hour (seed 0) | 96.54 ± 0.47 | +0.38 (3/5, p = 0.50) | 99.69 | 99.69 / 99.68 / 99.69 |
+No mechanism beats audio-only AST, none differs from another, and removing the context does not change any of them. The models
+learn to ignore the nine label-independent fields; dropping `hour` (the field with a collection-design leak risk) changes
+nothing. **RQ4 negative; the mechanism comparison (M2 vs FiLM vs late) is a three-way tie.** With M1 also negative (RQ3), the
+paper's metadata message is: the metadata that predicts the label cannot be used, and the metadata that can be used carries
+no signal the audio model lacks.
