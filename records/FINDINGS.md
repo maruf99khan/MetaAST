@@ -263,3 +263,23 @@ learn to ignore the nine label-independent fields; dropping `hour` (the field wi
 nothing. **RQ4 negative; the mechanism comparison (M2 vs FiLM vs late) is a three-way tie.** With M1 also negative (RQ3), the
 paper's metadata message is: the metadata that predicts the label cannot be used, and the metadata that can be used carries
 no signal the audio model lacks.
+
+## Checkpoint reruns = reproducibility check under deterministic kernels (2026-12-10, Kaggle commit `metaast-checkpoints` v1)
+The 20 seed-0 runs were retrained with `--save_ckpt` (runs `*_ckpt_env_s0_f1..f5`; `analyse.py` skips them) and compared
+with the recorded seed-0 runs of the same config.
+| Variant | Env AP recorded -> rerun (seed 0, 5 folds) | Largest single-fold env change | Test-fold clip AP recorded -> rerun |
+|---|---|---|---|
+| M1 (fixed) | 95.71 -> 95.71 | 0.00 | 99.65 -> 99.65 |
+| M2 | 96.23 -> 96.70 | 2.52 (fold 4) | 99.60 -> 99.64 |
+| FiLM | 95.55 -> 95.09 | 2.86 (fold 5) | 99.63 -> 99.59 |
+| Late fusion | 96.31 -> 96.08 | 1.12 (fold 5) | 99.62 -> 99.61 |
+No run is bit-exact: epoch-0 training loss already differs by ~1e-5 even with `use_deterministic_algorithms(True,
+warn_only=True)`, so some op has no deterministic CUDA kernel (warn_only lets it through). M1 drifts too little to move the
+best epoch; for the conditioned models the drift sometimes flips the early-stopping epoch (FiLM f5 best epoch 3 -> 0, M2 f4
+8 -> 15) and the env AP of that fold moves by 1-3 points. Over the 15 M2/FiLM/late folds the rerun-minus-recorded env AP
+difference has SD 1.05 points (mean |d| 0.54); 9 of 15 folds change by < 0.05.
+**Consequences:** (1) run-to-run noise alone is larger than every RQ4 effect (+0.11 to +0.39), which supports the negative
+RQ4 conclusion; (2) the paper reports the recorded 3-seed runs for all tables and says reruns are reproducible to about
+±1 AP per fold, not bit-exact; (3) the released seed-0 checkpoints are the rerun models, so their own scores (the
+`*_ckpt` JSONs) are the ones quoted next to the weights. Weights: 20 fp16 `.pt` files, ~172 MB each, in the
+`metaast-checkpoints` Kaggle notebook output (sha256 in each run's manifest.csv).
