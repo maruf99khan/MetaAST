@@ -86,7 +86,16 @@ def queue_b() -> list[dict]:
             + variant_jobs("late", [0, 1, 2], ckpt=True))
 
 
-QUEUES = {"A": queue_a, "B": queue_b}
+def ckpt_jobs(variants) -> list[dict]:
+    """Seed-0 final models re-trained only to keep their weights (draft sessions lost the first copies, 2026-12-10).
+    Own tags (*_ckpt) so the recorded results are not skipped; with deterministic kernels their scores should match the
+    recorded seed-0 runs, which doubles as a reproducibility check. Run in a committed version (Save & Run All)."""
+    tags = {"m1": "m1fixed_ckpt", "m2": "m2_ckpt", "film": "film_ckpt", "late": "late_ckpt"}
+    return [j for v in variants for j in variant_jobs(v, [0], tag=tags[v], ckpt=True)]
+
+
+QUEUES = {"A": queue_a, "B": queue_b,
+          "CK1": lambda: ckpt_jobs(["m1", "m2"]), "CK2": lambda: ckpt_jobs(["film", "late"])}
 
 
 def already_done(repo: Path, name: str) -> bool:
