@@ -1,0 +1,248 @@
+{
+  "name": "late_f5_s0",
+  "variant": "late",
+  "fold": 5,
+  "val_fold": 1,
+  "seed": 0,
+  "commit": "28a7d54",
+  "args": {
+    "variant": "late",
+    "fold": 5,
+    "seed": 0,
+    "meta": "/kaggle/working/data/sample_meta.csv",
+    "wav_dir": "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/wav16k",
+    "weather": "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/weather.csv",
+    "out": "/kaggle/working/runs_late_ckpt/late_ckpt_env_s0_f5",
+    "pretrained": "MIT/ast-finetuned-audioset-10-10-0.4593",
+    "epochs": 25,
+    "warmup": 2,
+    "patience": 5,
+    "bs": 16,
+    "lr_backbone": 1e-05,
+    "lr_new": 0.001,
+    "wd": 0.01,
+    "lam": 0.3,
+    "layers": "8,9,10,11",
+    "fields": "all",
+    "audit_gate": "results/audit_gate.json",
+    "ignore_audit_gate": false,
+    "field_drop": 0.2,
+    "no_gate": false,
+    "all_tokens": false,
+    "freeze_layers": 0,
+    "no_specaug": false,
+    "workers": 2,
+    "score_heldout": true,
+    "score_env": true,
+    "data_dir": "/kaggle/working/data",
+    "fold_scheme": "official",
+    "save_ckpt": true,
+    "tiny": false,
+    "overfit_one_batch": false,
+    "shuffle_labels": false,
+    "train_frac": 1.0
+  },
+  "tiny": false,
+  "n_train": 850,
+  "n_val": 279,
+  "n_test": 350,
+  "context_fields": [
+    "mic",
+    "location",
+    "hour",
+    "month",
+    "temperature_2m",
+    "relative_humidity_2m",
+    "wind_speed_10m",
+    "wind_direction_10m",
+    "precipitation"
+  ],
+  "best_epoch": 9,
+  "epoch_sec_mean": 25.389896392822266,
+  "history": [
+    {
+      "epoch": 0,
+      "loss": 0.5318148657679558,
+      "val_ap": 0.9693810752112961,
+      "epoch_sec": 25.187753915786743,
+      "gates": {}
+    },
+    {
+      "epoch": 1,
+      "loss": 0.13368096641915025,
+      "val_ap": 0.97787907467795,
+      "epoch_sec": 25.920741081237793,
+      "gates": {}
+    },
+    {
+      "epoch": 2,
+      "loss": 0.052021231462757264,
+      "val_ap": 0.9558274351400405,
+      "epoch_sec": 25.509422302246094,
+      "gates": {}
+    },
+    {
+      "epoch": 3,
+      "loss": 0.02703208514853855,
+      "val_ap": 0.953373568144706,
+      "epoch_sec": 25.67107367515564,
+      "gates": {}
+    },
+    {
+      "epoch": 4,
+      "loss": 0.01805577478547282,
+      "val_ap": 0.9881172460981275,
+      "epoch_sec": 25.36885094642639,
+      "gates": {}
+    },
+    {
+      "epoch": 5,
+      "loss": 0.002892182975181572,
+      "val_ap": 0.966270819069962,
+      "epoch_sec": 25.443507194519043,
+      "gates": {}
+    },
+    {
+      "epoch": 6,
+      "loss": 0.023201364468407537,
+      "val_ap": 0.9847935882629207,
+      "epoch_sec": 25.268678426742554,
+      "gates": {}
+    },
+    {
+      "epoch": 7,
+      "loss": 0.03151078084549638,
+      "val_ap": 0.9856908418490008,
+      "epoch_sec": 25.6197829246521,
+      "gates": {}
+    },
+    {
+      "epoch": 8,
+      "loss": 0.03853510819674241,
+      "val_ap": 0.9830431644039397,
+      "epoch_sec": 25.396672010421753,
+      "gates": {}
+    },
+    {
+      "epoch": 9,
+      "loss": 0.01565581102792903,
+      "val_ap": 0.9922806045416735,
+      "epoch_sec": 25.39529585838318,
+      "gates": {}
+    },
+    {
+      "epoch": 10,
+      "loss": 0.002666124517898699,
+      "val_ap": 0.9835707952590543,
+      "epoch_sec": 25.32348871231079,
+      "gates": {}
+    },
+    {
+      "epoch": 11,
+      "loss": 0.005541516189795111,
+      "val_ap": 0.9864343434645946,
+      "epoch_sec": 25.294090032577515,
+      "gates": {}
+    },
+    {
+      "epoch": 12,
+      "loss": 0.012891431378965586,
+      "val_ap": 0.9883220574480862,
+      "epoch_sec": 25.200286388397217,
+      "gates": {}
+    },
+    {
+      "epoch": 13,
+      "loss": 0.005605846584141957,
+      "val_ap": 0.9857126795549973,
+      "epoch_sec": 25.24708127975464,
+      "gates": {}
+    },
+    {
+      "epoch": 14,
+      "loss": 0.0005377564256086085,
+      "val_ap": 0.9869482124706332,
+      "epoch_sec": 25.001721143722534,
+      "gates": {}
+    }
+  ],
+  "threshold": {
+    "clip": 0.10510524939347402,
+    "segment": 0.00041731575038284063
+  },
+  "val": {
+    "clip": {
+      "ap": 0.9922806045416735,
+      "roc_auc": 0.9938461538461539,
+      "fnr_at_5fpr": 0.038461538461538464,
+      "macro_f1": 0.9769141659311562,
+      "fnr": 0.038461538461538464
+    }
+  },
+  "test_fold": {
+    "clip": {
+      "ap": 0.9997593862697907,
+      "roc_auc": 0.9998869162049078,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 0.9740980573543015,
+      "fnr": 0.0
+    },
+    "clip_max": {
+      "ap": 1.0,
+      "roc_auc": 1.0,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 0.9614834378782877,
+      "fnr": 0.0
+    },
+    "segment": {
+      "ap": 0.9985930041230042,
+      "roc_auc": 0.9955915633799111,
+      "fnr_at_5fpr": 0.017452830188679245,
+      "macro_f1": 0.9105695864037717,
+      "fnr": 0.0047169811320754715
+    }
+  },
+  "gates": {},
+  "fold_scheme": "official",
+  "train_frac": 1.0,
+  "last_epoch": {
+    "epoch": 14,
+    "test_fold_clip_ap": 1.0,
+    "env_ap": 0.9695425970020823
+  },
+  "deterministic": true,
+  "missing_robustness_clip_ap": {
+    "0.0": 0.9997593862697907,
+    "0.5": 0.9996817585722281,
+    "1.0": 0.9997629208155525
+  },
+  "heldout": {
+    "n": 416,
+    "clip": {
+      "ap": 0.9995897538375336,
+      "roc_auc": 0.9998725424592932,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 0.9901601343520117,
+      "fnr": 0.0
+    }
+  },
+  "env": {
+    "n_segments": 3801,
+    "n_positive": 762,
+    "positive_rate": 0.20047355958958168,
+    "ap": 0.9652836805623787,
+    "roc_auc": 0.9843780633047721,
+    "fnr_at_5fpr": 0.07349081364829396,
+    "threshold": 0.00041731575038284063,
+    "macro_f1": 0.8743600237533504,
+    "fnr": 0.04199475065616798,
+    "ap_per_recording": {
+      "1_AUDIO.wav": 0.9961128408386671,
+      "2_AUDIO.wav": 0.9993890518084065,
+      "3_AUDIO.wav": 0.9794911683234772,
+      "4_AUDIO.wav": 0.9840146362751584,
+      "5_AUDIO.wav": 0.8908751628896687,
+      "6_AUDIO.wav": 0.9633392255078683
+    }
+  }
+}
