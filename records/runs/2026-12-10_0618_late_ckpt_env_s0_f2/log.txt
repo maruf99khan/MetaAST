@@ -1,0 +1,30 @@
+[late_f2_s0] clips train/val/test = 929/328/222  device=cuda
+[late_f2_s0] context fields: ['mic', 'location', 'hour', 'month', 'temperature_2m', 'relative_humidity_2m', 'wind_speed_10m', 'wind_direction_10m', 'precipitation']
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2740.55it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+[late_f2_s0] epoch  0 loss 0.5463 val_AP 0.9893 time 28s gates {}
+[late_f2_s0] epoch  1 loss 0.2108 val_AP 0.9928 time 27s gates {}
+[late_f2_s0] epoch  2 loss 0.1366 val_AP 0.9943 time 27s gates {}
+[late_f2_s0] epoch  3 loss 0.0881 val_AP 0.9941 time 27s gates {}
+[late_f2_s0] epoch  4 loss 0.0708 val_AP 0.9965 time 27s gates {}
+[late_f2_s0] epoch  5 loss 0.0497 val_AP 0.9945 time 27s gates {}
+[late_f2_s0] epoch  6 loss 0.0645 val_AP 0.9961 time 27s gates {}
+[late_f2_s0] epoch  7 loss 0.0755 val_AP 0.9948 time 27s gates {}
+[late_f2_s0] epoch  8 loss 0.0301 val_AP 0.9947 time 27s gates {}
+[late_f2_s0] epoch  9 loss 0.0449 val_AP 0.9936 time 27s gates {}
+[late_f2_s0] early stop at epoch 9
+[late_f2_s0] env set: AP 0.9645  ROC-AUC 0.9846  n=3801
+[late_f2_s0] best epoch 4  val AP 0.9965  test-fold clip AP 1.0000  ROC-AUC 1.0000  -> /kaggle/working/runs_late_ckpt/late_ckpt_env_s0_f2/late_f2_s0.json
