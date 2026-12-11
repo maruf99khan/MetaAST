@@ -2,6 +2,20 @@
 
 Update every week: what ran, what is next, open problems.
 
+## 2026-12-11: new plan after the literature review (DECISIONS 16-18)
+Done today: literature review (records/LITERATURE_REVIEW.md); weights saved as Kaggle dataset `metaast-weights`; stage 1
+label-free threshold adaptation (AST 53 -> 10 false alarms/h, CNN breaks: calibration story); stage 2 HMM smoothing (AST env
+AP 95.63 -> 96.99, label-free); `train.py --selftrain` (stage 3) and `scripts/audibility.py` written and tested on CPU.
+
+Plan, in order:
+1. Kaggle CPU (no GPU): audibility tables (needs sample_meta.csv on Kaggle).
+2. Kaggle GPU, commit notebook `metaast-selftrain`: queues ST1/ST2 (AST seed 0, 5 folds, self-training), ~1.2 h.
+3. CPU, by Claude: 5-fold t-test, equivalence intervals, bootstrap block sweep, stage 1-3 tables in analyse.py.
+4. Next GPU week: self-training seeds 1-2 and a CNN self-training control; label-shuffle rerun with permuted validation
+   labels; M2 positive control (synthetic informative field); optional EfficientAT probe.
+5. gonzo: listen to the 30 segments in results/env_errors_ast.csv.
+6. Paper (8-10 pages ACL): framing in DECISIONS 16; related-work skeleton in records/LITERATURE_REVIEW.md.
+
 ## 2026-12-10 morning: all planned main experiments done
 RQ1 positive (AST vs CNN +7.78 env AP, 15/15, p = 0.0016). RQ2 audit done. RQ3 negative (M1 +0.13, p = 0.88). RQ4 negative
 (M2 / FiLM / late +0.39 / +0.29 / +0.11, all p > 0.6; context removal changes nothing; no-hour same). Extra findings:
