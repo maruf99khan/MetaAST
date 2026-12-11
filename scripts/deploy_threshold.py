@@ -31,6 +31,9 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import analyse  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from metaast.adapt import em_prior, hmm_posterior  # noqa: E402
+
 WINDOW_SEC = 5.0
 EPS = 1e-6
 
@@ -41,24 +44,8 @@ def logit(p: np.ndarray) -> np.ndarray:
 
 
 def em_prior_threshold(p: np.ndarray, prior_src: float, iters: int = 200, tol: float = 1e-8) -> tuple[float, float]:
-    """Saerens et al. (2002) EM for a shifted class prior. Returns (score threshold, estimated target prior).
-
-    With source posteriors p and source prior s, the adjusted posterior for target prior t is
-    q = (t/s) p / ((t/s) p + ((1-t)/(1-s)) (1-p)). q >= 0.5 is equivalent to p >= thr with
-    thr = 1 / (1 + (t/s) / ((1-t)/(1-s)))."""
-    p = np.clip(p, EPS, 1 - EPS)
-    s = float(np.clip(prior_src, EPS, 1 - EPS))
-    t = s
-    for _ in range(iters):
-        a, b = (t / s) * p, ((1 - t) / (1 - s)) * (1 - p)
-        t_new = float(np.mean(a / (a + b)))
-        if abs(t_new - t) < tol:
-            t = t_new
-            break
-        t = t_new
-    t = float(np.clip(t, EPS, 1 - EPS))
-    thr = 1.0 / (1.0 + (t / s) / ((1 - t) / (1 - s)))
-    return thr, t
+    """Saerens et al. (2002) prior-shift EM; see metaast.adapt.em_prior. Returns (score threshold, target prior)."""
+    return em_prior(p, prior_src, iters, tol)
 
 
 def gmm_threshold(p: np.ndarray, seed: int = 0) -> float:
@@ -162,6 +149,45 @@ def table(res: pd.DataFrame) -> str:
     return "\n".join(out)
 
 
+def temporal(variants: list[str], records: Path, durations=(3, 6, 12)) -> str:
+    """Stage 2: temporal smoothing of each site's window scores, still label-free.
+    med5 = median filter (5 windows) on logits, decided at the site's EM threshold; hmmD = HMM posterior with an assumed
+    mean aircraft event of D windows (5 s each), decided at 0.5. AP is pooled over the 6 sites per run."""
+    from scipy.ndimage import median_filter
+    from sklearn.metrics import average_precision_score
+
+    df = analyse.collect(records)
+    rows = []
+    for _, r in df[df["variant"].isin(variants)].iterrows():
+        f = analyse._pred_file(r, "env")
+        if f is None:
+            continue
+        e = pd.read_csv(f).sort_values(["filename", "window_start"])
+        outs: dict[str, list] = {}
+        ys = []
+        for _, g in e.groupby("filename"):
+            y, p = g["label"].to_numpy().astype(int), g["score"].to_numpy().astype(float)
+            ys.append(y)
+            thr, pi = em_prior(p, 625 / 1895)
+            outs.setdefault("raw (EM thr)", []).append((p, thr))
+            outs.setdefault("med5 (EM thr)", []).append((1 / (1 + np.exp(-median_filter(logit(p), 5))), thr))
+            for d in durations:
+                outs.setdefault(f"hmm{d}", []).append((hmm_posterior(p, 625 / 1895, d, site_prior=pi)[0], 0.5))
+        yc = np.concatenate(ys)
+        for m, lst in outs.items():
+            ms = [metrics(y, q, t) for y, (q, t) in zip(ys, lst)]
+            rows.append({"variant": r["variant"], "method": m,
+                         "ap": average_precision_score(yc, np.concatenate([q for q, _ in lst])),
+                         **{k: np.mean([x[k] for x in ms]) for k in ("fpr", "fnr", "f1", "fa_per_h")}})
+    t = pd.DataFrame(rows)
+    out = ["## Temporal smoothing per site (label-free; mean over runs)", "",
+           "| Variant | Method | env AP % | FPR % | FNR % | F1 % | False alarms / h |", "|---|---|---|---|---|---|---|"]
+    for (v, m), g in t.groupby(["variant", "method"], sort=False):
+        out.append(f"| {v} | {m} | {100 * g['ap'].mean():.2f} | {100 * g['fpr'].mean():.1f} | {100 * g['fnr'].mean():.1f} | "
+                   f"{100 * g['f1'].mean():.1f} | {g['fa_per_h'].mean():.1f} |")
+    return "\n".join(out)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--variants", nargs="+", default=["ast", "cnn_mfcc"])
@@ -173,7 +199,7 @@ def main(argv=None) -> int:
         print("no runs with environmental predictions found")
         return 1
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    md = table(res)
+    md = table(res) + "\n\n" + temporal(a.variants, Path(a.records))
     Path(a.out).write_text(md + "\n")
     res.to_csv(Path(a.out).with_suffix(".csv"), index=False)
     print(md)

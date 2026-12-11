@@ -94,7 +94,14 @@ def ckpt_jobs(variants) -> list[dict]:
     return [j for v in variants for j in variant_jobs(v, [0], tag=tags[v], ckpt=True)]
 
 
-QUEUES = {"A": queue_a, "B": queue_b,
+def st_jobs(folds) -> list[dict]:
+    """Label-free self-training on the environmental recordings (paper contribution 3), AST seed 0.
+    Each job trains AST on fold k as usual, then adapts on one time-half of every recording and scores the other half."""
+    return [train_job(f"ast_st_env_s0_f{k}", "/kaggle/working/runs_ast_st",
+                      f"--variant ast --fold {k} --seed 0 {FINAL} --selftrain") for k in folds]
+
+
+QUEUES = {"A": queue_a, "B": queue_b, "ST1": lambda: st_jobs([1, 2, 3]), "ST2": lambda: st_jobs([4, 5]),
           "CK1": lambda: ckpt_jobs(["m1", "m2"]), "CK2": lambda: ckpt_jobs(["film", "late"])}
 
 
@@ -149,7 +156,7 @@ def main(argv=None) -> int:
         cmd = [sys.executable, "scripts/record.py", "run", "--name", j["name"], "--collect", j["out"], "--",
                *j["cmd"].format(out=j["out"]).replace("python ", f"{sys.executable} ", 1).split()]
         r = subprocess.run(cmd, cwd=repo, env=env, capture_output=True, text=True)
-        tail = [ln for ln in r.stdout.splitlines() if "best epoch" in ln or "env set" in ln or "Traceback" in ln or "Error" in ln]
+        tail = [ln for ln in r.stdout.splitlines() if "best epoch" in ln or "env set" in ln or "self-train" in ln or "Traceback" in ln or "Error" in ln]
         print("\n".join(tail[-4:]) or f"(no result lines; exit {r.returncode})", flush=True)
         push(repo, f"records: {j['name']}", env)
     return 0

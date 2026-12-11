@@ -35,3 +35,14 @@ def test_metrics_false_alarms_per_hour():
     p = np.zeros(720)
     p[:10] = 0.9
     assert metrics(y, p, 0.5)["fa_per_h"] == 10
+
+
+def test_hmm_smooths_isolated_false_alarm():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from metaast.adapt import hmm_posterior
+
+    p = np.full(200, 0.02)
+    p[50] = 0.9            # one isolated spike: should be suppressed
+    p[100:110] = 0.95      # a 50-s event: should survive
+    q, pi = hmm_posterior(p, site_prior=0.05)
+    assert q[50] < 0.5 and q[100:110].min() > 0.5 and q[:40].max() < 0.1

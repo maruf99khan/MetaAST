@@ -81,6 +81,14 @@ def parse_args(argv=None):
                    help="official = session-grouped folds; hex = aircraft clips regrouped by hex_id (no airframe in two folds)")
     p.add_argument("--save_ckpt", action="store_true",
                    help="save the best-epoch weights (fp16, ~170 MB for AST) next to the run JSON; final seed-0 runs only")
+    p.add_argument("--selftrain", action="store_true",
+                   help="after training, label-free self-training on each environmental recording (needs --score_env): "
+                        "adapt on one time-half of every recording with HMM pseudo-labels, score the other half, swap")
+    p.add_argument("--st_rounds", type=int, default=2, help="pseudo-label / fine-tune rounds per half")
+    p.add_argument("--st_epochs", type=int, default=2, help="passes over the pseudo-labelled windows per round")
+    p.add_argument("--st_conf", type=float, default=0.9, help="keep windows with HMM posterior > conf or < 1-conf")
+    p.add_argument("--st_lr", type=float, default=5e-6, help="backbone learning rate during self-training (head x10)")
+    p.add_argument("--st_event", type=float, default=6.0, help="assumed mean aircraft event length in 5-s windows")
     p.add_argument("--tiny", action="store_true", help="CPU smoke test on synthetic data")
     p.add_argument("--overfit_one_batch", action="store_true")
     p.add_argument("--shuffle_labels", action="store_true")
@@ -187,6 +195,120 @@ def make_env_predict_fn(model, dev, n_ctx: int):
             logit = model(x, cv, cm)["logit"]
         return torch.sigmoid(logit.float()).cpu().numpy()
     return fn
+
+
+def env_logmels(data_dir: str) -> dict:
+    """(filename, window_start) -> log-mel tensor (fp16) for every scored environmental window."""
+    out = {}
+    for f, s_idx, _, w in envset.iter_env_segments(data_dir, sr=SR):
+        out[(f, float(s_idx * envset.SEGMENT_SECONDS))] = logmel(w).half()
+    return out
+
+
+def selftrain_env(model, src_state, env_df, a, tr_loader, dev, pos_weight, n_ctx: int, name: str):
+    """Label-free self-training at each environmental site (paper contribution 3).
+
+    Every recording is split in time at its median window: half A (first) and half B (second). Direction A->B starts from
+    the source model, pseudo-labels the A halves of all six recordings with the per-site HMM posterior (metaast.adapt;
+    unlabeled scores only), fine-tunes on confident windows mixed 1:1 with labelled source batches, re-labels with the
+    adapted model (st_rounds times), and finally scores the B halves, which the adapted model has never seen. B->A is the
+    mirror. Labels of the environmental set are used only to report the result and pseudo-label accuracy."""
+    from metaast import adapt
+
+    mels = env_logmels(a.data_dir)
+    env = env_df.sort_values(["filename", "window_start"]).reset_index(drop=True)
+    mid = env.groupby("filename")["window_start"].transform("median")
+    env["half"] = np.where(env["window_start"] < mid, "A", "B")
+
+    def score(keys):
+        model.eval()
+        out = []
+        with torch.no_grad():
+            for i in range(0, len(keys), a.bs * 2):
+                x = torch.stack([mels[k].float() for k in keys[i:i + a.bs * 2]]).to(dev)
+                cv = torch.zeros(len(x), n_ctx, device=dev)
+                cm = torch.ones(len(x), n_ctx, dtype=torch.bool, device=dev)
+                with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+                    out.append(torch.sigmoid(model(x, cv, cm)["logit"].float()).cpu().numpy())
+        return np.concatenate(out) if out else np.zeros(0)
+
+    src_iter = iter(tr_loader)
+
+    def src_batch():
+        nonlocal src_iter
+        try:
+            return next(src_iter)
+        except StopIteration:
+            src_iter = iter(tr_loader)
+            return next(src_iter)
+
+    report, parts = {}, []
+    for adapt_half, eval_half in (("A", "B"), ("B", "A")):
+        model.load_state_dict(src_state)
+        opt = torch.optim.AdamW([
+            {"params": [p for p in model.backbone_parameters() if p.requires_grad], "lr": a.st_lr},
+            {"params": model.new_parameters(), "lr": a.st_lr * 10},
+        ], weight_decay=a.wd)
+        scaler = torch.amp.GradScaler("cuda", enabled=dev.type == "cuda")
+        ad = env[env["half"] == adapt_half]
+        keys = list(zip(ad["filename"], ad["window_start"].astype(float)))
+        p_now = ad["score"].to_numpy()
+        rounds = []
+        for rnd in range(a.st_rounds):
+            q = np.zeros(len(ad))
+            keep = np.zeros(len(ad), dtype=bool)
+            for f in ad["filename"].unique():
+                m = (ad["filename"] == f).to_numpy()
+                q[m], keep[m] = adapt.pseudo_labels(p_now[m], conf=a.st_conf, event_windows=a.st_event)
+            y_true = ad["label"].to_numpy()
+            kept = np.flatnonzero(keep)
+            n_pos = int((q[kept] > 0.5).sum())
+            rounds.append({"round": rnd, "n_pseudo": int(len(kept)), "n_pseudo_pos": n_pos,
+                           "pseudo_acc": float(((q[kept] > 0.5) == (y_true[kept] == 1)).mean()) if len(kept) else float("nan")})
+            if len(kept) == 0:
+                break
+            pw = torch.tensor((len(kept) - n_pos) / max(1, n_pos), device=dev)
+            rng = np.random.default_rng((a.seed, rnd, ord(adapt_half)))
+            model.train()
+            for _ in range(a.st_epochs):
+                order = rng.permutation(kept)
+                for i in range(0, len(order), a.bs):
+                    idx = order[i:i + a.bs]
+                    x_t = torch.stack([mels[keys[j]].float() for j in idx]).to(dev)
+                    q_t = torch.tensor(q[idx], dtype=torch.float32, device=dev)
+                    b = to_dev(src_batch(), dev)
+                    x_t = x_t if a.no_specaug else spec_augment(x_t)
+                    x_s = b["x"] if a.no_specaug else spec_augment(b["x"])
+                    cv = torch.zeros(len(x_t), n_ctx, device=dev)
+                    cm = torch.ones(len(x_t), n_ctx, dtype=torch.bool, device=dev)
+                    with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+                        lt = model(x_t, cv, cm)["logit"].float()
+                        ls = model(x_s, b["ctx_val"], b["ctx_miss"])["logit"].float()
+                        loss = (Fn.binary_cross_entropy_with_logits(lt, q_t, pos_weight=pw)
+                                + Fn.binary_cross_entropy_with_logits(ls, b["y"], pos_weight=pos_weight))
+                    opt.zero_grad(set_to_none=True)
+                    scaler.scale(loss).backward()
+                    scaler.step(opt)
+                    scaler.update()
+            p_now = score(keys)
+        ev = env[env["half"] == eval_half]
+        p_ev = score(list(zip(ev["filename"], ev["window_start"].astype(float))))
+        parts.append(ev.assign(score_src=ev["score"].to_numpy(), score=p_ev, split=f"env_st_{adapt_half}to{eval_half}"))
+        y_ev = ev["label"].to_numpy()
+        report[f"{adapt_half}to{eval_half}"] = {
+            "rounds": rounds,
+            "eval_ap_source": metrics.average_precision(y_ev, ev["score"].to_numpy()),
+            "eval_ap_adapted": metrics.average_precision(y_ev, p_ev)}
+        print(f"[{name}] self-train {adapt_half}->{eval_half}: AP {report[f'{adapt_half}to{eval_half}']['eval_ap_source']:.4f}"
+              f" -> {report[f'{adapt_half}to{eval_half}']['eval_ap_adapted']:.4f}  pseudo {rounds}", flush=True)
+    st = pd.concat(parts, ignore_index=True)
+    report["env_ap_source"] = metrics.average_precision(st["label"], st["score_src"])
+    report["env_ap_adapted"] = metrics.average_precision(st["label"], st["score"])
+    report["settings"] = {k: getattr(a, k) for k in ("st_rounds", "st_epochs", "st_conf", "st_lr", "st_event")}
+    print(f"[{name}] self-train env AP (each half scored by a model adapted on the other half): "
+          f"{report['env_ap_source']:.4f} -> {report['env_ap_adapted']:.4f}", flush=True)
+    model.load_state_dict(src_state)
+    return report, st
 
 
 def clip_scores(seg: pd.DataFrame) -> pd.DataFrame:
@@ -384,9 +506,18 @@ def main(argv=None):
         print(f"[{name}] env set: AP {summary['env']['ap']:.4f}  ROC-AUC {summary['env']['roc_auc']:.4f}  "
               f"n={summary['env']['n_segments']}", flush=True)
 
+    st_df = None
+    if a.selftrain:
+        if env_df is None:
+            raise SystemExit("--selftrain needs --score_env")
+        summary["selftrain"], st_df = selftrain_env(model, best_state, env_df, a, tr_loader, dev, pos_weight,
+                                                    ds_va.ctx_val.shape[1], name)
+
     jp, pp = write_run(a.out, name, summary, pd.concat(preds, ignore_index=True))
     if env_df is not None:
         env_df.to_csv(Path(a.out) / f"{name}_env_pred.csv", index=False)
+    if st_df is not None:
+        st_df.to_csv(Path(a.out) / f"{name}_env_selftrain_pred.csv", index=False)
     if a.save_ckpt:
         torch.save({k: (v.half() if v.is_floating_point() else v) for k, v in best_state.items()},
                    Path(a.out) / f"{name}.pt")

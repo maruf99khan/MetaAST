@@ -42,7 +42,7 @@ def _label(j: dict) -> str:
     frac = j.get("train_frac", args.get("train_frac", 1.0)) or 1.0
     if float(frac) < 1:
         v += f"_frac{int(round(100 * float(frac)))}"
-    for flag, tag in (("no_gate", "_nogate"), ("all_tokens", "_alltokens")):
+    for flag, tag in (("no_gate", "_nogate"), ("all_tokens", "_alltokens"), ("selftrain", "_st")):
         if args.get(flag):
             v += tag
     if args.get("layers", "8,9,10,11") not in ("8,9,10,11", "all") or args.get("layers") == "all":
