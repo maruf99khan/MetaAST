@@ -1,0 +1,31 @@
+[ast_f5_s0] clips train/val/test = 850/279/350  device=cuda
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2731.95it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+[ast_f5_s0] epoch  0 loss 0.4185 val_AP 0.9815 time 29s gates {}
+[ast_f5_s0] epoch  1 loss 0.1245 val_AP 0.9801 time 28s gates {}
+[ast_f5_s0] epoch  2 loss 0.0637 val_AP 0.9306 time 28s gates {}
+[ast_f5_s0] epoch  3 loss 0.0349 val_AP 0.9895 time 28s gates {}
+[ast_f5_s0] epoch  4 loss 0.0369 val_AP 0.9693 time 28s gates {}
+[ast_f5_s0] epoch  5 loss 0.0074 val_AP 0.9724 time 28s gates {}
+[ast_f5_s0] epoch  6 loss 0.0023 val_AP 0.9857 time 28s gates {}
+[ast_f5_s0] epoch  7 loss 0.0088 val_AP 0.9785 time 27s gates {}
+[ast_f5_s0] epoch  8 loss 0.0179 val_AP 0.9830 time 27s gates {}
+[ast_f5_s0] early stop at epoch 8
+[ast_f5_s0] env set: AP 0.9497  ROC-AUC 0.9777  n=3801
+[ast_f5_s0] self-train A->B: AP 0.9658 -> 0.9792  pseudo [{'round': 0, 'n_pseudo': 1803, 'n_pseudo_pos': 385, 'pseudo_acc': 0.9550748752079867}, {'round': 1, 'n_pseudo': 1856, 'n_pseudo_pos': 396, 'pseudo_acc': 0.9488146551724138}]
+[ast_f5_s0] self-train B->A: AP 0.9355 -> 0.9714  pseudo [{'round': 0, 'n_pseudo': 1866, 'n_pseudo_pos': 330, 'pseudo_acc': 0.9817792068595927}, {'round': 1, 'n_pseudo': 1876, 'n_pseudo_pos': 334, 'pseudo_acc': 0.9834754797441365}]
+[ast_f5_s0] self-train env AP (each half scored by a model adapted on the other half): 0.9497 -> 0.9748
+[ast_f5_s0] best epoch 3  val AP 0.9895  test-fold clip AP 0.9994  ROC-AUC 0.9997  -> /kaggle/working/runs_ast_st/ast_st_env_s0_f5/ast_f5_s0.json
