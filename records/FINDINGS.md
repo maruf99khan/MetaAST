@@ -341,3 +341,16 @@ Stage 3 (self-training on each site's unlabeled half, scored on the other half) 
 - **Null results as bounds (5-fold 90 % corrected CIs, env AP vs AST):** M1 [-1.35, +1.61], M2 [-0.37, +1.15], FiLM
   [-1.19, +1.76], late [-1.00, +1.22], M2 no-hour [-0.69, +1.44]. None is formally equivalent at +-1 AP point (TOST), all
   are inside +-2: the paper says "we can rule out gains larger than about 1.8 AP points", not "no effect".
+
+## Audibility by ADS-B metadata (contribution 2, run 2026-12-11_1051_audibility; out-of-fold, 526 CV aircraft clips)
+Window miss rate (share of an aircraft clip's 5-s windows scored < 0.5), AST vs CNN:
+- **Altitude quartiles** (<=3100 / 3100-3275 / 3275-3500 / >3500 ft): AST 10.3 / 11.0 / 12.4 / 14.4 %, CNN 9.1 / 12.1 / 16.8 /
+  **30.3 %**. The CNN's misses triple with altitude, AST's rise by about 40 % relative: pretraining's advantage is in faint,
+  distant aircraft. (The logistic slope on whole-clip misses is uninformative: too few clips are missed outright.)
+- **Size / engine:** light (<5.7 t) aircraft clip miss AST 6.1 % vs CNN 13.6 %; piston engines (n = 29) AST 13.8 % vs CNN
+  31.0 % (window miss 52 % for both: piston aircraft are audible for only half of their clip); turbofans 0 % clip misses for
+  both. Single-engine aircraft are the hardest group for both models.
+- Caveats: piston n = 29, turboshaft n = 4, 4-engine n = 3; altitude and type are correlated (light aircraft fly lower on
+  this approach path), so the groups are descriptive, not causal.
+**Paper use:** the same ADS-B fields that added nothing as model inputs (RQ3/RQ4) explain where the pretrained model wins:
+quiet (light, piston) and distant (high) aircraft. This also matches the crop-noise finding (weak labels for faint clips).
