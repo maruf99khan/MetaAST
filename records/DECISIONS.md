@@ -53,3 +53,18 @@ Each entry: date (Dhaka) — decision — why — evidence.
 15. **2026-12-09 — Save seed-0 checkpoints of the final M1/M2/FiLM/late runs (fp16) and keep them as a Kaggle dataset.**
     Why: the proposal promises checkpoints of the final models; GitHub cannot hold them, Kaggle working storage holds ~20
     checkpoints. AST seed-0 checkpoints were not kept; rerun AST fold models with `--save_ckpt` only if they are needed.
+16. **2026-12-11 — New paper framing after the literature review: "in-domain is solved, deployment is not".** The main
+    method contribution becomes label-free site adaptation for continuous recordings, in three stages: (1) per-site
+    threshold / prior estimation with prior-shift EM, (2) HMM temporal smoothing, (3) self-training on one time-half of
+    each recording, scored on the other half. The organising claim: these work only because the pretrained model stays
+    calibrated under the shift; the CNN is the control. RQ1/RQ3/RQ4 results stay as the empirical backbone.
+    Why: the review (records/LITERATURE_REVIEW.md) found RQ1 and the metadata nulls confirmatory; the threshold-transfer
+    result was the one finding with no prior equivalent, and stages 1-2 already give AST 53 -> 10 false alarms/h and env
+    AP 95.63 -> 96.99 without labels.
+17. **2026-12-11 — Metadata becomes an evaluation lens (audibility by altitude / MTOW / engine type, scripts/audibility.py)**
+    alongside the negative input results, and M2 gets a positive control (a synthetic label-correlated field) so that
+    "gates stay closed" can be told apart from "the gate cannot open".
+18. **2026-12-11 — Fixes required by the review before writing:** label-shuffle check rerun with validation labels also
+    permuted (current explanation withdrawn, FINDINGS); 5-fold (seed-averaged) corrected t-test next to the 15-pair one;
+    equivalence intervals for all null results; both CNN baselines reported (published protocol 90.70, MetaAST protocol
+    87.85); block-length sweep for the bootstrap; Isherwood & Shepherd (ICMLA 2026) full-text check before claiming "first".
