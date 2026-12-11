@@ -21,17 +21,40 @@ def corrected_repeated_cv_ttest(d, n_train: int, n_test: int, k: int = 5, r: int
     return {"mean_diff": float(d.mean()), "t": float(t), "df": df, "p": float(p)}
 
 
-def block_bootstrap_ap_diff(y, s_a, s_b, block: int = 12, n_boot: int = 10_000, seed: int = 0) -> dict:
-    """Paired block bootstrap of AP(a) - AP(b) on time-ordered segments (12 x 5 s = 1-minute blocks)."""
+def corrected_ci(d, n_train: int, n_test: int, k: int = 5, r: int = 3, level: float = 0.90) -> dict:
+    """Two-sided CI of the mean difference with the Nadeau-Bengio variance correction. A 90 % CI inside [-m, +m] is the
+    TOST equivalence test at alpha 0.05 for margin m."""
+    d = np.asarray(d, dtype=float)
+    se = np.sqrt((1 / (k * r) + n_test / n_train) * d.var(ddof=1))
+    q = st.t.ppf(0.5 + level / 2, k * r - 1)
+    return {"mean": float(d.mean()), "lo": float(d.mean() - q * se), "hi": float(d.mean() + q * se), "level": level}
+
+
+def _blocks(n: int, block: int, groups=None) -> list[np.ndarray]:
+    """Index blocks of `block` consecutive segments; with groups (e.g. recording ids, time-ordered within), blocks never
+    cross a group boundary."""
+    if groups is None:
+        return [np.arange(s, min(s + block, n)) for s in range(0, n, block)]
+    groups = np.asarray(groups)
+    out = []
+    for g in dict.fromkeys(groups.tolist()):
+        idx = np.flatnonzero(groups == g)
+        out += [idx[s:s + block] for s in range(0, len(idx), block)]
+    return out
+
+
+def block_bootstrap_ap_diff(y, s_a, s_b, block: int = 12, n_boot: int = 10_000, seed: int = 0, groups=None) -> dict:
+    """Paired block bootstrap of AP(a) - AP(b) on time-ordered segments (12 x 5 s = 1-minute blocks).
+    groups: recording id per segment so that no block spans two recordings (review 2026-12-11)."""
     y, s_a, s_b = (np.asarray(v) for v in (y, s_a, s_b))
     n = len(y)
-    n_blocks = int(np.ceil(n / block))
-    starts = np.arange(n_blocks) * block
+    blocks = _blocks(n, block, groups)
+    n_blocks = len(blocks)
     rng = np.random.default_rng(seed)
     diffs = np.empty(n_boot)
     for b in range(n_boot):
-        pick = rng.choice(starts, n_blocks, replace=True)
-        idx = np.concatenate([np.arange(s, min(s + block, n)) for s in pick])
+        pick = rng.integers(0, n_blocks, n_blocks)
+        idx = np.concatenate([blocks[i] for i in pick])
         if y[idx].min() == y[idx].max():
             diffs[b] = np.nan
             continue

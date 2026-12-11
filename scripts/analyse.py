@@ -169,6 +169,39 @@ def comparison_table(df: pd.DataFrame, baseline: str, metric: str) -> str:
     return "\n".join(lines)
 
 
+def robust_stats_section(df: pd.DataFrame, baseline: str, metric: str = "env_ap", margin: float = 0.01) -> str:
+    """Review 2026-12-11: (a) the 15 fold x seed pairs share 5 splits, so also test the 5 seed-averaged fold differences
+    (k = 5, r = 1); (b) null results need equivalence intervals, not p-values: 90 % corrected CI vs a +-1 AP margin (TOST)."""
+    rows = []
+    for v in sorted(df["variant"].unique()):
+        if v == baseline:
+            continue
+        ga = df[df["variant"] == v].dropna(subset=[metric]).set_index(["fold", "seed"])
+        gb = df[df["variant"] == baseline].dropna(subset=[metric]).set_index(["fold", "seed"])
+        keys = ga.index.intersection(gb.index)
+        if len({f for f, _ in keys}) < 5:
+            continue
+        d = pd.Series({k: ga.loc[k, metric] - gb.loc[k, metric] for k in keys})
+        dfold = d.groupby(level=0).mean().to_numpy()
+        n_tr, n_te = int(ga.loc[keys, "n_train"].mean()), int(ga.loc[keys, "n_test"].mean())
+        r_seeds = len({s for _, s in keys})
+        t15 = stats.corrected_repeated_cv_ttest(d.to_numpy(), n_tr, n_te, k=5, r=r_seeds) if len(d) == 5 * r_seeds else None
+        t5 = stats.corrected_repeated_cv_ttest(dfold, n_tr, n_te, k=5, r=1)
+        ci = stats.corrected_ci(dfold, n_tr, n_te, k=5, r=1)
+        rows.append((v, len(d), t15["p"] if t15 else float("nan"), t5["p"], ci))
+    if not rows:
+        return ""
+    out = [f"## Robust statistics vs `{baseline}` on {METRICS.get(metric, metric)} (review 2026-12-11)", "",
+           f"p (15 pairs) = corrected t-test over fold x seed; p (5 folds) = same test on seed-averaged folds (df 4). "
+           f"Equivalent = 90% corrected CI inside +-{margin * 100:.0f} AP point (TOST, alpha 0.05).", "",
+           "| Variant | pairs | mean diff | p (15 pairs) | p (5 folds) | 90% CI (5 folds) | equivalent at +-1 AP |",
+           "|---|---|---|---|---|---|---|"]
+    for v, n, p15, p5, ci in rows:
+        eq = "yes" if (ci["lo"] > -margin and ci["hi"] < margin) else "no"
+        out.append(f"| {v} | {n} | {ci['mean'] * 100:+.2f} | {p15:.4f} | {p5:.4f} | [{ci['lo'] * 100:+.2f}, {ci['hi'] * 100:+.2f}] | {eq} |")
+    return "\n".join(out)
+
+
 def _pred_file(row, kind: str) -> Path | None:
     """The prediction file written next to a run's JSON: kind 'env' -> *_env_pred.csv, 'clips' -> *_pred.csv.
     Duplicate copies were removed by record.py dedupe, so the file sits in the same run folder as its JSON."""
@@ -194,9 +227,16 @@ def bootstrap_section(df: pd.DataFrame, a: str, b: str, seed: int = 0) -> str:
         ya.append(m["label_a"].to_numpy()); sa.append(m["score_a"].to_numpy()); sb.append(m["score_b"].to_numpy())
     # average the five fold models' scores per segment so one ensemble per variant is compared
     y = ya[0]
-    r = stats.block_bootstrap_ap_diff(y, np.mean(sa, 0), np.mean(sb, 0))
-    return (f"Block bootstrap (1-minute blocks, seed {seed}, 5-fold-model average) AP({a}) - AP({b}) on the environmental set: "
-            f"{r['diff'] * 100:+.2f} points, 95% CI [{r['ci95'][0] * 100:+.2f}, {r['ci95'][1] * 100:+.2f}] ({r['n_boot']} resamples).")
+    rec = pa.merge(pb, on=key).sort_values(key)["filename"].to_numpy()
+    r = stats.block_bootstrap_ap_diff(y, np.mean(sa, 0), np.mean(sb, 0), groups=rec)
+    out = (f"Block bootstrap (1-minute blocks within recordings, seed {seed}, 5-fold-model average) AP({a}) - AP({b}) on the "
+           f"environmental set: {r['diff'] * 100:+.2f} points, 95% CI [{r['ci95'][0] * 100:+.2f}, {r['ci95'][1] * 100:+.2f}] "
+           f"({r['n_boot']} resamples).")
+    sweep = []
+    for blk in (6, 12, 24, 60):  # 30 s, 1, 2, 5 min (review: block length must be justified)
+        rb = stats.block_bootstrap_ap_diff(y, np.mean(sa, 0), np.mean(sb, 0), block=blk, n_boot=2000, groups=rec)
+        sweep.append(f"{blk * 5} s: [{rb['ci95'][0] * 100:+.2f}, {rb['ci95'][1] * 100:+.2f}]")
+    return out + " Block-length sweep (95% CI, 2,000 resamples): " + "; ".join(sweep) + "."
 
 
 def per_recording_section(df: pd.DataFrame) -> str:
@@ -380,7 +420,8 @@ def main(argv=None):
         parts += [sh, ""]
     if a.bootstrap:
         parts += [bootstrap_section(df, *a.bootstrap), ""]
-    for sec in (per_recording_section(df), threshold_section(df), flagged_section(df), crop_noise_section(df),
+    for sec in (*[robust_stats_section(df, b) for b in dict.fromkeys([a.baseline, "ast"])],
+                per_recording_section(df), threshold_section(df), flagged_section(df), crop_noise_section(df),
                 epoch_section(df)):
         if sec:
             parts += [sec, ""]

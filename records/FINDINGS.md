@@ -331,3 +331,13 @@ FNR 13.3 -> 9.8 %, 9.7 false alarms/h. A 5-window median filter gives 96.95 AP a
 pattern as stage 1: label-free machinery built on model probabilities works only for the calibrated pretrained model.
 Stage 3 (self-training on each site's unlabeled half, scored on the other half) is implemented as `train.py --selftrain`
 (queues ST1/ST2 in overnight.py).
+
+## Robust statistics (review fixes, 2026-12-11; results/tables.md "Robust statistics")
+- **RQ1 survives the stricter test.** The 15 fold x seed pairs share only 5 splits, so the corrected t-test was also run on
+  the 5 seed-averaged fold differences (df 4): AST vs CNN env AP +7.78, p = 0.016 (15-pair p = 0.0016), 90 % corrected CI
+  [+3.63, +11.93]. Block bootstrap now keeps blocks inside recordings: +4.02, 95 % CI [+2.32, +6.13]; block-length sweep
+  30 s / 1 / 2 / 5 min gives [+2.49, +5.87] / [+2.29, +6.09] / [+2.17, +6.44] / [+2.24, +6.66], so the CI does not depend on
+  the block choice.
+- **Null results as bounds (5-fold 90 % corrected CIs, env AP vs AST):** M1 [-1.35, +1.61], M2 [-0.37, +1.15], FiLM
+  [-1.19, +1.76], late [-1.00, +1.22], M2 no-hour [-0.69, +1.44]. None is formally equivalent at +-1 AP point (TOST), all
+  are inside +-2: the paper says "we can rule out gains larger than about 1.8 AP points", not "no effect".
