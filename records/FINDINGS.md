@@ -300,3 +300,25 @@ validation labels stay true and early stopping keeps the epoch with the best tru
 leaks real label information. That selection bias is the likely cause of the mean AUC 0.636. **Status: reopened.** Fix
 before the paper: rerun with validation labels permuted too (or a fixed epoch budget), ideally as >=100 permutations on a
 cheap frozen-feature probe, and report a permutation p-value. Full review: records/LITERATURE_REVIEW.md.
+
+## Label-free threshold adaptation per recording (new contribution 1, 2026-12-11; scripts/deploy_threshold.py)
+Each of the 6 environmental recordings is one deployment site; methods see only that site's unlabeled scores. Mean over
+15 runs (5 folds x 3 seeds) x 6 sites; FA/h = false alarms per hour of audio (results/deploy_threshold.md).
+| Model | Method | FPR % | FNR % | F1 % | FA/h |
+|---|---|---|---|---|---|
+| AST | validation threshold | 8.9 | 6.2 | 82.7 | 53 |
+| AST | prior-shift EM (Saerens 2002) | 1.7 | 13.3 | 89.4 | 10 |
+| AST | oracle best-F1 (uses labels) | 1.3 | 9.7 | 92.4 | 7 |
+| CNN | validation threshold | 44.8 | 5.6 | 58.4 | 259 |
+| CNN | prior-shift EM | 88.3 | 0.7 | 38.9 | 507 |
+| CNN | 2-component GMM on site logits | 6.6 | 15.5 | 80.9 | 39 |
+| CNN | oracle best-F1 | 2.5 | 16.2 | 86.2 | 14 |
+(0.5, Otsu and GMM rows for both models in results/deploy_threshold.md.)
+**Key result:** the pretrained model stays calibrated enough under the domain shift for label-free adaptation, the CNN does
+not. AST's unlabeled scores estimate each site's aircraft share within 2.8-3.2 points (classify-and-count / mean score / EM),
+e.g. recording 2: true 13.6 %, EM 13.2 %; the CNN's estimates are off by 24-70 points (EM says 82-96 % aircraft). So EM
+(which assumes only a prior shift) cuts AST false alarms 5x (53 -> 10 per hour) and closes most of the F1 gap to the oracle,
+while for the CNN it makes things worse; the CNN needs a shape-based site threshold (GMM), which brings it from 259 to 39
+FA/h but still well behind AST. Interpretation: the CNN's shift is a covariate shift (all background scores rise), AST's
+is close to a pure prior shift. Paper angle: label-free deployment calibration + label-free activity estimation
+(how much of the hour an aircraft is audible) works for the pretrained model only.
