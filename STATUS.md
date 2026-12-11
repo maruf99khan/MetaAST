@@ -11,8 +11,8 @@ Plan, in order:
 1. Kaggle CPU (no GPU): audibility tables (needs sample_meta.csv on Kaggle).
 2. Kaggle GPU, commit notebook `metaast-selftrain`: queues ST1/ST2 (AST seed 0, 5 folds, self-training), ~1.2 h.
 3. CPU, by Claude: 5-fold t-test, equivalence intervals, bootstrap block sweep, stage 1-3 tables in analyse.py.
-4. Next GPU week: self-training seeds 1-2 and a CNN self-training control; label-shuffle rerun with permuted validation
-   labels; M2 positive control (synthetic informative field); optional EfficientAT probe.
+4. Next GPU week: self-training seeds 1-2 and a CNN self-training control; optional shuffle permutation test on cached
+   embeddings (CPU; shuffle runs used 1 epoch, original explanation stands); M2 positive control (synthetic informative field); optional EfficientAT probe.
 5. gonzo: listen to the 30 segments in results/env_errors_ast.csv.
 6. Paper (8-10 pages ACL): framing in DECISIONS 16; related-work skeleton in records/LITERATURE_REVIEW.md.
 

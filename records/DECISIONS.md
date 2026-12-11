@@ -64,7 +64,7 @@ Each entry: date (Dhaka) — decision — why — evidence.
 17. **2026-12-11 — Metadata becomes an evaluation lens (audibility by altitude / MTOW / engine type, scripts/audibility.py)**
     alongside the negative input results, and M2 gets a positive control (a synthetic label-correlated field) so that
     "gates stay closed" can be told apart from "the gate cannot open".
-18. **2026-12-11 — Fixes required by the review before writing:** label-shuffle check rerun with validation labels also
-    permuted (current explanation withdrawn, FINDINGS); 5-fold (seed-averaged) corrected t-test next to the 15-pair one;
+18. **2026-12-11 — Fixes required by the review before writing:** optional label-shuffle permutation test on cached
+    embeddings (the 13 shuffle runs used 1 epoch, so no early-stopping leak; see FINDINGS 2026-12-12); 5-fold (seed-averaged) corrected t-test next to the 15-pair one;
     equivalence intervals for all null results; both CNN baselines reported (published protocol 90.70, MetaAST protocol
     87.85); block-length sweep for the bootstrap; Isherwood & Shepherd (ICMLA 2026) full-text check before claiming "first".
