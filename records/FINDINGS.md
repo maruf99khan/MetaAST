@@ -354,3 +354,21 @@ Window miss rate (share of an aircraft clip's 5-s windows scored < 0.5), AST vs 
   this approach path), so the groups are descriptive, not causal.
 **Paper use:** the same ADS-B fields that added nothing as model inputs (RQ3/RQ4) explain where the pretrained model wins:
 quiet (light, piston) and distant (high) aircraft. This also matches the crop-noise finding (weak labels for faint clips).
+
+## Stage 3: label-free self-training per site (runs 2026-12-11_*_ast_st_env_s0_f1..5, AST seed 0)
+Protocol: each recording split at its median time; adapt on one half of all six recordings with HMM pseudo-labels (conf
+0.9, 2 rounds x 2 epochs, mixed 1:1 with labelled source batches), score the other half; then swap. Every env window is
+scored by a model that never saw it. Pseudo-labels cover ~1,850 of ~1,900 windows per half with 95-99 % accuracy.
+| Fold (seed 0) | env AP source -> self-trained | + HMM: source -> self-trained |
+|---|---|---|
+| 1 | 96.97 -> 97.92 | 98.50 -> 98.66 |
+| 2 | 97.36 -> 97.47 | 98.36 -> 98.30 |
+| 3 | 96.08 -> 95.50 | 98.07 -> 97.37 |
+| 4 | 95.42 -> 96.18 | 97.39 -> 97.40 |
+| 5 | 94.97 -> 97.48 | 95.93 -> 98.67 |
+| mean | **96.16 -> 96.91 (+0.75, 4/5)** | **97.65 -> 98.08 (+0.43, 3/5)** |
+With HMM decisions: F1 91.5 -> 91.3, miss rate 8.5 -> 6.4 %, false alarms 4.7 -> 5.8 per hour (per-half HMM; mean of folds).
+**Reading:** self-training helps most where the source model was weakest (fold 5 +2.5 AP raw, +2.7 with HMM) and hurts one
+fold slightly (fold 3, -0.6 raw). Most of the label-free gain is already given by stage 2; stage 3 adds a smaller,
+fold-dependent gain. The whole label-free pipeline takes AST seed 0 from 96.16 to 98.08 env AP (+1.9). One seed only:
+seeds 1-2 and the CNN control (does self-training on miscalibrated pseudo-labels hurt?) are needed before claiming it.
