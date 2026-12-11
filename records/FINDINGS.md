@@ -293,13 +293,16 @@ mean 0.26, median 0.02 points; 12/20 folds agree within 0.1. All large changes c
 tiny numeric drift amplified by best-epoch selection on a saturated validation fold, not training instability. Conclusions
 above unchanged. **The released checkpoints are the v2 runs; quote their own `*_ckpt` JSON scores next to the weights.**
 
-## Correction: label-shuffle explanation (literature review, 2026-12-11)
-The "frozen features separate the classes linearly" explanation above is wrong. With permuted training labels, held-out
-AUC should centre on 0.5 whatever the features. In `train.py --shuffle_labels` only the training labels are permuted; the
-validation labels stay true and early stopping keeps the epoch with the best true validation AP, so checkpoint selection
-leaks real label information. That selection bias is the likely cause of the mean AUC 0.636. **Status: reopened.** Fix
-before the paper: rerun with validation labels permuted too (or a fixed epoch budget), ideally as >=100 permutations on a
-cheap frozen-feature probe, and report a permutation p-value. Full review: records/LITERATURE_REVIEW.md.
+## Correction of the correction: label-shuffle check (2026-12-12)
+The 2026-12-11 entry that withdrew the original explanation was wrong and is replaced by this one. It assumed early
+stopping on true validation labels leaks label information into the shuffled runs. All 13 shuffle runs used `--epochs 1`
+(JSONs: `args.epochs = 1`, `best_epoch = 0`, one history entry), so there is no choice between epochs and no selection
+bias. The original reading stands: a head trained one epoch on permuted labels sits in an arbitrary direction of a feature
+space that strongly separates aircraft from background, so its test AUC lands far from 0.5 on either side (0.08 to 0.92),
+and the 279 test clips come from few sessions, which widens the spread further. Still worth doing when GPU time is free,
+because it is cheap: a permutation test on cached frozen embeddings (100+ permutations, CPU) with a permutation p-value.
+The literature review's point about early stopping on a saturated validation fold remains valid for the real runs
+(47 % of best epochs <= 2), just not for the shuffle runs.
 
 ## Label-free threshold adaptation per recording (new contribution 1, 2026-12-11; scripts/deploy_threshold.py)
 Each of the 6 environmental recordings is one deployment site; methods see only that site's unlabeled scores. Mean over
