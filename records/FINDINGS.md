@@ -292,3 +292,11 @@ mean 0.26, median 0.02 points; 12/20 folds agree within 0.1. All large changes c
 (e.g. M2 f4 best epoch 8 / 15 / 8 -> 93.81 / 96.33 / 94.80; M1 f5 1 / 1 / 2 -> 95.45 / 95.45 / 96.86), so the noise source is
 tiny numeric drift amplified by best-epoch selection on a saturated validation fold, not training instability. Conclusions
 above unchanged. **The released checkpoints are the v2 runs; quote their own `*_ckpt` JSON scores next to the weights.**
+
+## Correction: label-shuffle explanation (literature review, 2026-12-11)
+The "frozen features separate the classes linearly" explanation above is wrong. With permuted training labels, held-out
+AUC should centre on 0.5 whatever the features. In `train.py --shuffle_labels` only the training labels are permuted; the
+validation labels stay true and early stopping keeps the epoch with the best true validation AP, so checkpoint selection
+leaks real label information. That selection bias is the likely cause of the mean AUC 0.636. **Status: reopened.** Fix
+before the paper: rerun with validation labels permuted too (or a fixed epoch budget), ideally as >=100 permutations on a
+cheap frozen-feature probe, and report a permutation p-value. Full review: records/LITERATURE_REVIEW.md.
