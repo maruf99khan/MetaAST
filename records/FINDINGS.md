@@ -322,3 +322,12 @@ while for the CNN it makes things worse; the CNN needs a shape-based site thresh
 FA/h but still well behind AST. Interpretation: the CNN's shift is a covariate shift (all background scores rise), AST's
 is close to a pure prior shift. Paper angle: label-free deployment calibration + label-free activity estimation
 (how much of the hour an aircraft is audible) works for the pretrained model only.
+
+## Temporal smoothing per site, label-free (stage 2, 2026-12-11; scripts/deploy_threshold.py, results/deploy_threshold.md)
+AST env AP 95.63 -> 96.99 with a 2-state HMM over each recording's windows (emissions = model likelihood ratios, site prior
+from EM, assumed mean aircraft event 30 s); 97.12 with 60 s, 96.78 with 15 s (robust to the assumed length). F1 89.4 -> 91.7,
+FNR 13.3 -> 9.8 %, 9.7 false alarms/h. A 5-window median filter gives 96.95 AP and 5.2 FA/h. CNN: median filter raises AP
+87.85 -> 90.77, but the HMM lowers it (83-86), because the HMM trusts the CNN's miscalibrated likelihood ratios. Same
+pattern as stage 1: label-free machinery built on model probabilities works only for the calibrated pretrained model.
+Stage 3 (self-training on each site's unlabeled half, scored on the other half) is implemented as `train.py --selftrain`
+(queues ST1/ST2 in overnight.py).
