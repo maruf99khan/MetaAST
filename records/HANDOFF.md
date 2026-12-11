@@ -70,3 +70,8 @@ A committed notebook keeps at most 500 output files. The first `metaast-checkpoi
 (498 files) in /kaggle/working, and with the two logs that filled the limit, so the 20 `.pt` folders were not saved even
 though the run created them. Rule: a commit notebook must delete the repo clone and the data folder before it ends, so that
 only the files to keep are left. To regenerate jobs that were already recorded, use `overnight.py --force`.
+
+### Released weights (2026-12-11)
+Kaggle dataset `maruf99khan/metaast-weights` (private): output of notebook `metaast-checkpoints` version 2. Four folders
+`runs_{m1fixed,m2,film,late}_ckpt/<tag>_ckpt_env_s0_f{1..5}/`, each with the fp16 `.pt` (~172 MB), its `.json` summary and
+`_pred.csv` / `_env_pred.csv` (3.5 GB total, 80 files). Their scores are the 2026-12-10_09xx/10xx `*_ckpt` records (FINDINGS).
