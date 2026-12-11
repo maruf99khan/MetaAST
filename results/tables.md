@@ -17,43 +17,43 @@
 | m2 | 15 (5 x 3) | 96.02 ± 1.19 (n=15) | 99.63 ± 0.45 (n=15) |
 | m2_nohour | 5 (5 x 1) | 96.54 ± 0.47 (n=5) | 99.69 ± 0.39 (n=5) |
 
-Paired differences on Environmental AP vs `ast` (corrected repeated-CV t-test, Holm over 13):
+Paired differences on Environmental AP vs `cnn_mfcc` (corrected repeated-CV t-test, Holm over 13):
 
 | Variant | Mean diff (AP points) | Wins / pairs | Seeds | t | p | Holm p |
 |---|---|---|---|---|---|---|
-| ast_frac10 | -4.36 | 0/5 | 1 | -1.24 | 0.2816 | 1.0000 |
-| ast_frac25 | -0.68 | 2/5 | 1 | -0.29 | 0.7837 | 1.0000 |
-| ast_frac50 | -0.55 | 2/5 | 1 | -0.44 | 0.6797 | 1.0000 |
-| cnn_mfcc | -7.78 | 0/15 | 3 | -3.89 | 0.0016 | 0.0212 |
-| cnn_mfcc_frac10 | -13.81 | 0/5 | 1 | -1.00 | 0.3730 | 1.0000 |
-| cnn_mfcc_frac25 | -6.43 | 0/5 | 1 | -1.35 | 0.2487 | 1.0000 |
-| cnn_mfcc_frac50 | -10.70 | 0/5 | 1 | -1.81 | 0.1447 | 1.0000 |
-| film | +0.29 | 11/15 | 3 | 0.33 | 0.7429 | 1.0000 |
-| late | +0.11 | 8/15 | 3 | 0.20 | 0.8431 | 1.0000 |
-| m1 | +0.13 | 6/15 | 3 | 0.16 | 0.8753 | 1.0000 |
-| m1_hexfolds | -1.38 | 1/5 | 1 | -0.99 | 0.3763 | 1.0000 |
-| m2 | +0.39 | 10/15 | 3 | 0.45 | 0.6599 | 1.0000 |
-| m2_nohour | +0.38 | 3/5 | 1 | 0.75 | 0.4950 | 1.0000 |
+| ast | +7.78 | 15/15 | 3 | 3.89 | 0.0016 | 0.0193 |
+| ast_frac10 | +3.93 | 4/5 | 1 | 0.44 | 0.6812 | 1.0000 |
+| ast_frac25 | +7.61 | 5/5 | 1 | 1.37 | 0.2416 | 1.0000 |
+| ast_frac50 | +7.74 | 5/5 | 1 | 1.88 | 0.1332 | 0.7994 |
+| cnn_mfcc_frac10 | -5.52 | 2/5 | 1 | -0.27 | 0.8009 | 1.0000 |
+| cnn_mfcc_frac25 | +1.86 | 4/5 | 1 | 0.25 | 0.8125 | 1.0000 |
+| cnn_mfcc_frac50 | -2.41 | 2/5 | 1 | -0.46 | 0.6711 | 1.0000 |
+| film | +8.07 | 15/15 | 3 | 3.90 | 0.0016 | 0.0193 |
+| late | +7.89 | 15/15 | 3 | 3.88 | 0.0017 | 0.0193 |
+| m1 | +7.91 | 15/15 | 3 | 3.66 | 0.0026 | 0.0232 |
+| m1_hexfolds | +6.90 | 5/5 | 1 | 2.03 | 0.1123 | 0.7864 |
+| m2 | +8.17 | 15/15 | 3 | 4.07 | 0.0011 | 0.0148 |
+| m2_nohour | +8.66 | 5/5 | 1 | 2.94 | 0.0423 | 0.3382 |
 
 _Fewer than 3 seeds: the test has few degrees of freedom; treat as indicative, not as the pre-registered test._
 
-Paired differences on Test-fold clip AP vs `ast` (corrected repeated-CV t-test, Holm over 13):
+Paired differences on Test-fold clip AP vs `cnn_mfcc` (corrected repeated-CV t-test, Holm over 13):
 
 | Variant | Mean diff (AP points) | Wins / pairs | Seeds | t | p | Holm p |
 |---|---|---|---|---|---|---|
-| ast_frac10 | -1.00 | 0/5 | 1 | -0.51 | 0.6397 | 1.0000 |
-| ast_frac25 | -0.17 | 1/5 | 1 | -0.82 | 0.4600 | 1.0000 |
-| ast_frac50 | +0.07 | 3/5 | 1 | 0.57 | 0.5989 | 1.0000 |
-| cnn_mfcc | -2.08 | 1/15 | 3 | -1.42 | 0.1761 | 1.0000 |
-| cnn_mfcc_frac10 | -7.46 | 0/5 | 1 | -0.42 | 0.6978 | 1.0000 |
-| cnn_mfcc_frac25 | -2.54 | 0/5 | 1 | -0.61 | 0.5754 | 1.0000 |
-| cnn_mfcc_frac50 | -3.59 | 0/5 | 1 | -1.00 | 0.3756 | 1.0000 |
-| film | +0.05 | 8/15 | 3 | 0.45 | 0.6630 | 1.0000 |
-| late | -0.01 | 7/15 | 3 | -0.16 | 0.8746 | 1.0000 |
-| m1 | -0.02 | 5/15 | 3 | -0.28 | 0.7845 | 1.0000 |
-| m1_hexfolds | -7.61 | 1/5 | 1 | -0.65 | 0.5530 | 1.0000 |
-| m2 | +0.01 | 6/15 | 3 | 0.06 | 0.9517 | 1.0000 |
-| m2_nohour | +0.00 | 1/5 | 1 | 0.08 | 0.9368 | 1.0000 |
+| ast | +2.08 | 14/15 | 3 | 1.42 | 0.1761 | 1.0000 |
+| ast_frac10 | +1.88 | 4/5 | 1 | 0.29 | 0.7891 | 1.0000 |
+| ast_frac25 | +2.71 | 4/5 | 1 | 0.62 | 0.5676 | 1.0000 |
+| ast_frac50 | +2.94 | 5/5 | 1 | 0.90 | 0.4194 | 1.0000 |
+| cnn_mfcc_frac10 | -4.58 | 1/5 | 1 | -0.26 | 0.8069 | 1.0000 |
+| cnn_mfcc_frac25 | +0.33 | 3/5 | 1 | 0.41 | 0.7006 | 1.0000 |
+| cnn_mfcc_frac50 | -0.71 | 3/5 | 1 | -0.35 | 0.7419 | 1.0000 |
+| film | +2.13 | 13/15 | 3 | 1.44 | 0.1715 | 1.0000 |
+| late | +2.07 | 13/15 | 3 | 1.41 | 0.1799 | 1.0000 |
+| m1 | +2.06 | 14/15 | 3 | 1.41 | 0.1793 | 1.0000 |
+| m1_hexfolds | -4.73 | 3/5 | 1 | -0.36 | 0.7368 | 1.0000 |
+| m2 | +2.09 | 13/15 | 3 | 1.43 | 0.1736 | 1.0000 |
+| m2_nohour | +2.88 | 5/5 | 1 | 1.12 | 0.3270 | 1.0000 |
 
 _Fewer than 3 seeds: the test has few degrees of freedom; treat as indicative, not as the pre-registered test._
 
@@ -77,7 +77,47 @@ Label-shuffle check (AST fold 1, 1 epoch, training labels permuted; chance ROC-A
 
 Mean ROC-AUC 0.636, 10 of 13 seeds above 0.5 (a leak-free pipeline scatters on both sides; two-sided sign test p = 0.092).
 
-Block bootstrap (1-minute blocks, seed 0, 5-fold-model average) AP(ast) - AP(cnn_mfcc) on the environmental set: +4.02 points, 95% CI [+2.30, +6.16] (10000 resamples).
+Block bootstrap (1-minute blocks within recordings, seed 0, 5-fold-model average) AP(ast) - AP(cnn_mfcc) on the environmental set: +4.02 points, 95% CI [+2.32, +6.13] (10000 resamples). Block-length sweep (95% CI, 2,000 resamples): 30 s: [+2.49, +5.87]; 60 s: [+2.29, +6.09]; 120 s: [+2.17, +6.44]; 300 s: [+2.24, +6.66].
+
+## Robust statistics vs `cnn_mfcc` on Environmental AP (review 2026-12-11)
+
+p (15 pairs) = corrected t-test over fold x seed; p (5 folds) = same test on seed-averaged folds (df 4). Equivalent = 90% corrected CI inside +-1 AP point (TOST, alpha 0.05).
+
+| Variant | pairs | mean diff | p (15 pairs) | p (5 folds) | 90% CI (5 folds) | equivalent at +-1 AP |
+|---|---|---|---|---|---|---|
+| ast | 15 | +7.78 | 0.0016 | 0.0162 | [+3.63, +11.93] | no |
+| ast_frac10 | 5 | +3.93 | 0.6812 | 0.6812 | [-15.03, +22.90] | no |
+| ast_frac25 | 5 | +7.61 | 0.2416 | 0.2416 | [-4.21, +19.43] | no |
+| ast_frac50 | 5 | +7.74 | 0.1332 | 0.1332 | [-1.04, +16.52] | no |
+| cnn_mfcc_frac10 | 5 | -5.52 | 0.8009 | 0.8009 | [-49.16, +38.13] | no |
+| cnn_mfcc_frac25 | 5 | +1.86 | 0.8125 | 0.8125 | [-13.82, +17.55] | no |
+| cnn_mfcc_frac50 | 5 | -2.41 | 0.6711 | 0.6711 | [-13.67, +8.84] | no |
+| film | 15 | +8.07 | 0.0016 | 0.0168 | [+3.72, +12.42] | no |
+| late | 15 | +7.89 | 0.0017 | 0.0138 | [+3.88, +11.90] | no |
+| m1 | 15 | +7.91 | 0.0026 | 0.0317 | [+2.70, +13.12] | no |
+| m1_hexfolds | 5 | +6.90 | 0.1123 | 0.1123 | [-0.35, +14.16] | no |
+| m2 | 15 | +8.17 | 0.0011 | 0.0187 | [+3.62, +12.73] | no |
+| m2_nohour | 5 | +8.66 | 0.0423 | 0.0423 | [+2.39, +14.94] | no |
+
+## Robust statistics vs `ast` on Environmental AP (review 2026-12-11)
+
+p (15 pairs) = corrected t-test over fold x seed; p (5 folds) = same test on seed-averaged folds (df 4). Equivalent = 90% corrected CI inside +-1 AP point (TOST, alpha 0.05).
+
+| Variant | pairs | mean diff | p (15 pairs) | p (5 folds) | 90% CI (5 folds) | equivalent at +-1 AP |
+|---|---|---|---|---|---|---|
+| ast_frac10 | 5 | -4.36 | 0.2816 | 0.2816 | [-11.82, +3.11] | no |
+| ast_frac25 | 5 | -0.68 | 0.7837 | 0.7837 | [-5.58, +4.23] | no |
+| ast_frac50 | 5 | -0.55 | 0.6797 | 0.6797 | [-3.17, +2.08] | no |
+| cnn_mfcc | 15 | -7.78 | 0.0016 | 0.0162 | [-11.93, -3.63] | no |
+| cnn_mfcc_frac10 | 5 | -13.81 | 0.3730 | 0.3730 | [-43.17, +15.56] | no |
+| cnn_mfcc_frac25 | 5 | -6.43 | 0.2487 | 0.2487 | [-16.58, +3.73] | no |
+| cnn_mfcc_frac50 | 5 | -10.70 | 0.1447 | 0.1447 | [-23.32, +1.91] | no |
+| film | 15 | +0.29 | 0.7429 | 0.6993 | [-1.19, +1.76] | no |
+| late | 15 | +0.11 | 0.8431 | 0.8405 | [-1.00, +1.22] | no |
+| m1 | 15 | +0.13 | 0.8753 | 0.8622 | [-1.35, +1.61] | no |
+| m1_hexfolds | 5 | -1.38 | 0.3763 | 0.3763 | [-4.35, +1.58] | no |
+| m2 | 15 | +0.39 | 0.6599 | 0.3337 | [-0.37, +1.15] | no |
+| m2_nohour | 5 | +0.38 | 0.4950 | 0.4950 | [-0.69, +1.44] | no |
 
 ## Environmental AP per recording (mean ± std over runs)
 
