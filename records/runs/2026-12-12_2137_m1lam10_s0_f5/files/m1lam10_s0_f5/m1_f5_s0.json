@@ -1,0 +1,171 @@
+{
+  "name": "m1_f5_s0",
+  "variant": "m1",
+  "fold": 5,
+  "val_fold": 1,
+  "seed": 0,
+  "commit": "4bcfe78",
+  "args": {
+    "variant": "m1",
+    "fold": 5,
+    "seed": 0,
+    "meta": "/kaggle/working/data/sample_meta.csv",
+    "wav_dir": "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/wav16k",
+    "weather": "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/weather.csv",
+    "out": "/kaggle/working/runs_m1lam10/m1lam10_s0_f5",
+    "pretrained": "MIT/ast-finetuned-audioset-10-10-0.4593",
+    "epochs": 25,
+    "warmup": 2,
+    "patience": 5,
+    "bs": 16,
+    "lr_backbone": 1e-05,
+    "lr_new": 0.001,
+    "wd": 0.01,
+    "lam": 1.0,
+    "layers": "8,9,10,11",
+    "fields": "all",
+    "audit_gate": "results/audit_gate.json",
+    "ignore_audit_gate": false,
+    "pos_control": 0.0,
+    "field_drop": 0.2,
+    "no_gate": false,
+    "all_tokens": false,
+    "freeze_layers": 0,
+    "no_specaug": false,
+    "workers": 2,
+    "score_heldout": false,
+    "score_env": false,
+    "data_dir": "/kaggle/working/data",
+    "fold_scheme": "official",
+    "save_ckpt": false,
+    "selftrain": false,
+    "st_rounds": 2,
+    "st_epochs": 2,
+    "st_conf": 0.9,
+    "st_lr": 5e-06,
+    "st_event": 6.0,
+    "tiny": false,
+    "overfit_one_batch": false,
+    "shuffle_labels": false,
+    "train_frac": 1.0
+  },
+  "tiny": false,
+  "n_train": 850,
+  "n_val": 279,
+  "n_test": 350,
+  "context_fields": [],
+  "best_epoch": 2,
+  "epoch_sec_mean": 27.96803069114685,
+  "history": [
+    {
+      "epoch": 0,
+      "loss": 3.896378276483068,
+      "val_ap": 0.970025895072774,
+      "epoch_sec": 28.74090838432312,
+      "gates": {}
+    },
+    {
+      "epoch": 1,
+      "loss": 2.5022144671880975,
+      "val_ap": 0.9751125743331815,
+      "epoch_sec": 27.69055676460266,
+      "gates": {}
+    },
+    {
+      "epoch": 2,
+      "loss": 1.951829157910257,
+      "val_ap": 0.9821247681479738,
+      "epoch_sec": 28.2734055519104,
+      "gates": {}
+    },
+    {
+      "epoch": 3,
+      "loss": 1.5676550044203705,
+      "val_ap": 0.9729914758585856,
+      "epoch_sec": 27.741944789886475,
+      "gates": {}
+    },
+    {
+      "epoch": 4,
+      "loss": 1.1943580671301428,
+      "val_ap": 0.9696999893647942,
+      "epoch_sec": 27.99683952331543,
+      "gates": {}
+    },
+    {
+      "epoch": 5,
+      "loss": 0.8000441927392528,
+      "val_ap": 0.9687118933702433,
+      "epoch_sec": 27.910629510879517,
+      "gates": {}
+    },
+    {
+      "epoch": 6,
+      "loss": 0.6720972951009588,
+      "val_ap": 0.9544864594343391,
+      "epoch_sec": 27.666445016860962,
+      "gates": {}
+    },
+    {
+      "epoch": 7,
+      "loss": 0.5580753596886149,
+      "val_ap": 0.9804358401162296,
+      "epoch_sec": 27.72351598739624,
+      "gates": {}
+    }
+  ],
+  "threshold": {
+    "clip": 0.5609527682619435,
+    "segment": 0.06142404302954674
+  },
+  "val": {
+    "clip": {
+      "ap": 0.9821247681479738,
+      "roc_auc": 0.9885164835164836,
+      "fnr_at_5fpr": 0.07692307692307693,
+      "macro_f1": 0.9574134461944078,
+      "fnr": 0.07692307692307693
+    }
+  },
+  "test_fold": {
+    "clip": {
+      "ap": 0.9976796952416962,
+      "roc_auc": 0.9989068566474424,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 0.9803965497927636,
+      "fnr": 0.009009009009009009
+    },
+    "clip_max": {
+      "ap": 0.9998405485131149,
+      "roc_auc": 0.9999246108032719,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 0.9490705373058315,
+      "fnr": 0.0
+    },
+    "segment": {
+      "ap": 0.9971612481621976,
+      "roc_auc": 0.9914627246651404,
+      "fnr_at_5fpr": 0.04764150943396227,
+      "macro_f1": 0.9048530041387184,
+      "fnr": 0.006603773584905661
+    }
+  },
+  "gates": {},
+  "fold_scheme": "official",
+  "train_frac": 1.0,
+  "last_epoch": {
+    "epoch": 7,
+    "test_fold_clip_ap": 0.9995114179790088
+  },
+  "deterministic": true,
+  "engtype_test_fold": {
+    "macro_f1": 0.4906802834979631,
+    "accuracy": 0.7297297297297297,
+    "n_clips": 111,
+    "classes": {
+      "jet": 77,
+      "turboprop": 28,
+      "piston": 6
+    }
+  }
+}
