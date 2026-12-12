@@ -150,7 +150,23 @@ def queue_d() -> list[dict]:
             + cv_jobs("m2", "m2abl_layers4-7", "--layers 4,5,6,7"))
 
 
-QUEUES = {"A": queue_a, "B": queue_b, "C": queue_c, "D": queue_d,
+def queue_p1() -> list[dict]:
+    """Single-GPU fallback (P100) for the 2026-12-12 batch when T4 x2 stays queued: the same jobs as C + D, split by
+    priority into two commits. P1 (~9 h): self-training seeds 1-2, CNN control, M2 positive control, M1+M2."""
+    return (st_jobs(FOLDS, seed=1) + st_jobs(FOLDS, seed=2) + cnn_st_jobs([0, 1, 2])
+            + cv_jobs("m2", "m2posctrl90", "--pos_control 0.9") + variant_jobs("m1m2", [0]))
+
+
+def queue_p2() -> list[dict]:
+    """Single-GPU fallback, second commit (~10 h): M1 lambda sweep, then the M2 ablations."""
+    return (cv_jobs("m1", "m1lam01", "--lam 0.1") + cv_jobs("m1", "m1lam10", "--lam 1.0")
+            + cv_jobs("m2", "m2abl_layersall", "--layers all") + cv_jobs("m2", "m2abl_alltokens", "--all_tokens")
+            + cv_jobs("m2", "m2abl_sensor", "--fields sensor") + cv_jobs("m2", "m2abl_time", "--fields time")
+            + cv_jobs("m2", "m2abl_weather", "--fields weather") + cv_jobs("m2", "m2abl_layers0-3", "--layers 0,1,2,3")
+            + cv_jobs("m2", "m2abl_layers4-7", "--layers 4,5,6,7"))
+
+
+QUEUES = {"A": queue_a, "B": queue_b, "C": queue_c, "D": queue_d, "P1": queue_p1, "P2": queue_p2,
           "ST1": lambda: st_jobs([1, 2, 3]), "ST2": lambda: st_jobs([4, 5]),
           "CK1": lambda: ckpt_jobs(["m1", "m2"]), "CK2": lambda: ckpt_jobs(["film", "late"])}
 

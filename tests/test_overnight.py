@@ -12,7 +12,9 @@ import zeroshot  # noqa: E402
 
 def test_queues_are_valid_and_unique():
     names = []
-    for q in overnight.QUEUES.values():
+    for key, q in overnight.QUEUES.items():
+        if key in ("P1", "P2"):
+            continue  # same jobs as C + D (single-GPU split), checked below
         for j in q():
             names.append(j["name"])
             argv = shlex.split(j["cmd"].format(out=j["out"]))
@@ -36,7 +38,7 @@ def test_queue_contents():
 
 
 def test_each_job_has_its_own_output_folder():
-    outs = [j["out"] for q in overnight.QUEUES.values() for j in q()]
+    outs = [j["out"] for k, q in overnight.QUEUES.items() if k not in ("P1", "P2") for j in q()]
     assert len(outs) == len(set(outs))
 
 
@@ -51,3 +53,11 @@ def test_queues_of_2026_12_12():
     assert "--score_env" not in jobs["m1lam01_s0_f1"] and "--score_env" not in jobs["m2abl_sensor_s0_f1"]
     assert "--score_env --score_heldout" in jobs["m1m2_env_s0_f1"] and "--selftrain" in jobs["ast_st_env_s2_f3"]
     assert "--selftrain" in jobs["cnn_st_s1_f1"] and "--variant cnn_mfcc_st" in jobs["cnn_st_s1_f1"]
+
+
+def test_single_gpu_split_has_exactly_the_jobs_of_c_and_d():
+    cd = {j["name"]: j for j in overnight.queue_c() + overnight.queue_d()}
+    p = {j["name"]: j for j in overnight.queue_p1() + overnight.queue_p2()}
+    assert len(p) == len(overnight.queue_p1()) + len(overnight.queue_p2()) == 80
+    assert p == cd
+    assert overnight.queue_p1()[0]["name"] == "ast_st_env_s1_f1" and len(overnight.queue_p1()) == 35
