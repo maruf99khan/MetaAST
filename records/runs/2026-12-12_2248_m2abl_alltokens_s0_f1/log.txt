@@ -1,0 +1,31 @@
+[m2_f1_s0] clips train/val/test = 978/222/279  device=cuda
+[m2_f1_s0] context fields: ['mic', 'location', 'hour', 'month', 'temperature_2m', 'relative_humidity_2m', 'wind_speed_10m', 'wind_direction_10m', 'precipitation']
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2557.35it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/kaggle/working/MetaAST/scripts/train.py:431: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+/kaggle/working/MetaAST/metaast/models/metaast.py:97: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  return {l: float(m.gate()) for l, m in self.cond_mods.items() if isinstance(m, GatedXAttn)}
+[m2_f1_s0] epoch  0 loss 0.4706 val_AP 0.9999 time 36s gates {'8': 0.00914978701621294, '9': -0.008071326650679111, '10': -0.009243263863027096, '11': 0.008022213354706764}
+[m2_f1_s0] epoch  1 loss 0.1244 val_AP 1.0000 time 34s gates {'8': 0.005545106250792742, '9': -0.006071597803384066, '10': -0.008166411891579628, '11': 0.005922887474298477}
+[m2_f1_s0] epoch  2 loss 0.0779 val_AP 0.9995 time 35s gates {'8': 0.001392114325426519, '9': -0.0007738245185464621, '10': -0.008993003517389297, '11': 0.004305415321141481}
+[m2_f1_s0] epoch  3 loss 0.0594 val_AP 1.0000 time 35s gates {'8': 0.002644822932779789, '9': -0.007662864867597818, '10': -0.0016535453032702208, '11': 0.001369113684631884}
+[m2_f1_s0] epoch  4 loss 0.0542 val_AP 1.0000 time 35s gates {'8': 0.00010149522131541744, '9': 0.004952156916260719, '10': -0.0008300128392875195, '11': -0.0023028405848890543}
+[m2_f1_s0] epoch  5 loss 0.0249 val_AP 0.9999 time 35s gates {'8': 0.008476624265313148, '9': 0.00015446550969500095, '10': -0.0027880908455699682, '11': 0.002646584529429674}
+[m2_f1_s0] epoch  6 loss 0.0065 val_AP 1.0000 time 34s gates {'8': 0.0004544061957858503, '9': 0.0003174282901454717, '10': -0.003857144620269537, '11': 0.0043658968061208725}
+[m2_f1_s0] early stop at epoch 6
+[m2_f1_s0] best epoch 1  val AP 1.0000  test-fold clip AP 0.9886  ROC-AUC 0.9919  -> /kaggle/working/runs_m2abl_alltokens/m2abl_alltokens_s0_f1/m2_f1_s0.json
