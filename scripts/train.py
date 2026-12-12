@@ -32,7 +32,7 @@ from torch.utils.data import DataLoader
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from metaast import envset, metrics  # noqa: E402
-from metaast.context import ContextSpec, resolve_fields  # noqa: E402
+from metaast.context import POS_CONTROL, ContextSpec, add_pos_control, resolve_fields  # noqa: E402
 from metaast.data import (ENGTYPE_CLASSES, AudioStore, AuxTargets, EvalWindows, TrainCrops, fold_split,  # noqa: E402
                           hex_grouped_folds, is_heldout, load_meta, subsample_train)
 from metaast.fbank import logmel, spec_augment  # noqa: E402
@@ -65,6 +65,8 @@ def parse_args(argv=None):
                    help="written by scripts/leakage_audit.py; context variants need passed=true")
     p.add_argument("--ignore_audit_gate", action="store_true",
                    help="debug only: run a context variant without a passed audit (recorded in the JSON)")
+    p.add_argument("--pos_control", type=float, default=0.0,
+                   help="positive control: add a synthetic field that matches the label on this share of clips (0 = off)")
     p.add_argument("--field_drop", type=float, default=0.2)
     p.add_argument("--no_gate", action="store_true")
     p.add_argument("--all_tokens", action="store_true")
@@ -332,6 +334,10 @@ def main(argv=None):
             a.out = str(Path(tmp) / "runs" / a.variant)
 
     df = load_meta(a.meta, a.weather)
+    if a.pos_control:
+        if spec_v["cond"] == "none":
+            raise SystemExit("--pos_control needs a context variant (m2, film, late, m1m2)")
+        df = add_pos_control(df, a.pos_control)
     if a.fold_scheme == "hex":
         df = hex_grouped_folds(df)
     train_df, val_df, test_df = fold_split(df, a.fold, check_sessions=a.fold_scheme == "official")
@@ -345,6 +351,8 @@ def main(argv=None):
         names = resolve_fields(a.fields)
         if not a.tiny:
             names = apply_audit_gate(names, a.audit_gate, a.ignore_audit_gate)
+        if a.pos_control:
+            names = names + [POS_CONTROL]  # synthetic control field, added after the audit gate on purpose
         ctx = ContextSpec.fit(train_df, names)
         print(f"[{name}] context fields: {ctx.names}")
     aux = AuxTargets(train_df) if spec_v["aux"] else None

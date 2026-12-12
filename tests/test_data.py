@@ -110,3 +110,20 @@ def test_subsample_train_is_stratified_and_deterministic():
     assert set(subsample_train(other, 0.1, seed=0)["filename"]) == set(s1["filename"])
     assert set(subsample_train(df, 0.1, seed=1)["filename"]) != set(s1["filename"])
     assert subsample_train(df, 1.0) is df
+
+
+def test_pos_control_field_matches_label_share_and_is_not_in_all():
+    import numpy as np
+    import pandas as pd
+    import pytest
+    from metaast.context import POS_CONTROL, add_pos_control, resolve_fields
+
+    df = pd.DataFrame({"filename": [f"f{i:04d}.wav" for i in range(2000)], "y": np.arange(2000) % 2})
+    out = add_pos_control(df, 0.9)
+    agree = (out[POS_CONTROL].astype(int) == out["y"]).mean()
+    assert 0.87 < agree < 0.93
+    shuffled = add_pos_control(df.sample(frac=1, random_state=3), 0.9).sort_index()
+    assert (shuffled[POS_CONTROL] == out[POS_CONTROL]).all()  # same field whatever the row order
+    assert POS_CONTROL not in resolve_fields("all")
+    with pytest.raises(ValueError):
+        add_pos_control(df, 0.4)

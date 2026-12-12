@@ -26,7 +26,11 @@ FIELD_KINDS: dict[str, tuple[str, float]] = {
     "wind_speed_10m": ("num", 0),
     "wind_direction_10m": ("cyclic", 360),
     "precipitation": ("num", 0),
+    # Positive control only (train.py --pos_control): a synthetic field that agrees with the label on a set share of
+    # clips. Never part of a field group, so "all" and the audit never include it.
+    "pos_ctrl": ("cat", 0),
 }
+POS_CONTROL = "pos_ctrl"
 
 FIELD_GROUPS = {
     "sensor": ["mic", "location"],
@@ -125,3 +129,19 @@ class ContextSpec:
                 else:
                     vals[:, j] = (v - self.mean[name]) / self.std[name]
         return vals, miss
+
+
+def add_pos_control(df: pd.DataFrame, agree: float, label_col: str = "y", seed: int = 0) -> pd.DataFrame:
+    """M2 positive control (DECISIONS 17): add a synthetic context field equal to the label on a share ``agree`` of the
+    clips and to the other class elsewhere. The draw depends only on ``seed`` and the clip order by filename, so every
+    fold and training seed sees the same field. It tests whether the gates *can* open when a field carries label
+    information; it is never a real input."""
+    if not 0.5 < agree <= 1.0:
+        raise ValueError(f"pos_control agreement must be in (0.5, 1], got {agree}")
+    df = df.copy()
+    order = np.argsort(df[F.FILENAME].astype(str).to_numpy(), kind="stable")
+    flip = np.empty(len(df), dtype=bool)
+    flip[order] = np.random.default_rng(seed).random(len(df)) >= agree
+    y = df[label_col].astype(int).to_numpy()
+    df[POS_CONTROL] = np.where(flip, 1 - y, y).astype(str)
+    return df

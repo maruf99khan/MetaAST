@@ -37,8 +37,14 @@ def _label(j: dict) -> str:
     if args.get("fold_scheme") == "hex":
         v += "_hexfolds"
     fields = str(args.get("fields", "all"))
-    if fields != "all":
+    if fields in ("sensor", "time", "weather"):
+        v += f"_fields-{fields}"  # field-group ablation (playbook week 6)
+    elif fields != "all":
         v += "_nohour" if "hour" not in fields.split(",") and "time" not in fields.split(",") else "_fieldsubset"
+    if float(args.get("pos_control", 0) or 0) > 0:
+        v += f"_posctrl{int(round(100 * float(args['pos_control'])))}"
+    if j["variant"] in ("m1", "m1m2") and abs(float(args.get("lam", 0.3)) - 0.3) > 1e-9:
+        v += f"_lam{float(args['lam']):g}"
     frac = j.get("train_frac", args.get("train_frac", 1.0)) or 1.0
     if float(frac) < 1:
         v += f"_frac{int(round(100 * float(frac)))}"

@@ -40,6 +40,7 @@ Results and ranked open problems: `STATUS.md`. Every decision: `records/DECISION
    wraps each in `record.py run` and pushes after each job. New experiments are added as new jobs in its queues.
    Queue A: CNN seeds 1-2 -> shuffle seeds 3-12 -> M1 fixed 5x3 -> M1 hex folds. Queue B: data-efficiency
    (`--train_frac` 0.1/0.25/0.5, AST and CNN) -> M2 x3 -> M2 no hour -> FiLM x3 -> late x3.
+   2026-12-12: queues C and D hold the last GPU batch (DECISIONS 19); run with `--max_hours 10.5` in a commit notebook.
 2. **One output folder per run.** Never collect a shared folder again: identical files are now kept once
    (`record.py` checks sha256; old copies removed with `record.py dedupe`).
 3. **Final configurations** use `--score_env --score_heldout`; seed-0 final runs of M1/M2/FiLM/late also `--save_ckpt`
