@@ -1,0 +1,30 @@
+[m1_f1_s0] clips train/val/test = 978/222/279  device=cuda
+/kaggle/working/MetaAST/metaast/data.py:141: RuntimeWarning: divide by zero encountered in log
+  v = np.log(pd.to_numeric(df["mtow"], errors="coerce").to_numpy(dtype=np.float64))
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2477.77it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+[m1_f1_s0] epoch  0 loss 0.8113 val_AP 0.9995 time 71s gates {}
+[m1_f1_s0] epoch  1 loss 0.4120 val_AP 1.0000 time 32s gates {}
+[m1_f1_s0] epoch  2 loss 0.2742 val_AP 1.0000 time 32s gates {}
+[m1_f1_s0] epoch  3 loss 0.2309 val_AP 0.9998 time 32s gates {}
+[m1_f1_s0] epoch  4 loss 0.1850 val_AP 0.9999 time 32s gates {}
+[m1_f1_s0] epoch  5 loss 0.1378 val_AP 0.9999 time 32s gates {}
+[m1_f1_s0] epoch  6 loss 0.1349 val_AP 0.9999 time 32s gates {}
+[m1_f1_s0] early stop at epoch 6
+/kaggle/working/MetaAST/metaast/data.py:141: RuntimeWarning: divide by zero encountered in log
+  v = np.log(pd.to_numeric(df["mtow"], errors="coerce").to_numpy(dtype=np.float64))
+[m1_f1_s0] best epoch 1  val AP 1.0000  test-fold clip AP 0.9889  ROC-AUC 0.9916  -> /kaggle/working/runs_m1lam01/m1lam01_s0_f1/m1_f1_s0.json
