@@ -79,3 +79,5 @@ Each entry: date (Dhaka) — decision — why — evidence.
     Read-out: gate values tanh(alpha) and test-fold clip AP with context present vs forced missing. If the gates open and
     AP drops when the field is removed, "gates stay closed" for the real fields means the real fields carry no usable signal.
     PaSST / EfficientAT stay optional (DECISIONS 13) and are not in this batch.
+    Same evening: T4 x2 stayed queued for over an hour, so the same 80 jobs were split for one GPU (P100) into queues P1
+    (self-training seeds 1-2, CNN control, positive control, M1+M2; ~9 h) and P2 (lambda sweep, ablations; ~10 h).
