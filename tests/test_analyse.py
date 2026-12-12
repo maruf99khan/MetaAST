@@ -60,3 +60,14 @@ def test_shuffle_section(tmp_path):
                                                                      test_fold={"clip": {"ap": 0.5, "roc_auc": auc}}))
     text = analyse.shuffle_section(tmp_path)
     assert "2 of 3 seeds above 0.5" in text and "| 1 | 0.450 |" in text
+
+
+def test_labels_for_todays_controls_and_ablations():
+    lab = analyse._label
+    assert lab({"variant": "m2", "args": {"pos_control": 0.9}}) == "m2_posctrl90"
+    assert lab({"variant": "m1", "args": {"lam": 1.0}}) == "m1_lam1"
+    assert lab({"variant": "m1", "args": {"lam": 0.3}}) == "m1"
+    assert lab({"variant": "m2", "args": {"fields": "sensor"}}) == "m2_fields-sensor"
+    assert lab({"variant": "m2", "args": {"layers": "0,1,2,3"}}) == "m2_layers0-1-2-3"
+    assert lab({"variant": "m2", "args": {"all_tokens": True}}) == "m2_alltokens"
+    assert lab({"variant": "ast", "args": {"selftrain": True}}) == "ast_st"

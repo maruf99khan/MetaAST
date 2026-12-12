@@ -2,6 +2,11 @@
 
 Update every week: what ran, what is next, open problems.
 
+## 2026-12-12: last GPU batch queued (DECISIONS 19)
+Kaggle quota reset. One commit notebook runs `overnight.py` queues C and D in parallel (~9.5 h, ~10 of the ~30 weekly GPU-h):
+AST self-training seeds 1-2, CNN self-training control, M2 positive control, M1+M2, M1 lambda sweep, M2 ablations.
+New code: `cnn_baseline.py --selftrain`, `train.py --pos_control`, analyse.py labels for these runs.
+
 ## 2026-12-11: new plan after the literature review (DECISIONS 16-18)
 Done today: literature review (records/LITERATURE_REVIEW.md); weights saved as Kaggle dataset `metaast-weights`; stage 1
 label-free threshold adaptation (AST 53 -> 10 false alarms/h, CNN breaks: calibration story); stage 2 HMM smoothing (AST env

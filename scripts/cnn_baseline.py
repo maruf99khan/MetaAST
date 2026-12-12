@@ -38,7 +38,7 @@ import torch
 import torch.nn.functional as F
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from metaast import envset, fields, metrics, features as fx  # noqa: E402
+from metaast import adapt, envset, fields, metrics, features as fx  # noqa: E402
 from metaast.io import run_name, write_run, git_commit  # noqa: E402
 from metaast.models.cnn_mfcc import CNNMFCC, build_optimizer  # noqa: E402
 
@@ -225,6 +225,81 @@ def detection_metrics(y, p, threshold=None):
     return metrics.summary(y, p, threshold)
 
 
+def selftrain_env(model, src_state, edf, a, clips, files, ytr, w0, w1, dev, name):
+    """Label-free self-training per site for the CNN (mirror of train.selftrain_env). Environmental labels are used only
+    to report the result and the pseudo-label accuracy."""
+    seg = envset.SEGMENT_SECONDS
+    mf = {(f, float(s_idx * seg)): fx.mfcc(w)[:fx.FRAMES_PER_SEGMENT]
+          for f, s_idx, _, w in envset.iter_env_segments(a.data_dir, sr=fx.SAMPLE_RATE)}
+    env = edf.sort_values(["filename", "window_start"]).reset_index(drop=True)
+    missing = [k for k in zip(env["filename"], env["window_start"].astype(float)) if k not in mf]
+    if missing:
+        raise RuntimeError(f"{len(missing)} scored env windows have no MFCC (first: {missing[0]})")
+    mid = env.groupby("filename")["window_start"].transform("median")
+    env["half"] = np.where(env["window_start"] < mid, "A", "B")
+
+    def score(keys):
+        return predict(model, np.stack([mf[k] for k in keys]), dev) if keys else np.zeros(0)
+
+    report, parts = {}, []
+    for adapt_half, eval_half in (("A", "B"), ("B", "A")):
+        model.load_state_dict(src_state)
+        opt = torch.optim.Adam(model.parameters(), lr=a.st_lr)
+        ad = env[env["half"] == adapt_half]
+        keys = list(zip(ad["filename"], ad["window_start"].astype(float)))
+        p_now = ad["score"].to_numpy()
+        rng = np.random.default_rng((a.seed, ord(adapt_half)))
+        rounds = []
+        for rnd in range(a.st_rounds):
+            q = np.zeros(len(ad))
+            keep = np.zeros(len(ad), dtype=bool)
+            for f in ad["filename"].unique():
+                m = (ad["filename"] == f).to_numpy()
+                q[m], keep[m] = adapt.pseudo_labels(p_now[m], conf=a.st_conf, event_windows=a.st_event)
+            y_true = ad["label"].to_numpy()
+            kept = np.flatnonzero(keep)
+            n_pos = int((q[kept] > 0.5).sum())
+            rounds.append({"round": rnd, "n_pseudo": int(len(kept)), "n_pseudo_pos": n_pos,
+                           "pseudo_acc": float(((q[kept] > 0.5) == (y_true[kept] == 1)).mean()) if len(kept) else float("nan")})
+            if len(kept) == 0:
+                break
+            pw = torch.tensor((len(kept) - n_pos) / max(1, n_pos), device=dev)
+            model.train()
+            for _ in range(a.st_epochs):
+                order = rng.permutation(kept)
+                for i in range(0, len(order), a.batch_size):
+                    idx = order[i:i + a.batch_size]
+                    xt = torch.as_tensor(np.stack([mf[keys[j]] for j in idx]), dtype=torch.float32, device=dev)
+                    qt = torch.as_tensor(q[idx], dtype=torch.float32, device=dev)
+                    src = rng.integers(0, len(files), size=len(idx))
+                    xs = torch.as_tensor(np.stack([fx.random_frame_crop(clips[files[j]], rng) for j in src]),
+                                         dtype=torch.float32, device=dev)
+                    ys = torch.as_tensor(ytr[src], dtype=torch.float32, device=dev)
+                    ws = torch.where(ys > 0.5, torch.tensor(w1, device=dev), torch.tensor(w0, device=dev))
+                    loss = (F.binary_cross_entropy_with_logits(model(xt), qt, pos_weight=pw)
+                            + (F.binary_cross_entropy_with_logits(model(xs), ys, reduction="none") * ws).mean())
+                    opt.zero_grad()
+                    loss.backward()
+                    opt.step()
+            p_now = score(keys)
+        ev = env[env["half"] == eval_half]
+        p_ev = score(list(zip(ev["filename"], ev["window_start"].astype(float))))
+        parts.append(ev.assign(score_src=ev["score"].to_numpy(), score=p_ev, split=f"env_st_{adapt_half}to{eval_half}"))
+        y_ev = ev["label"].to_numpy()
+        key = f"{adapt_half}to{eval_half}"
+        report[key] = {"rounds": rounds, "eval_ap_source": ap(y_ev, ev["score"].to_numpy()), "eval_ap_adapted": ap(y_ev, p_ev)}
+        print(f"[{name}] self-train {adapt_half}->{eval_half}: AP {report[key]['eval_ap_source']:.4f} -> "
+              f"{report[key]['eval_ap_adapted']:.4f}  pseudo {rounds}", flush=True)
+    st = pd.concat(parts, ignore_index=True)
+    report["env_ap_source"] = ap(st["label"], st["score_src"])
+    report["env_ap_adapted"] = ap(st["label"], st["score"])
+    report["settings"] = {k: getattr(a, k) for k in ("st_rounds", "st_epochs", "st_conf", "st_lr", "st_event")}
+    print(f"[{name}] self-train env AP (each half scored by a model adapted on the other half): "
+          f"{report['env_ap_source']:.4f} -> {report['env_ap_adapted']:.4f}", flush=True)
+    model.load_state_dict(src_state)
+    return report, st
+
+
 def run_metaast(a):
     df = read_meta(a.meta or os.path.join(a.data_dir, "sample_meta.csv"))
     if a.tiny:
@@ -301,12 +376,16 @@ def run_metaast(a):
             edf = envset.score_env(env_predict_fn(model, dev), a.data_dir, sr=fx.SAMPLE_RATE)
             summary["env"] = envset.env_metrics(edf, threshold=thr_win)
             edf.to_csv(os.path.join(a.out, f"{name}_env_pred.csv"), index=False)
+            if a.selftrain:
+                src_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
+                summary["selftrain"], st_df = selftrain_env(model, src_state, edf, a, clips, files, ytr, w0, w1, dev, name)
+                st_df.to_csv(os.path.join(a.out, f"{name}_env_selftrain_pred.csv"), index=False)
     write_run(a.out, name, summary, tdf)
     torch.save(model.state_dict(), os.path.join(a.out, f"{name}.pt"))
     print(json.dumps({k: v for k, v in summary.items() if k != "log"}, indent=2))
 
 
-def main():
+def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--protocol", choices=["published", "metaast"], default="published")
     p.add_argument("--data_dir", required=True, help="unzipped AeroSonicDB v1.1.2 (audio/, env_audio/, CSVs)")
@@ -325,8 +404,15 @@ def main():
     p.add_argument("--skip_env", action="store_true")
     p.add_argument("--train_frac", type=float, default=1.0,
                    help="metaast protocol: keep this fraction of training clips, stratified by label")
+    p.add_argument("--selftrain", action="store_true",
+                   help="metaast protocol with --score_final: label-free self-training on the env set (CNN control)")
+    p.add_argument("--st_rounds", type=int, default=2, help="pseudo-label / fine-tune rounds per half")
+    p.add_argument("--st_epochs", type=int, default=2, help="passes over the pseudo-labelled windows per round")
+    p.add_argument("--st_conf", type=float, default=0.9, help="keep windows with HMM posterior > conf or < 1-conf")
+    p.add_argument("--st_lr", type=float, default=1e-4, help="Adam learning rate during self-training (training: 1e-3)")
+    p.add_argument("--st_event", type=float, default=6.0, help="assumed mean aircraft event length in 5-s windows")
     p.add_argument("--tiny", action="store_true", help="few clips, 2 epochs: CPU smoke test")
-    a = p.parse_args()
+    a = p.parse_args(argv)
     if a.protocol == "published":
         a.epochs = a.epochs or 50
         a.batch_size = a.batch_size or 216
@@ -335,6 +421,13 @@ def main():
         a.batch_size = a.batch_size or 32
     if a.tiny:
         a.epochs = 2
+    if a.selftrain and (a.protocol != "metaast" or not a.score_final or a.skip_env):
+        p.error("--selftrain needs --protocol metaast --score_final and the env set")
+    return a
+
+
+def main(argv=None):
+    a = parse_args(argv)
     (run_published if a.protocol == "published" else run_metaast)(a)
 
 

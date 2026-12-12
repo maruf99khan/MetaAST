@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import cnn_baseline  # noqa: E402
 import overnight  # noqa: E402
 import train  # noqa: E402
 import zeroshot  # noqa: E402
@@ -22,6 +23,7 @@ def test_queues_are_valid_and_unique():
                 assert zeroshot.parse_args(argv[2:]).frames == 512
             else:
                 assert argv[1] == "scripts/cnn_baseline.py" and "--protocol" in argv
+                cnn_baseline.parse_args(argv[2:])  # raises SystemExit on an unknown or inconsistent flag
     assert len(names) == len(set(names))
 
 
@@ -36,3 +38,16 @@ def test_queue_contents():
 def test_each_job_has_its_own_output_folder():
     outs = [j["out"] for q in overnight.QUEUES.values() for j in q()]
     assert len(outs) == len(set(outs))
+
+
+def test_queues_of_2026_12_12():
+    c = [j["name"] for j in overnight.queue_c()]
+    d = [j["name"] for j in overnight.queue_d()]
+    assert len(c) == 35 and len(d) == 45 and not set(c) & set(d)
+    assert c[0] == "ast_st_env_s1_f1" and d[0] == "ast_st_env_s2_f1"  # self-training seeds first
+    assert "m2posctrl90_s0_f5" in c and "cnn_st_s2_f5" in d and "m1m2_env_s0_f5" in d
+    jobs = {j["name"]: j["cmd"] for j in overnight.queue_c() + overnight.queue_d()}
+    # development runs never touch the held-out split or the env set; final configurations do
+    assert "--score_env" not in jobs["m1lam01_s0_f1"] and "--score_env" not in jobs["m2abl_sensor_s0_f1"]
+    assert "--score_env --score_heldout" in jobs["m1m2_env_s0_f1"] and "--selftrain" in jobs["ast_st_env_s2_f3"]
+    assert "--selftrain" in jobs["cnn_st_s1_f1"] and "--variant cnn_mfcc_st" in jobs["cnn_st_s1_f1"]

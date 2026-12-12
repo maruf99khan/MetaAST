@@ -68,3 +68,14 @@ Each entry: date (Dhaka) — decision — why — evidence.
     embeddings (the 13 shuffle runs used 1 epoch, so no early-stopping leak; see FINDINGS 2026-12-12); 5-fold (seed-averaged) corrected t-test next to the 15-pair one;
     equivalence intervals for all null results; both CNN baselines reported (published protocol 90.70, MetaAST protocol
     87.85); block-length sweep for the bootstrap; Isherwood & Shepherd (ICMLA 2026) full-text check before claiming "first".
+19. **2026-12-12 — All remaining GPU work in one T4 x2 commit: `overnight.py` queues C (GPU 0) and D (GPU 1), ~9.5 h each.**
+    Order = priority: AST self-training seeds 1, 2 (stage 3 needs 3 seeds) -> CNN self-training control, seeds 0-2
+    (`cnn_baseline.py --selftrain`, same protocol, Adam lr 1e-4, variant `cnn_mfcc_st`) -> M2 positive control -> M1+M2
+    (final configuration, seed 0) -> M1 lambda 0.1 / 1.0 (playbook week 3) -> M2 ablations (layers all / 0-3 / 4-7, all-token,
+    field groups sensor / time / weather; playbook week 6), all seed 0 x 5 folds. Sweeps, ablations and the control are
+    development runs: validation and test-fold scores only, never the held-out split or env set (proposal 6.1).
+    **Positive control design:** `train.py --pos_control 0.9` adds a synthetic categorical field equal to the clip label on
+    90 % of clips (fixed draw, seed 0, independent of fold and training seed), added after the audit gate, never in "all".
+    Read-out: gate values tanh(alpha) and test-fold clip AP with context present vs forced missing. If the gates open and
+    AP drops when the field is removed, "gates stay closed" for the real fields means the real fields carry no usable signal.
+    PaSST / EfficientAT stay optional (DECISIONS 13) and are not in this batch.

@@ -6,6 +6,9 @@ Two queues are defined (A and B) so a notebook on 2 GPUs can run them in paralle
     python scripts/overnight.py --queue A --gpu 0 --repo /kaggle/working/MetaAST_A
     python scripts/overnight.py --queue B --gpu 1 --repo /kaggle/working/MetaAST_B
 
+Queues C (GPU 0) and D (GPU 1) are the GPU week of 2026-12-12 (self-training seeds 1-2 and CNN control, M2 positive
+control, M1+M2, lambda sweep, M2 ablations); about 9.5 h each on a T4 x2 commit, so run them with --max_hours 10.5.
+
 Every job is wrapped in ``scripts/record.py run`` and records are pushed after each job (with retries), so a stopped
 notebook loses at most the job in progress. A job whose recorded run already finished (exit code 0) is skipped, so the
 script can be restarted safely. No new job starts once --max_hours have passed. ``--list`` prints the queue and exits.
@@ -94,14 +97,61 @@ def ckpt_jobs(variants) -> list[dict]:
     return [j for v in variants for j in variant_jobs(v, [0], tag=tags[v], ckpt=True)]
 
 
-def st_jobs(folds) -> list[dict]:
-    """Label-free self-training on the environmental recordings (paper contribution 3), AST seed 0.
+def st_jobs(folds, seed: int = 0) -> list[dict]:
+    """Label-free self-training on the environmental recordings (paper contribution 3), AST.
     Each job trains AST on fold k as usual, then adapts on one time-half of every recording and scores the other half."""
-    return [train_job(f"ast_st_env_s0_f{k}", "/kaggle/working/runs_ast_st",
-                      f"--variant ast --fold {k} --seed 0 {FINAL} --selftrain") for k in folds]
+    return [train_job(f"ast_st_env_s{seed}_f{k}", "/kaggle/working/runs_ast_st",
+                      f"--variant ast --fold {k} --seed {seed} {FINAL} --selftrain") for k in folds]
 
 
-QUEUES = {"A": queue_a, "B": queue_b, "ST1": lambda: st_jobs([1, 2, 3]), "ST2": lambda: st_jobs([4, 5]),
+def cnn_st_jobs(seeds) -> list[dict]:
+    """CNN control for stage 3: the same self-training protocol on the CNN-MFCC baseline (does self-training on
+    miscalibrated pseudo-labels hurt?). Own variant name, so analyse.py keeps it apart from the CNN baseline rows.
+    One shared MFCC cache (only queue D runs CNN jobs, so nothing writes it concurrently)."""
+    out = []
+    for s in seeds:
+        for k in FOLDS:
+            name = f"cnn_st_s{s}_f{k}"
+            out.append({"name": name, "out": f"/kaggle/working/runs_cnn_st/{name}",
+                        "cmd": f"python scripts/cnn_baseline.py --protocol metaast --data_dir {DATA} --fold {k} --seed {s} "
+                               f"--score_final --variant cnn_mfcc_st --selftrain --cache /kaggle/working/cnn_cache "
+                               f"--out {{out}}"})
+    return out
+
+
+def cv_jobs(variant: str, tag: str, extra: str, seed: int = 0) -> list[dict]:
+    """Development runs (sweeps, ablations, controls): validation and test-fold scores only. The held-out split and env
+    set are kept for final configurations (proposal 6.1), so these jobs do not pass --score_env/--score_heldout."""
+    return [train_job(f"{tag}_s{seed}_f{k}", f"/kaggle/working/runs_{tag}",
+                      f"--variant {variant} --fold {k} --seed {seed} {extra}".strip()) for k in FOLDS]
+
+
+def queue_c() -> list[dict]:
+    """GPU week of 2026-12-12, GPU 0, most important first: AST self-training seed 1 (stage 3 needs 3 seeds), M2 positive
+    control (DECISIONS 17), M1 lambda 0.1 (playbook week 3 sweep), then M2 ablations (playbook week 6)."""
+    return (st_jobs(FOLDS, seed=1)
+            + cv_jobs("m2", "m2posctrl90", "--pos_control 0.9")
+            + cv_jobs("m1", "m1lam01", "--lam 0.1")
+            + cv_jobs("m2", "m2abl_layersall", "--layers all")
+            + cv_jobs("m2", "m2abl_sensor", "--fields sensor")
+            + cv_jobs("m2", "m2abl_time", "--fields time")
+            + cv_jobs("m2", "m2abl_layers0-3", "--layers 0,1,2,3"))
+
+
+def queue_d() -> list[dict]:
+    """GPU week of 2026-12-12, GPU 1: AST self-training seed 2, CNN self-training control seeds 0-2, M1+M2 combined
+    (playbook week 4-5, final configuration, 1 seed), M1 lambda 1.0, then the remaining M2 ablations."""
+    return (st_jobs(FOLDS, seed=2)
+            + cnn_st_jobs([0, 1, 2])
+            + variant_jobs("m1m2", [0])
+            + cv_jobs("m1", "m1lam10", "--lam 1.0")
+            + cv_jobs("m2", "m2abl_alltokens", "--all_tokens")
+            + cv_jobs("m2", "m2abl_weather", "--fields weather")
+            + cv_jobs("m2", "m2abl_layers4-7", "--layers 4,5,6,7"))
+
+
+QUEUES = {"A": queue_a, "B": queue_b, "C": queue_c, "D": queue_d,
+          "ST1": lambda: st_jobs([1, 2, 3]), "ST2": lambda: st_jobs([4, 5]),
           "CK1": lambda: ckpt_jobs(["m1", "m2"]), "CK2": lambda: ckpt_jobs(["film", "late"])}
 
 
