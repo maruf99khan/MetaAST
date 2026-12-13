@@ -22,19 +22,26 @@ Zenodo record 10215080, 1,895 clips, 22.05 kHz, 5 session-grouped folds plus a h
 6-hour environmental test set). Dataset paper: see the proposal. Verified byte-identical to Zenodo
 (`records/runs/2026-12-02_2129_zenodo_verify/`).
 
-## Status (8 Dec 2026)
+## Paper
 
-| Item | State | Evidence |
+The paper is in `paper/` (ACL format): *Calibrated Enough to Adapt: Pretrained Audio Models, Label-Free
+Deployment, and the Limits of Flight Metadata for Aircraft Sound Detection*. Build it with
+
+```bash
+cd paper && latexmk -pdf main.tex
+```
+
+## Main results (environmental soundscapes, 6 x 1 h, 5 folds x 3 seeds)
+
+| Question | Result | Source |
 |---|---|---|
-| Leakage audit (duration/aircraft fields leak, 9 context fields pass) | done | `docs/leakage_audit.md`, `records/FINDINGS.md` |
-| CNN-MFCC baseline, published protocol | reproduced: CV AP 98.90, test 98.22, env 90.70 | `records/runs/2026-12-02_2109_cnn_published_gpu/` |
-| AST, fold 1, 2 epochs (timing) | test-fold clip AP 0.9907, 31 s/epoch on T4 | `records/runs/2026-12-03_2030_ast_epoch_timing/` |
-| AST, 5 folds, seed 0 (audio only, 5-s windows, clip score = mean) | test-fold clip AP 99.68 ± 0.38, segment AP 99.60 ± 0.39; held-out test split clip AP 99.99 ± 0.02 (not directly comparable to the CNN's segment-level test AP) | `records/runs/2026-12-08_15*_ast_s0_f*/` |
-| AST on the environmental set (5 folds, seed 0) | **env AP 96.17 ± 0.91** vs CNN-MFCC under the same folds and early stopping **87.88 ± 3.19** (+8.3 AP, better on every fold); published-protocol CNN 90.70 ± 2.35 | `records/runs/2026-12-08_*ast_env_s0_f*/`, `*cnn_metaast_s0_f*` |
-| M1 / M2, fold 1 only, seed 0 | env AP 97.52 / 97.18 vs AST 96.97 (within noise); M2 gates stay near 0. **M1 must be rerun**: its engine-type target ignored all turbofan clips (fixed 2026-12-09) | `records/runs/2026-12-08_*m1_s0_f1`, `*m2_s0_f1` |
-| AST seeds 1-2, M1/M2 on 5 folds and env set, FiLM, late fusion, PaSST, EfficientAT | not started | `records/JOURNAL.md` |
+| RQ1: does pretraining help on continuous audio? | AST 95.63 ± 1.14 AP vs CNN-MFCC 87.85 ± 2.90 (+7.78, better in 15/15 runs, corrected p = 0.0016). Frozen AST / PaSST / EfficientAT probes reach 94.6-95.5. | `results/tables.md` |
+| Calibration under deployment shift | AST ECE 2.6 % on the soundscapes, CNN 33.7 %; Platt scaling on source data does not fix the CNN | `results/calibration.md` |
+| RQ2: label-free per-site threshold | EM prior shift cuts AST false alarms from 53 to 5 per hour (FPR 0.9 %, FNR 16 %); HMM smoothing raises AP to 97.13; pseudo-label self-training adds +1.38 AP (14/15 runs, p = 0.078) | `results/deploy_threshold.md`, `results/selftrain.md` |
+| RQ3/RQ4: does flight or context metadata help? | No. M1, M2, FiLM and late fusion are within +0.11 to +0.39 AP of audio-only AST (all p ≥ 0.66); gates stay near zero | `results/tables.md`, `records/FINDINGS.md` |
 
-Every run is recorded under `records/` (command, git commit, environment, log, small result files).
+Every run is recorded under `records/runs/` (command, git commit, environment, log, outputs). Decisions are
+in `records/DECISIONS.md` and results in `records/FINDINGS.md`.
 
 ## Layout
 
@@ -62,7 +69,10 @@ tests/             pytest unit tests (CPU, no downloads)
 Also in the repo: `scripts/leakage_audit.py`, `scripts/prepare_audio.py`, `scripts/fetch_weather.py`,
 `metaast/audit.py` (leakage audit); `scripts/eval_env.py`, `scripts/cnn_baseline.py` (published CNN-MFCC
 baseline); `scripts/kaggle_setup.py` and `scripts/record.py` (Kaggle setup and run recording into `records/`).
-Not yet written: PaSST / EfficientAT wrappers, `scripts/analyse.py`.
+Analysis: `scripts/analyse.py` (main tables and statistics), `scripts/deploy_threshold.py` (label-free
+thresholds and HMM), `scripts/calibration.py` (ECE, Brier, label-shift estimates), `scripts/selftrain_table.py`
+(stage 3), `scripts/audibility.py`, `scripts/zeroshot.py` (zero-shot and frozen probes for AST, PaSST,
+EfficientAT), `scripts/overnight.py` (experiment queues), `scripts/paper_figs.py` (paper figures).
 
 ## Quick start
 
@@ -92,18 +102,28 @@ epoch time and gate values, val/test-fold metrics at clip and segment level, mis
 robustness for context variants) and a `_pred.csv` with one row per 5-s window
 (`split, filename, window_start, label, score`).
 
-## Assumptions to check against the real data
+## Reproducing the paper
 
-- `prepare_audio.py` writes `{wav_dir}/{filename stem}.npy`, float32 mono 16 kHz, cropped to
-  `[offset, offset + duration]`.
-- `weather.csv` has `location, date (YYYY-MM-DD), hour` plus the five ERA5 columns, in the same
-  time zone as `sample_meta.csv` (local vs UTC still to be confirmed from the dataset README).
-- M1 targets: `engtype` strings contain jet / turboprop / piston; `engnum` is numeric
-  (two vs other); altitude bands are quartiles of the training aircraft clips (the proposal
-  does not fix the edges).
-- A `session` column exists; if so, `fold_split` refuses folds whose sessions overlap.
-- Pretrained loading is unit-tested with a synthetic 1024-frame checkpoint; the real
-  `MIT/ast-finetuned-audioset-10-10-0.4593` download is first exercised on Kaggle.
+1. **Data.** Download AeroSonicDB YPAD-0523 v1.1.2 (Zenodo record 10215080). On Kaggle, run
+   `python scripts/kaggle_setup.py`, then `scripts/prepare_audio.py` (16 kHz audio) and
+   `scripts/fetch_weather.py` (ERA5 weather). Run `scripts/leakage_audit.py` once; context variants refuse
+   to start until `results/audit_gate.json` says the audit passed.
+2. **Experiments.** Every run in the paper is a job in `scripts/overnight.py`. List a queue with
+   `python scripts/overnight.py --queue A --list` and run it with
+   `python scripts/overnight.py --queue A --gpu 0 --max_hours 10`. Jobs already present in `records/` are
+   skipped. All runs took about 54 GPU-hours on Kaggle T4/P100 GPUs.
+3. **Tables (CPU).** From the recorded runs:
+   ```bash
+   python scripts/analyse.py --baseline ast --bootstrap ast cnn_mfcc --out results/tables.md
+   python scripts/deploy_threshold.py
+   python scripts/calibration.py
+   python scripts/selftrain_table.py
+   ```
+4. **Figures and PDF.**
+   ```bash
+   python scripts/paper_figs.py            # writes paper/figures/*.pdf
+   cd paper && latexmk -pdf main.tex
+   ```
 
 ## Licence
 
