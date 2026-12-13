@@ -1,0 +1,34 @@
+[m2_f4_s0] clips train/val/test = 829/350/300  device=cuda
+[m2_f4_s0] context fields: ['temperature_2m', 'relative_humidity_2m', 'wind_speed_10m', 'wind_direction_10m', 'precipitation']
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2642.08it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/kaggle/working/MetaAST/metaast/models/metaast.py:97: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  return {l: float(m.gate()) for l, m in self.cond_mods.items() if isinstance(m, GatedXAttn)}
+[m2_f4_s0] epoch  0 loss 0.5322 val_AP 0.9969 time 28s gates {'8': -0.008621340617537498, '9': 0.008588333614170551, '10': 0.007073603104799986, '11': -0.008890947327017784}
+[m2_f4_s0] epoch  1 loss 0.1865 val_AP 0.9988 time 27s gates {'8': -0.0012772586196660995, '9': 0.0016861087642610073, '10': -1.0676660167519003e-05, '11': -0.004089327063411474}
+[m2_f4_s0] epoch  2 loss 0.1223 val_AP 0.9994 time 27s gates {'8': -0.0010025895899161696, '9': 0.004319760948419571, '10': 0.0032675990369170904, '11': -0.005810554604977369}
+[m2_f4_s0] epoch  3 loss 0.1113 val_AP 0.9979 time 27s gates {'8': -0.0019823515322059393, '9': -0.0018116104183718562, '10': -0.0009411476785317063, '11': -0.004004031419754028}
+[m2_f4_s0] epoch  4 loss 0.0621 val_AP 0.9985 time 27s gates {'8': -0.001055148895829916, '9': -0.0003426164039410651, '10': -0.004444913938641548, '11': -0.01224267017096281}
+[m2_f4_s0] epoch  5 loss 0.0612 val_AP 0.9972 time 27s gates {'8': -0.004161285236477852, '9': 0.0014100892003625631, '10': 0.0019394414266571403, '11': 0.0011072650086134672}
+[m2_f4_s0] epoch  6 loss 0.0777 val_AP 0.9996 time 27s gates {'8': 0.002879205858334899, '9': 0.0004116209747735411, '10': -0.0007519969367422163, '11': -0.0007126658456400037}
+[m2_f4_s0] epoch  7 loss 0.0403 val_AP 0.9996 time 27s gates {'8': -0.001195677206851542, '9': -0.00026527122827246785, '10': 0.0026749293319880962, '11': -0.0063172089867293835}
+[m2_f4_s0] epoch  8 loss 0.0335 val_AP 0.9963 time 26s gates {'8': -0.003031747881323099, '9': -0.00020227793720550835, '10': 0.0034561899956315756, '11': -0.009817793034017086}
+[m2_f4_s0] epoch  9 loss 0.0387 val_AP 0.9976 time 26s gates {'8': -0.0006869856733828783, '9': 9.002839942695573e-05, '10': 0.0006812146166339517, '11': -0.008204953745007515}
+[m2_f4_s0] epoch 10 loss 0.0296 val_AP 0.9949 time 27s gates {'8': -0.00145397474989295, '9': 0.0009146362426690757, '10': -0.001598782604560256, '11': -0.0017085636500269175}
+[m2_f4_s0] epoch 11 loss 0.0155 val_AP 0.9935 time 26s gates {'8': -0.0006560029578395188, '9': 0.0010747067863121629, '10': -0.0009097251459024847, '11': -0.008829780854284763}
+[m2_f4_s0] early stop at epoch 11
+[m2_f4_s0] best epoch 6  val AP 0.9996  test-fold clip AP 1.0000  ROC-AUC 1.0000  -> /kaggle/working/runs_m2abl_weather/m2abl_weather_s0_f4/m2_f4_s0.json
