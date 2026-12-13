@@ -1,0 +1,313 @@
+{
+  "name": "ast_f2_s0",
+  "variant": "ast",
+  "fold": 2,
+  "val_fold": 3,
+  "seed": 0,
+  "commit": "c1f24de",
+  "args": {
+    "variant": "ast",
+    "fold": 2,
+    "seed": 0,
+    "meta": "/kaggle/working/data/sample_meta.csv",
+    "wav_dir": "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/wav16k",
+    "weather": "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/weather.csv",
+    "out": "/kaggle/working/runs_ast_st05/ast_st05_env_s0_f2",
+    "pretrained": "MIT/ast-finetuned-audioset-10-10-0.4593",
+    "epochs": 25,
+    "warmup": 2,
+    "patience": 5,
+    "bs": 16,
+    "lr_backbone": 1e-05,
+    "lr_new": 0.001,
+    "wd": 0.01,
+    "lam": 0.3,
+    "layers": "8,9,10,11",
+    "fields": "all",
+    "audit_gate": "results/audit_gate.json",
+    "ignore_audit_gate": false,
+    "pos_control": 0.0,
+    "field_drop": 0.2,
+    "no_gate": false,
+    "all_tokens": false,
+    "freeze_layers": 0,
+    "no_specaug": false,
+    "workers": 2,
+    "score_heldout": true,
+    "score_env": true,
+    "data_dir": "/kaggle/working/data",
+    "fold_scheme": "official",
+    "save_ckpt": false,
+    "selftrain": true,
+    "st_rounds": 2,
+    "st_epochs": 2,
+    "st_conf": 0.9,
+    "st_lr": 5e-06,
+    "st_prior": 0.5,
+    "st_event": 6.0,
+    "tiny": false,
+    "overfit_one_batch": false,
+    "shuffle_labels": false,
+    "train_frac": 1.0
+  },
+  "tiny": false,
+  "n_train": 929,
+  "n_val": 328,
+  "n_test": 222,
+  "context_fields": [],
+  "best_epoch": 7,
+  "epoch_sec_mean": 28.06431636443505,
+  "history": [
+    {
+      "epoch": 0,
+      "loss": 0.5144882489252707,
+      "val_ap": 0.9870995653985514,
+      "epoch_sec": 29.465896368026733,
+      "gates": {},
+      "train_acc": 0.8254310344827587,
+      "val_loss": 0.3840196928204231,
+      "val_acc": 0.948170731707317
+    },
+    {
+      "epoch": 1,
+      "loss": 0.2158603359913004,
+      "val_ap": 0.9940843883185587,
+      "epoch_sec": 27.851246118545532,
+      "gates": {},
+      "train_acc": 0.9568965517241379,
+      "val_loss": 0.16919750385725912,
+      "val_acc": 0.9634146341463414
+    },
+    {
+      "epoch": 2,
+      "loss": 0.15623854388129607,
+      "val_ap": 0.99648563148876,
+      "epoch_sec": 28.682431936264038,
+      "gates": {},
+      "train_acc": 0.9676724137931034,
+      "val_loss": 0.33973447253505956,
+      "val_acc": 0.9878048780487805
+    },
+    {
+      "epoch": 3,
+      "loss": 0.11688007120492644,
+      "val_ap": 0.9959562316699637,
+      "epoch_sec": 28.217905044555664,
+      "gates": {},
+      "train_acc": 0.9709051724137931,
+      "val_loss": 0.3317803308115479,
+      "val_acc": 0.9908536585365854
+    },
+    {
+      "epoch": 4,
+      "loss": 0.08258471850723285,
+      "val_ap": 0.9958561240263983,
+      "epoch_sec": 28.19423246383667,
+      "gates": {},
+      "train_acc": 0.9838362068965517,
+      "val_loss": 0.2402070521356929,
+      "val_acc": 0.9908536585365854
+    },
+    {
+      "epoch": 5,
+      "loss": 0.09555469924816862,
+      "val_ap": 0.9936221778823404,
+      "epoch_sec": 27.962666273117065,
+      "gates": {},
+      "train_acc": 0.9806034482758621,
+      "val_loss": 1.09210151443744,
+      "val_acc": 0.9603658536585366
+    },
+    {
+      "epoch": 6,
+      "loss": 0.08995240610414024,
+      "val_ap": 0.9962844494480163,
+      "epoch_sec": 28.111645936965942,
+      "gates": {},
+      "train_acc": 0.9806034482758621,
+      "val_loss": 0.3340761546348418,
+      "val_acc": 0.9878048780487805
+    },
+    {
+      "epoch": 7,
+      "loss": 0.027509581761290158,
+      "val_ap": 0.9971496935582407,
+      "epoch_sec": 27.844404697418213,
+      "gates": {},
+      "train_acc": 0.9946120689655172,
+      "val_loss": 0.3728744013994014,
+      "val_acc": 0.9847560975609756
+    },
+    {
+      "epoch": 8,
+      "loss": 0.048129991255901304,
+      "val_ap": 0.9965935562696442,
+      "epoch_sec": 27.817015409469604,
+      "gates": {},
+      "train_acc": 0.9870689655172413,
+      "val_loss": 0.2879775782593593,
+      "val_acc": 0.9817073170731707
+    },
+    {
+      "epoch": 9,
+      "loss": 0.04694508426473476,
+      "val_ap": 0.9967141618727089,
+      "epoch_sec": 27.829267978668213,
+      "gates": {},
+      "train_acc": 0.9892241379310345,
+      "val_loss": 0.6052445128426038,
+      "val_acc": 0.9847560975609756
+    },
+    {
+      "epoch": 10,
+      "loss": 0.03050695670540806,
+      "val_ap": 0.9965384228209218,
+      "epoch_sec": 27.81645441055298,
+      "gates": {},
+      "train_acc": 0.990301724137931,
+      "val_loss": 0.5857728756420981,
+      "val_acc": 0.9878048780487805
+    },
+    {
+      "epoch": 11,
+      "loss": 0.008960029469343336,
+      "val_ap": 0.9964481546885441,
+      "epoch_sec": 27.507083415985107,
+      "gates": {},
+      "train_acc": 0.9978448275862069,
+      "val_loss": 0.5180571702978469,
+      "val_acc": 0.9786585365853658
+    },
+    {
+      "epoch": 12,
+      "loss": 0.02728268388216685,
+      "val_ap": 0.9969325700466469,
+      "epoch_sec": 27.535862684249878,
+      "gates": {},
+      "train_acc": 0.9935344827586207,
+      "val_loss": 0.58960775199168,
+      "val_acc": 0.9847560975609756
+    }
+  ],
+  "threshold": {
+    "clip": 0.4504102954211143,
+    "segment": 0.03228325769305229
+  },
+  "val": {
+    "clip": {
+      "ap": 0.9971496935582407,
+      "roc_auc": 0.9981481481481481,
+      "fnr_at_5fpr": 0.009259259259259259,
+      "macro_f1": 0.993097643097643,
+      "fnr": 0.009259259259259259
+    }
+  },
+  "test_fold": {
+    "clip": {
+      "ap": 1.0,
+      "roc_auc": 1.0,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 0.9909172735455364,
+      "fnr": 0.0
+    },
+    "clip_max": {
+      "ap": 1.0,
+      "roc_auc": 1.0,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 0.9909172735455364,
+      "fnr": 0.0
+    },
+    "segment": {
+      "ap": 0.9998347294513305,
+      "roc_auc": 0.9990039246793376,
+      "fnr_at_5fpr": 0.0018975332068311196,
+      "macro_f1": 0.9769782451196087,
+      "fnr": 0.0014231499051233396
+    }
+  },
+  "gates": {},
+  "fold_scheme": "official",
+  "train_frac": 1.0,
+  "last_epoch": {
+    "epoch": 12,
+    "test_fold_clip_ap": 1.0,
+    "env_ap": 0.9605042818124672
+  },
+  "deterministic": true,
+  "heldout": {
+    "n": 416,
+    "clip": {
+      "ap": 0.9996938879622862,
+      "roc_auc": 0.9999044068444699,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 0.9966975477704478,
+      "fnr": 0.0
+    }
+  },
+  "env": {
+    "n_segments": 3801,
+    "n_positive": 762,
+    "positive_rate": 0.20047355958958168,
+    "ap": 0.9737061586376525,
+    "roc_auc": 0.9879138997062682,
+    "fnr_at_5fpr": 0.049868766404199474,
+    "threshold": 0.03228325769305229,
+    "macro_f1": 0.931329522591134,
+    "fnr": 0.05249343832020997,
+    "ap_per_recording": {
+      "1_AUDIO.wav": 0.9955992019406358,
+      "2_AUDIO.wav": 0.9988505145277978,
+      "3_AUDIO.wav": 0.9740638301923158,
+      "4_AUDIO.wav": 0.9808572056113946,
+      "5_AUDIO.wav": 0.9397960298704435,
+      "6_AUDIO.wav": 0.9732926785999049
+    }
+  },
+  "selftrain": {
+    "AtoB": {
+      "rounds": [
+        {
+          "round": 0,
+          "n_pseudo": 1867,
+          "n_pseudo_pos": 336,
+          "pseudo_acc": 0.9812533476164971
+        },
+        {
+          "round": 1,
+          "n_pseudo": 1879,
+          "n_pseudo_pos": 340,
+          "pseudo_acc": 0.9803086748270357
+        }
+      ],
+      "eval_ap_source": 0.9813579180590967,
+      "eval_ap_adapted": 0.9834093506204622
+    },
+    "BtoA": {
+      "rounds": [
+        {
+          "round": 0,
+          "n_pseudo": 1874,
+          "n_pseudo_pos": 325,
+          "pseudo_acc": 0.9882604055496265
+        },
+        {
+          "round": 1,
+          "n_pseudo": 1880,
+          "n_pseudo_pos": 325,
+          "pseudo_acc": 0.9872340425531915
+        }
+      ],
+      "eval_ap_source": 0.9658453606992996,
+      "eval_ap_adapted": 0.9635860839088966
+    },
+    "env_ap_source": 0.9737061586376525,
+    "env_ap_adapted": 0.9623361913048065,
+    "settings": {
+      "st_rounds": 2,
+      "st_epochs": 2,
+      "st_conf": 0.9,
+      "st_lr": 5e-06,
+      "st_event": 6.0
+    }
+  }
+}
