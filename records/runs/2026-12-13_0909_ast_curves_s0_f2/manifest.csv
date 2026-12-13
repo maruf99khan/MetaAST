@@ -1,0 +1,3 @@
+source,stored_as,bytes,sha256,where
+/kaggle/working/runs_ast_curves/ast_curves_s0_f2/ast_f2_s0.json,files/ast_curves_s0_f2/ast_f2_s0.json,6591,4a50020ac233efecaa744e75102d5792f80fe76fe24b19be03f546ed6b618fa6,github
+/kaggle/working/runs_ast_curves/ast_curves_s0_f2/ast_f2_s0_pred.csv,files/ast_curves_s0_f2/ast_f2_s0_pred.csv,337926,a1811ce803a81223a6e4d5d961d934d99da2104a1e0361e738350b02692dde58,github
