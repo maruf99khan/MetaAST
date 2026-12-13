@@ -32,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import analyse  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from metaast.adapt import em_prior, hmm_posterior  # noqa: E402
+from metaast.adapt import SOURCE_PRIOR, em_prior, hmm_posterior  # noqa: E402
 
 WINDOW_SEC = 5.0
 EPS = 1e-6
@@ -98,12 +98,12 @@ def metrics(y: np.ndarray, p: np.ndarray, thr: float) -> dict:
             "fa_per_h": fp / hours}
 
 
+PRIOR = SOURCE_PRIOR  # set by --prior; the effective training prior of the scores (0.5 under class-balanced loss)
+
+
 def source_prior(j: dict) -> float:
-    """Aircraft share among training clips; AeroSonicDB has 625 aircraft / 1,895 clips, so fall back to that."""
-    for k in ("train_pos_rate", "prior"):
-        if k in j:
-            return float(j[k])
-    return 625 / 1895
+    """Training prior the scores correspond to. All models use a class-balanced loss, so this is 0.5 (see adapt.py)."""
+    return PRIOR
 
 
 def run(variants: list[str], records: Path) -> pd.DataFrame:
@@ -168,11 +168,11 @@ def temporal(variants: list[str], records: Path, durations=(3, 6, 12)) -> str:
         for _, g in e.groupby("filename"):
             y, p = g["label"].to_numpy().astype(int), g["score"].to_numpy().astype(float)
             ys.append(y)
-            thr, pi = em_prior(p, 625 / 1895)
+            thr, pi = em_prior(p, PRIOR)
             outs.setdefault("raw (EM thr)", []).append((p, thr))
             outs.setdefault("med5 (EM thr)", []).append((1 / (1 + np.exp(-median_filter(logit(p), 5))), thr))
             for d in durations:
-                outs.setdefault(f"hmm{d}", []).append((hmm_posterior(p, 625 / 1895, d, site_prior=pi)[0], 0.5))
+                outs.setdefault(f"hmm{d}", []).append((hmm_posterior(p, PRIOR, d, site_prior=pi)[0], 0.5))
         yc = np.concatenate(ys)
         for m, lst in outs.items():
             ms = [metrics(y, q, t) for y, (q, t) in zip(ys, lst)]
@@ -193,7 +193,11 @@ def main(argv=None) -> int:
     ap.add_argument("--variants", nargs="+", default=["ast", "cnn_mfcc"])
     ap.add_argument("--records", default="records")
     ap.add_argument("--out", default="results/deploy_threshold.md")
+    ap.add_argument("--prior", type=float, default=SOURCE_PRIOR,
+                    help="training prior of the scores (0.5 = class-balanced loss; 0.33 = old, wrong value)")
     a = ap.parse_args(argv)
+    global PRIOR
+    PRIOR = a.prior
     res = run(a.variants, Path(a.records))
     if res.empty:
         print("no runs with environmental predictions found")

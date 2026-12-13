@@ -420,3 +420,26 @@ with only a linear classifier on frozen features, about 7 to 8 points above the 
 the fine-tuned AST (PaSST frozen equals it, 95.51 vs 95.63). So RQ1 is a pretraining effect, not an AST-specific one; the transformer is
 not what matters. Caveats: frozen probes only (one probe fit per fold, no seeds), the playbook's fine-tuned PaSST / EfficientAT runs were
 not done, and the zero-shot AudioSet heads are poor in this soundscape for all three (68 to 76 env AP).
+
+## Gap-audit fixes on cached scores (2026-12-13; DECISIONS 23; results/deploy_threshold.md, calibration.md, selftrain.md)
+- **Training prior 0.33 -> 0.5 (bug fix).** AST conclusions hold and improve slightly: EM threshold FPR 1.7 -> 0.9 %, FNR
+  13.3 -> 16.0 %, F1 89.4 -> 89.1, false alarms 10 -> 5 per hour; EM share error on recording 5 falls (18.8 -> 14.9 % vs true
+  14.1 %). Stage-2 HMM (30 s) env AP 96.99 -> 97.13. CNN EM still fails (FPR 59.5 %, share estimates 35-88 % vs true 14-27 %),
+  so the CNN failure was not caused by the wrong prior.
+- **Calibration under deployment.** AST raw scores are well calibrated on the env set (ECE 2.6 ± 1.5 %, Brier 3.5); the CNN's are
+  not (ECE 33.7 ± 8.2 %, Brier 19.6). Platt scaling on labelled source windows calibrates both in-domain (ECE 0.8 / 2.0 %) but
+  does **not** fix the CNN on the env set (ECE 38.1 %) and slightly hurts AST there (12.9 %). Reading: the CNN's problem is
+  covariate shift (its scores move under new soundscapes), which source recalibration cannot repair; AST's scores stay
+  calibrated under the shift. Claim to make: "pretrained AST stays calibrated under deployment shift", not "calibration
+  (fixable on source) explains the CNN failure". Platt does help the CNN partly (EM share error 47 -> 32 points; HMM no longer
+  hurts: 79.8 -> 88.0 AP).
+- **Label-shift baselines (AST, mean abs. share error in points over 90 run x site pairs):** EM 3.4, BBSE 3.9, Platt+EM 4.9,
+  classify-and-count 2.8. With a calibrated model all simple estimators work; EM gives the fewest false alarms (5/h vs 8-24/h).
+  Stage 1 is a practical recipe, not a new estimator.
+- **Stage 3, stricter test:** seed-averaged folds (df 4) +1.38 AP, 5/5 folds, p = 0.119, 90 % CI [-0.11, +2.88]; + HMM (prior 0.5)
+  97.13 -> 98.03, 14/15, p = 0.146. **Causal direction** (adapt on first half, score second): +0.92, 13/15 runs; reverse +1.89.
+  **Per recording:** largest gain on recording 5, the only one with off-site audio (87.80 -> 91.69, 13/15 runs); recording 3
+  +1.81 (15/15); recordings 1-2 at the ceiling (~99.3-99.8, changes within ±0.2). CNN control: no consistent gain on any recording.
+- **Learning curves (queue F, ast_curves, AST seed 0, 15 fixed epochs):** training loss -> 0.00-0.02 and training accuracy ->
+  99.6-100 % by epoch 12; validation accuracy flat at 95-99.7 % after epochs 1-3; validation loss stops improving early and
+  fluctuates (fold 5: 1.0-2.1), i.e. overconfidence after fitting. Best val-AP epochs 1, 7, 1, 2, 9.

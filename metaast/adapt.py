@@ -13,7 +13,12 @@ from __future__ import annotations
 import numpy as np
 
 EPS = 1e-6
-SOURCE_PRIOR = 625 / 1895  # aircraft share of AeroSonicDB clips (training prior of every model)
+# Effective training prior of the scores. Every model is trained with a class-balanced loss (AST: BCE pos_weight =
+# n_neg / n_pos; CNN: sklearn-style balanced weights), so its posteriors correspond to a 50 % aircraft prior, not to the
+# 33 % clip share (625 / 1,895). Fixed 2026-12-13 (DECISIONS 23, from the paper gap audit).
+SOURCE_PRIOR = 0.5
+# Value used before the fix. The recorded stage-3 self-training runs (2026-12-11/12) built their HMM pseudo-labels with it.
+LEGACY_SOURCE_PRIOR = 625 / 1895
 
 
 def em_prior(p: np.ndarray, prior_src: float = SOURCE_PRIOR, iters: int = 200, tol: float = 1e-8) -> tuple[float, float]:

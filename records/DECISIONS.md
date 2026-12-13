@@ -97,3 +97,19 @@ Each entry: date (Dhaka) — decision — why — evidence.
     crops, threshold 0.5) and val_acc (clips, threshold 0.5 on mean window probability). Queue F runs a fixed 15 epochs with
     early stopping off (`--patience 100`); analyse.py labels them `ast_curves` so they never enter the main tables. Figures only.
     The paper targets the course length (10-12 pages, ACL format) first; a shorter 8-page cut can be made later for a venue.
+23. **2026-12-13 — Fixes from the paper gap audit (/mnt/project-files/reports/MetaAST paper gap audit.md), all on cached scores.**
+    (a) **Training prior corrected to 0.5.** Every model is trained with a class-balanced loss, so its scores correspond to a 50 %
+    aircraft prior, not the 33 % clip share that `metaast/adapt.py` used for EM and the HMM. `adapt.SOURCE_PRIOR = 0.5`;
+    the old value stays as `LEGACY_SOURCE_PRIOR` because the recorded stage-3 runs built their pseudo-labels with it (stated in
+    the paper; no GPU re-run). `deploy_threshold.py --prior` reproduces the old tables exactly with 0.3298.
+    (b) **Stage 3 is described as what it is:** one model adapted on one time-half of all six recordings together, with labelled
+    source batches mixed in 1:1 (pooled transductive self-training with source replay), not per-site and not source-free.
+    (c) **The env set is a deployment test, not a cross-site test.** Dataset paper (arXiv 2311.06368, Table 3 and text): location 2
+    covers only the first 30 min of environment hour 5 (= our recording 5, hours numbered from 1), 9.13 % of the set, mostly road
+    traffic; the rest is the training site. Recording 5 is reported separately as the only off-site evidence.
+    (d) **Calibration measured directly and label-shift baselines added** (`scripts/calibration.py`, results/calibration.md):
+    ECE / Brier / NLL on source test-fold and env windows; BBSE, classify-and-count and Platt+EM next to EM. Source test-fold
+    windows are the labelled source set because the CNN runs cache no validation windows.
+    (e) **Stage 3 reporting:** seed-averaged df-4 test, per-recording table and the causal direction (adapt on first half, score
+    second) added to results/selftrain.md. The adaptation settings were chosen while looking at the same six recordings; the
+    paper says so and labels stage 3 exploratory.
