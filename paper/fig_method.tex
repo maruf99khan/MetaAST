@@ -1,0 +1,79 @@
+% Method figure (TikZ). Panel (a): detector and the metadata variants. Panel (b): the label-free deployment pipeline.
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize,
+  >=Stealth,
+  box/.style={draw=navy, rounded corners=2pt, line width=0.55pt, align=center, inner sep=2.5pt, fill=white},
+  enc/.style={box, fill=astblue!12, minimum width=1.75cm, minimum height=0.36cm},
+  ctx/.style={box, fill=ctxteal!14},
+  aux/.style={box, fill=auxorange!16},
+  stage/.style={box, fill=astblue!8, minimum height=1.15cm, text width=2.55cm},
+  lab/.style={font=\tiny, text=inkgray, align=center},
+  flow/.style={->, line width=0.65pt, draw=navy},
+  cflow/.style={->, line width=0.65pt, draw=ctxteal},
+  aflow/.style={->, line width=0.65pt, draw=auxorange, dashed},
+]
+% ---------------------------------------------------------------- panel (a)
+\node[anchor=west, font=\footnotesize] at (-0.3, 3.35) {\textbf{(a) Detector and metadata variants}};
+
+\node (wave) at (-0.15, 0.9) {\includegraphics[width=0.85cm]{figures/icon_waveform.png}};
+\node[lab, below=-1pt of wave] {5-s window, 16\,kHz};
+\node (spec) at (2.0, 0.9) {\includegraphics[width=0.85cm]{figures/icon_spectrogram.png}};
+\node[lab, below=-1pt of spec] {log-mel $128{\times}512$};
+\draw[flow] (wave) -- (spec);
+
+\node[enc] (l1) at (4.2, 0.0) {layers 1--8};
+\node[enc, above=0.10cm of l1] (l9) {layer 9};
+\node[enc, above=0.05cm of l9] (l10) {layer 10};
+\node[enc, above=0.05cm of l10] (l11) {layer 11};
+\node[enc, above=0.05cm of l11] (l12) {layer 12};
+\begin{scope}[on background layer]
+  \node[draw=navy, dashed, rounded corners=3pt, fit=(l1)(l12), inner sep=3pt] (encfit) {};
+\end{scope}
+\node[lab, below=0pt of encfit] {AST encoder (AudioSet-pretrained)};
+\draw[flow] (spec.east) -- ++(0.3,0) |- (l1.west);
+
+\node[box, fill=astblue!20] (cls) at (6.45, 1.86) {[CLS]+dist\\pool};
+\draw[flow] (l12.east) -- (cls.west);
+\node[box] (head) at (8.45, 1.86) {detection head\\$p(\text{aircraft}\mid x)$};
+\draw[flow] (cls) -- (head);
+
+% M1 auxiliary heads (Class A targets)
+\node[aux, text width=3.0cm] (auxh) at (8.45, 3.05) {\textbf{M1}: heads for engine type, engine count, MTOW, altitude band};
+\node (adsb) at (10.45, 3.05) {\includegraphics[width=0.5cm]{figures/icon_adsb.png}};
+\node[lab, right=-2pt of adsb] {ADS-B\\(Class A,\\targets only)};
+\draw[aflow] (cls.north) |- (auxh.west);
+
+% context tokens (Class C inputs)
+\node[ctx, text width=3.3cm] (tok) at (11.4, 0.55) {9 context tokens: microphone, site, hour, month, 5 ERA5 weather fields (Class C, audited)};
+\node (wx) at (10.35, -0.45) {\includegraphics[width=0.5cm]{figures/icon_weather.png}};
+\node (ck) at (11.0, -0.45) {\includegraphics[width=0.42cm]{figures/icon_clock.png}};
+\node (mi) at (11.55, -0.45) {\includegraphics[width=0.36cm]{figures/icon_mic.png}};
+\draw[cflow] (tok.west) -- ++(-1.2,0) |- (l10.east);
+\node[lab, anchor=north] at (6.85, 0.88) {\textbf{M2} gated cross-attn / \textbf{FiLM}\\into layers 9--12};
+\node (gate) at (6.4, 0.05) {\includegraphics[width=0.5cm]{figures/icon_gate.png}};
+\node[lab, right=-1pt of gate] {gate $\tanh\alpha$, $\alpha_0{=}0$};
+\draw[cflow] (tok.north) |- node[lab, pos=0.25, right] {\textbf{late fusion}} ($(head.east)+(0,-0.1)$);
+
+% ---------------------------------------------------------------- panel (b)
+\node[anchor=west, font=\footnotesize] at (-0.3, -1.25) {\textbf{(b) Label-free deployment at a recording site}};
+\node (rec) at (0.35, -2.45) {\includegraphics[width=0.75cm]{figures/icon_mic.png}};
+\node[lab, below=-1pt of rec] {unlabelled\\1-h recording};
+\node[stage] (s0) at (2.65, -2.45) {\textbf{Window scores}\\trained detector,\\5-s segments};
+\node[stage] (s1) at (5.75, -2.45) {\textbf{Stage 1: prior shift}\\EM estimates the site's aircraft share $\hat\pi$; decide at $\tilde p{=}0.5$};
+\node[stage] (s2) at (8.85, -2.45) {\textbf{Stage 2: HMM}\\two-state forward--backward smoothing, events $\approx$30\,s};
+\node[stage] (s3) at (11.95, -2.45) {\textbf{Stage 3: self-training}\\HMM pseudo-labels from half A, score half B, swap};
+\node at ($(s1.north east)+(-0.25,0.22)$) {\includegraphics[width=0.42cm]{figures/icon_prior.png}};
+\node at ($(s3.north east)+(-0.25,0.22)$) {\includegraphics[width=0.36cm]{figures/icon_loop.png}};
+\draw[flow] (rec) -- (s0);
+\draw[flow] (s0) -- (s1);
+\draw[flow] (s1) -- (s2);
+\draw[flow] (s2) -- (s3);
+\node[lab, below=1pt of s1] {no target labels; training prior $\pi_s{=}0.5$};
+\node[lab, below=1pt of s3] {+ labelled source batches (1:1 replay)};
+\end{tikzpicture}}
+\caption{\textbf{Method overview.} (a) The audio-only detector is a fine-tuned AST. M1 adds auxiliary heads that predict ADS-B aircraft attributes (Class~A, used as training targets only). M2, FiLM and late fusion condition on nine audited context fields (Class~C) through zero-initialised gates, so every variant starts as the pretrained AST. (b) At deployment, a recording site gives only unlabelled audio. Stage~1 re-weights window posteriors to the site's estimated aircraft share \citep{saerens2002adjusting}, stage~2 smooths them in time with a two-state HMM, and stage~3 fine-tunes on confident HMM pseudo-labels from one time-half of every recording and scores the other half. Icons were made with an image model; all text was added in \LaTeX.}
+\label{fig:method}
+\end{figure*}

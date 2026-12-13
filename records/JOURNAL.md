@@ -33,3 +33,10 @@
 - Next: shuffle repeat seeds 1, 2; AST seeds 1, 2 with env; M1/M2 5 folds with env; then FiLM, late fusion, PaSST, EfficientAT.
 - 2026-12-09: M1 and M2 fold 1 with env scoring: 97.52 / 97.18 vs AST 96.97 env AP (inside noise). M2 not bit-reproducible.
 - 2026-12-09: CNN-MFCC under the MetaAST protocol: env AP 87.88 ± 3.19 (AST +8.3). M1 engine-type target bug found (turbofan) and fixed; M1 must be rerun.
+
+## 2026-12-13 (Dhaka) — paper draft
+- Full ACL draft in `paper/` (main.tex, appendix.tex, refs.bib, fig_method.tex). Data figures come only from
+  `records/` via `scripts/paper_figs.py`; the teaser (Fig. 1) and method-figure icons were made by the authors with an
+  image model and say so in the captions. 14 pages: main text through Limitations ends on page 10, references 10-12,
+  appendix 13-14. Open checks (bib details, university name, page-limit rule) are in `paper/CHECKS.md`.
+- README now has the headline results and the reproduce steps.
