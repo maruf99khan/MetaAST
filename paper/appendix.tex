@@ -171,14 +171,55 @@ Mean abs.\ error & & 3.4 & 3.9 & 2.8 & 47.3 \\
 \end{table}
 
 \sloppy
+\section{Frozen probes: calibration and label-free stages}\label{app:probes}
+To test whether the calibration and stage-1 results are specific to fine-tuned AST, we apply the same analysis (\texttt{scripts/probe\_deploy.py}) to the saved scores of the three frozen probes (class-balanced logistic regression, training prior 0.5; one probe per fold, no seeds). Stage 1 is evaluated per recording and averaged over 6 recordings $\times$ 5 folds.
+
+\begin{table}[h]
+\centering\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Probe & src ECE & env ECE & env AP & HMM-6 AP & EM share err \\
+\midrule
+AST (512 fr.) & 9.5 & 3.5 & 94.96 & 97.26 & 3.1 \\
+EfficientAT & 15.2 & 3.4 & 94.62 & 96.58 & 3.2 \\
+PaSST & 13.6 & 3.2 & 95.51 & 97.60 & 2.9 \\
+\bottomrule
+\end{tabular}}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{EM threshold} & \multicolumn{2}{c}{Fixed 0.5} \\
+Probe & FPR / FNR / F1 & FA/h & FPR / FNR / F1 & FA/h \\
+\midrule
+AST (512 fr.) & 0.9 / 17.8 / 88.1 & 5 & 2.7 / 10.7 / 88.5 & 16 \\
+EfficientAT & 1.5 / 16.5 / 87.4 & 9 & 3.3 / 11.2 / 87.3 & 20 \\
+PaSST & 0.4 / 18.0 / 88.8 & 3 & 2.1 / 10.5 / 89.8 & 12 \\
+\bottomrule
+\end{tabular}}
+\caption{Frozen probes on the soundscapes. ECE in \% (15 equal-mass bins); source ECE has large fold variance (SD 11--22). All three stay calibrated on the soundscapes (ECE $\le$3.5\%), EM recovers the aircraft share within about 3 points, and EM trades recall for 2--4$\times$ fewer false alarms per hour at similar F1. Source: \texttt{results/probe\_deploy.md}.}
+\label{tab:probes}
+\end{table}
+
+\section{Deviations from the study plan}\label{app:deviations}
+\begin{itemize}\itemsep0pt
+\item \textbf{Primary comparisons.} The plan named four primary context comparisons (M1 vs.\ AST, M2 vs.\ AST, M2 vs.\ FiLM, M2 vs.\ late). With Holm correction over these four, all corrected $p=1.0$ on both test-fold and soundscape AP (largest soundscape difference $+0.39$ AP, M2 vs.\ AST; Wilcoxon over 15 pairs $p\ge0.21$). The wider Holm families in the main text give the same conclusion. Source: \texttt{results/tables.md}, ``Primary comparisons''.
+\item \textbf{Research question 2} changed after the first results: the planned leakage-audit question became the label-free adaptation question. Its stages were designed while viewing the soundscapes and are reported as exploratory.
+\item \textbf{$\lambda$ for M1} was fixed at 0.3 rather than selected on validation; the later sweep (0.1, 1.0) changed nothing.
+\item \textbf{Not run:} fine-tuned PaSST/EfficientAT (frozen probes only), gate and field-dropout ablations, per-target M1 ablations, AeroSonicDB-3K (not obtained).
+\item \textbf{Bootstrap} was first computed on seed 0 only; we now report it per seed (AST$-$CNN $+3.2$ to $+7.9$ AP).
+\item \textbf{Stage 3} pseudo-labelling used the dataset prior 0.33 rather than the class-balanced 0.5 used by stages 1--2; rerunning it needs about 3 GPU-hours and was not done.
+\item \textbf{Reruns:} runs voided for bugs are kept in \texttt{records/} and marked; tables use only collected, valid runs.
+\end{itemize}
+
 \section{Reproducibility, compute and leakage checklist}
 \label{app:repro}
 
-\paragraph{Run records.} Each of the 291 recorded runs stores its command, git commit, package versions, GPU type, SHA-256 hashes of its inputs, the full log and all outputs in \texttt{records/runs/}; \texttt{records/DECISIONS.md} logs every design decision with its date and \texttt{records/FINDINGS.md} every result. Total compute: about 54 GPU-hours on Kaggle T4/P100 GPUs, including failed and voided runs.
+\paragraph{Run records.} Each of the 296 recorded runs stores its command, git commit, package versions, GPU type, SHA-256 hashes of its inputs, the full log and all outputs in \texttt{records/runs/}; \texttt{records/DECISIONS.md} logs every design decision with its date and \texttt{records/FINDINGS.md} every result. Total compute: about 54 GPU-hours on Kaggle T4/P100 GPUs, including failed and voided runs.
 
 \paragraph{Rerun stability.} Training the 20 seed-0 configurations of M1, M2, FiLM and late fusion three times gives a per-fold environmental AP SD of 0.26\pp\ on average (median 0.02); large differences occur only when numeric drift changes the early-stopping epoch on the saturated validation fold.
 
-\paragraph{Leakage checklist} \citep{kapoor2023leakage}. Train/test separation: folds grouped by recording session, test dates after training dates, no file in two splits. Illegitimate features: duration and Class A fields excluded by the audit; context fields audited; hour tested by removal. Test distribution: the soundscapes are continuous audio never used for training or model selection; the adaptation settings were set while viewing them (\S\ref{sec:limitations}). Pre-processing: fixed 5-s windows, no statistics computed on test data. Shuffle check: Appendix~\ref{app:shuffle}.
+\paragraph{Leakage checklist} \citep{kapoor2023leakage}. Train/test separation: folds grouped by recording session, test dates after training dates, no file in two splits. Illegitimate features: duration and Class A fields excluded by the audit; context fields audited; hour tested by removal. Test distribution: the soundscapes are continuous audio never used for training or checkpoint selection, but the label-free stage settings (stages 1--3) were chosen while viewing them, so those results are exploratory (\S\ref{sec:limitations}). Pre-processing: fixed 5-s windows, no statistics computed on test data. Shuffle check: Appendix~\ref{app:shuffle}.
 
 \paragraph{Reproducing the paper.} \texttt{README.md} in the repository lists every command:
 \begin{itemize}\setlength{\itemsep}{0pt}
@@ -186,6 +227,7 @@ Mean abs.\ error & & 3.4 & 3.9 & 2.8 & 47.3 \\
 \item \texttt{scripts/analyse.py} rebuilds the main tables from \texttt{records/};
 \item \texttt{deploy\_threshold.py} rebuilds the threshold tables;
 \item \texttt{calibration.py} rebuilds the calibration tables;
+\item \texttt{probe\_deploy.py} rebuilds the frozen-probe table (Appendix~\ref{app:probes});
 \item \texttt{selftrain\_table.py} rebuilds the self-training tables;
 \item \texttt{scripts/paper\_figs.py} rebuilds every data figure.
 \end{itemize}

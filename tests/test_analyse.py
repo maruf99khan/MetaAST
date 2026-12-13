@@ -71,3 +71,4 @@ def test_labels_for_todays_controls_and_ablations():
     assert lab({"variant": "m2", "args": {"layers": "0,1,2,3"}}) == "m2_layers0-1-2-3"
     assert lab({"variant": "m2", "args": {"all_tokens": True}}) == "m2_alltokens"
     assert lab({"variant": "ast", "args": {"selftrain": True}}) == "ast_st"
+    assert lab({"variant": "ast", "args": {"selftrain": True, "st_prior": 0.5}}) == "ast_st50"

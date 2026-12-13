@@ -30,7 +30,11 @@ def f1_fnr_at_threshold(y, s, thr: float) -> dict:
 
 
 def fnr_at_fpr(y, s, fpr: float = 0.05) -> float:
-    """FNR at the threshold where the false-positive rate on these scores is at most `fpr`."""
+    """FNR at the threshold where the false-positive rate on these scores is at most `fpr`.
+
+    Decision rule: a window is called aircraft when its score is strictly above `thr`. FPR = mean(neg > thr) <= fpr
+    (the "higher" quantile guarantees this even with tied negative scores) and a positive is missed when its score is
+    <= thr, so FPR and FNR come from the same rule. Ties at the cutoff are therefore counted as negative calls."""
     y = np.asarray(y).astype(int)
     s = np.asarray(s, dtype=float)
     neg, pos = s[y == 0], s[y == 1]

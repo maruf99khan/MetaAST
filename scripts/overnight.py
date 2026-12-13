@@ -104,6 +104,14 @@ def st_jobs(folds, seed: int = 0) -> list[dict]:
                       f"--variant ast --fold {k} --seed {seed} {FINAL} --selftrain") for k in folds]
 
 
+def st05_jobs(seeds, folds=FOLDS) -> list[dict]:
+    """Stage-3 rerun with the corrected pseudo-label prior 0.5 (the first 15 runs used 0.33; DECISIONS 23/24).
+    Own names and output folders, and --st_prior in the args, so analyse.py / selftrain_table.py keep the two apart."""
+    return [train_job(f"ast_st05_env_s{s}_f{k}", "/kaggle/working/runs_ast_st05",
+                      f"--variant ast --fold {k} --seed {s} {FINAL} --selftrain --st_prior 0.5")
+            for s in seeds for k in folds]
+
+
 def cnn_st_jobs(seeds) -> list[dict]:
     """CNN control for stage 3: the same self-training protocol on the CNN-MFCC baseline (does self-training on
     miscalibrated pseudo-labels hurt?). Own variant name, so analyse.py keeps it apart from the CNN baseline rows.
@@ -183,7 +191,7 @@ def curve_jobs() -> list[dict]:
     return cv_jobs("ast", "ast_curves", "--epochs 15 --patience 100")
 
 
-QUEUES = {"A": queue_a, "B": queue_b, "C": queue_c, "D": queue_d, "P1": queue_p1, "P2": queue_p2, "E": backbone_jobs, "F": curve_jobs,
+QUEUES = {"A": queue_a, "B": queue_b, "C": queue_c, "D": queue_d, "P1": queue_p1, "P2": queue_p2, "E": backbone_jobs, "F": curve_jobs, "G": lambda: st05_jobs([0, 1, 2]),
           "ST1": lambda: st_jobs([1, 2, 3]), "ST2": lambda: st_jobs([4, 5]),
           "CK1": lambda: ckpt_jobs(["m1", "m2"]), "CK2": lambda: ckpt_jobs(["film", "late"])}
 

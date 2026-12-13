@@ -108,6 +108,33 @@ Mean ROC-AUC 0.636, 10 of 13 seeds above 0.5 (a leak-free pipeline scatters on b
 
 Block bootstrap (1-minute blocks within recordings, seed 0, 5-fold-model average) AP(ast) - AP(cnn_mfcc) on the environmental set: +4.02 points, 95% CI [+2.32, +6.13] (10000 resamples). Block-length sweep (95% CI, 2,000 resamples): 30 s: [+2.49, +5.87]; 60 s: [+2.29, +6.09]; 120 s: [+2.17, +6.44]; 300 s: [+2.24, +6.66].
 
+Block bootstrap (1-minute blocks within recordings, seed 1, 5-fold-model average) AP(ast) - AP(cnn_mfcc) on the environmental set: +7.86 points, 95% CI [+5.09, +11.17] (10000 resamples). Block-length sweep (95% CI, 2,000 resamples): 30 s: [+5.47, +10.65]; 60 s: [+5.13, +10.94]; 120 s: [+4.66, +11.60]; 300 s: [+3.32, +13.31].
+
+Block bootstrap (1-minute blocks within recordings, seed 2, 5-fold-model average) AP(ast) - AP(cnn_mfcc) on the environmental set: +3.20 points, 95% CI [+1.18, +5.79] (10000 resamples). Block-length sweep (95% CI, 2,000 resamples): 30 s: [+1.35, +5.39]; 60 s: [+1.22, +5.79]; 120 s: [+1.00, +6.01]; 300 s: [+0.98, +6.39].
+
+## Pre-registered primary comparisons (proposal 6.3; audit 2026-12-14)
+
+Context variants see every field as missing on the environmental set (the recordings carry no metadata), so for M2, FiLM and late fusion only the test-fold rows test the use of context.
+
+### Environmental AP
+
+| Comparison | Mean diff (AP points) | Wins / pairs | p (corrected t) | Holm p (4) | Wilcoxon p (15 pairs) |
+|---|---|---|---|---|---|
+| m1 vs ast | +0.13 | 6/15 | 0.8753 | 1.0000 | 0.6387 |
+| m2 vs ast | +0.39 | 10/15 | 0.6599 | 1.0000 | 0.2078 |
+| m2 vs film | +0.11 | 10/15 | 0.8991 | 1.0000 | 0.5614 |
+| m2 vs late | +0.28 | 10/15 | 0.7668 | 1.0000 | 0.3028 |
+
+### Test-fold clip AP
+
+| Comparison | Mean diff (AP points) | Wins / pairs | p (corrected t) | Holm p (4) | Wilcoxon p (15 pairs) |
+|---|---|---|---|---|---|
+| m1 vs ast | -0.02 | 5/15 | 0.7845 | 1.0000 | 0.6496 |
+| m2 vs ast | +0.01 | 6/15 | 0.9517 | 1.0000 | 0.5829 |
+| m2 vs film | -0.04 | 3/15 | 0.8493 | 1.0000 | 0.1361 |
+| m2 vs late | +0.02 | 7/15 | 0.9126 | 1.0000 | 0.7299 |
+
+
 ## Robust statistics vs `ast` on Environmental AP (review 2026-12-11)
 
 p (15 pairs) = corrected t-test over fold x seed; p (5 folds) = same test on seed-averaged folds (df 4). Equivalent = 90% corrected CI inside +-1 AP point (TOST, alpha 0.05).

@@ -1,0 +1,138 @@
+#!/usr/bin/env python
+"""Calibration and label-free stage 1-2 for the frozen-probe models (CPU, cached scores only).
+
+Audit item R2 (2026-12-14): the paper links label-free adaptation to calibration using two models only (fine-tuned AST,
+CNN-MFCC). The frozen AST (512 frames), EfficientAT mn10_as and PaSST probes are three more models whose per-window
+scores are already saved, so the same stage 1 (prior-shift EM threshold per recording) and stage 2 (HMM, 30-s events)
+can be applied to them without any training. Each probe is a class-balanced logistic regression (scripts/zeroshot.py),
+so its scores correspond to a 0.5 training prior, like the fine-tuned models.
+
+Source calibration uses each fold probe's own test-fold windows. Fold membership is read from the seed-0 fine-tuned AST
+run of the same fold (its *_pred.csv, split test/test_fold), because the probe files store scores for every clip.
+
+    python scripts/probe_deploy.py --records records --out results/probe_deploy.md
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from sklearn.metrics import average_precision_score
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.dirname(__file__))
+
+import analyse  # noqa: E402
+from calibration import brier, ece  # noqa: E402
+from deploy_threshold import metrics  # noqa: E402
+from metaast.adapt import SOURCE_PRIOR, em_prior, hmm_posterior  # noqa: E402
+
+PROBES = {  # model label -> run folder name fragment (frozen probe runs with matched 16 kHz, 5-s windows)
+    "AST probe (512 frames)": "zeroshot_probe_512",
+    "EfficientAT mn10_as probe": "zeroshot_probe_efficientat",
+    "PaSST probe": "zeroshot_probe_passt",
+}
+
+
+def _probe_dir(records: Path, frag: str) -> Path | None:
+    hits = sorted(p for p in records.glob(f"runs/*{frag}") if p.is_dir())
+    if not hits:
+        return None
+    files = list(hits[-1].glob("files/*/zeroshot_env_pred.csv"))
+    return files[0].parent if files else None
+
+
+def fold_files(records: Path) -> dict[int, set[str]]:
+    """Test-fold clip filenames per fold, from the seed-0 fine-tuned AST runs."""
+    df = analyse.collect(records)
+    out: dict[int, set[str]] = {}
+    for _, r in df[(df["variant"] == "ast") & (df["seed"] == 0)].iterrows():
+        f = analyse._pred_file(r, "clips")
+        if f is None:
+            continue
+        p = pd.read_csv(f, usecols=["split", "filename"])
+        out[int(r["fold"])] = set(p.loc[p["split"].isin(["test", "test_fold"]), "filename"])
+    return out
+
+
+def run(records: Path) -> pd.DataFrame:
+    folds = fold_files(records)
+    if len(folds) < 5:
+        raise SystemExit(f"need the seed-0 AST prediction files for 5 folds to know fold membership (found {len(folds)})")
+    rows = []
+    for label, frag in PROBES.items():
+        d = _probe_dir(records, frag)
+        if d is None:
+            print(f"skip {label}: no run folder matching {frag}", file=sys.stderr)
+            continue
+        src = pd.read_csv(d / "zeroshot_pred.csv")
+        env = pd.read_csv(d / "zeroshot_env_pred.csv").sort_values(["filename", "window_start"])
+        for k in range(1, 6):
+            col = f"probe_f{k}"
+            if col not in env or col not in src:
+                continue
+            s = src[src["filename"].isin(folds[k])]
+            ys, ps = s["label"].to_numpy().astype(int), s[col].to_numpy().astype(float)
+            ye, pe = env["label"].to_numpy().astype(int), env[col].to_numpy().astype(float)
+            sites, post, ylist = [], [], []
+            for site, g in env.groupby("filename"):
+                y, p = g["label"].to_numpy().astype(int), g[col].to_numpy().astype(float)
+                thr_em, t_em = em_prior(p, SOURCE_PRIOR)
+                m_em, m_half = metrics(y, p, thr_em), metrics(y, p, 0.5)
+                sites.append({"share_err": abs(t_em - float(y.mean())),
+                              **{f"em_{a}": b for a, b in m_em.items()}, **{f"half_{a}": b for a, b in m_half.items()}})
+                post.append(hmm_posterior(p, SOURCE_PRIOR, 6.0, site_prior=t_em)[0])
+                ylist.append(y)
+            st = pd.DataFrame(sites).mean(numeric_only=True)
+            rows.append({"model": label, "fold": k, "src_windows": len(ys),
+                         "src_ece": ece(ys, ps), "env_ece": ece(ye, pe), "env_brier": brier(ye, pe),
+                         "env_ap": average_precision_score(ye, pe),
+                         "hmm6_ap": average_precision_score(np.concatenate(ylist), np.concatenate(post)),
+                         **st.to_dict()})
+    return pd.DataFrame(rows)
+
+
+def report(df: pd.DataFrame) -> str:
+    def ms(s: pd.Series, k: float = 100.0, d: int = 2) -> str:
+        return f"{s.mean() * k:.{d}f} ± {s.std(ddof=0) * k:.{d}f}"
+
+    lines = ["## Frozen probes: calibration and label-free stages 1-2 (generated by scripts/probe_deploy.py)", "",
+             "Mean ± SD over the 5 fold probes (one probe per fold, no seeds). ECE: 15 equal-mass bins, %. Stage 1 per "
+             "recording, then averaged over 6 recordings x 5 folds; FA/h = false alarms per hour. Training prior 0.5 "
+             "(class-balanced logistic regression). Same code as results/calibration.md and results/deploy_threshold.md.",
+             "",
+             "| Model | src ECE | env ECE | env Brier | env AP | HMM-6 AP | EM share err (pts) | EM FPR | EM FNR | EM F1 "
+             "| EM FA/h | 0.5 FPR | 0.5 FNR | 0.5 F1 | 0.5 FA/h |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for m, g in df.groupby("model", sort=False):
+        lines.append(
+            f"| {m} | {ms(g['src_ece'])} | {ms(g['env_ece'])} | {ms(g['env_brier'])} | {ms(g['env_ap'])} | "
+            f"{ms(g['hmm6_ap'])} | {g['share_err'].mean() * 100:.1f} | {g['em_fpr'].mean() * 100:.1f} | "
+            f"{g['em_fnr'].mean() * 100:.1f} | {g['em_f1'].mean() * 100:.1f} | {g['em_fa_per_h'].mean():.0f} | "
+            f"{g['half_fpr'].mean() * 100:.1f} | {g['half_fnr'].mean() * 100:.1f} | {g['half_f1'].mean() * 100:.1f} | "
+            f"{g['half_fa_per_h'].mean():.0f} |")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--records", default="records")
+    ap.add_argument("--out", default="results/probe_deploy.md")
+    a = ap.parse_args(argv)
+    df = run(Path(a.records))
+    if df.empty:
+        raise SystemExit("no probe predictions found")
+    text = report(df)
+    Path(a.out).write_text(text)
+    df.to_csv(Path(a.out).with_suffix(".csv"), index=False)
+    print(text)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

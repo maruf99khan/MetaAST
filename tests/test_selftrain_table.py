@@ -31,5 +31,5 @@ def test_table_reports_gain(tmp_path):
     out = tmp_path / "out.md"
     assert selftrain_table.main(["--records", str(tmp_path), "--out", str(out)]) == 0
     text = out.read_text()
-    assert "| AST | raw score |" in text and "| AST | + HMM |" in text and "10/10" in text
+    assert "| AST (pseudo-label prior 0.33) | raw score |" in text and "| AST (pseudo-label prior 0.33) | + HMM |" in text and "10/10" in text
     assert "CNN-MFCC" not in text
