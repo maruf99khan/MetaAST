@@ -90,3 +90,10 @@ Each entry: date (Dhaka) — decision — why — evidence.
     models show whether that holds for other architectures. Frozen probes only, not fine-tuned (playbook week 2 asks for fine-tuned
     5 folds; that stays optional). `zeroshot.py --backbone efficientat|passt`: 16 kHz windows resampled to 32 kHz, each model's own
     front-end and AudioSet head for the zero-shot score (aircraft classes 335-340), pooled embedding for the probe.
+22. **2026-12-13 — Re-run AST seed 0 x 5 folds for learning curves only (queue F, ~45 min, gonzo's Kaggle).**
+    The course guideline (Lab Manual, section 7) asks for training/validation loss and accuracy curves; the earlier runs logged
+    only training loss and validation AP, and stopped early after ~6 epochs on a saturated validation fold. `train.py` now also
+    logs per epoch: val_loss (same positive-weighted BCE as training, main head, over validation windows), train_acc (augmented
+    crops, threshold 0.5) and val_acc (clips, threshold 0.5 on mean window probability). Queue F runs a fixed 15 epochs with
+    early stopping off (`--patience 100`); analyse.py labels them `ast_curves` so they never enter the main tables. Figures only.
+    The paper targets the course length (10-12 pages, ACL format) first; a shorter 8-page cut can be made later for a venue.
