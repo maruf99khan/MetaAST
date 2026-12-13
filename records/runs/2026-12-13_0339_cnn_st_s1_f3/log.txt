@@ -1,0 +1,159 @@
+/kaggle/working/MetaAST/scripts/cnn_baseline.py:125: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  return float(loss)
+epoch   0 loss 11.0524 val clip AP 93.12
+epoch   1 loss 1.1993 val clip AP 93.33
+epoch   2 loss 0.6527 val clip AP 95.12
+epoch   3 loss 0.6063 val clip AP 95.58
+epoch   4 loss 0.5830 val clip AP 96.47
+epoch   5 loss 0.5185 val clip AP 95.30
+epoch   6 loss 0.4610 val clip AP 95.36
+epoch   7 loss 0.4068 val clip AP 94.01
+epoch   8 loss 0.3698 val clip AP 91.82
+epoch   9 loss 0.3402 val clip AP 92.08
+epoch  10 loss 0.3231 val clip AP 92.27
+epoch  11 loss 0.3524 val clip AP 93.11
+epoch  12 loss 0.2835 val clip AP 92.60
+epoch  13 loss 0.2739 val clip AP 94.10
+epoch  14 loss 0.2762 val clip AP 94.33
+epoch  15 loss 0.2538 val clip AP 94.16
+epoch  16 loss 0.2721 val clip AP 93.58
+epoch  17 loss 0.2007 val clip AP 93.60
+epoch  18 loss 0.2340 val clip AP 93.89
+epoch  19 loss 0.2476 val clip AP 94.11
+epoch  20 loss 0.2021 val clip AP 93.74
+epoch  21 loss 0.2400 val clip AP 93.69
+epoch  22 loss 0.1795 val clip AP 94.53
+epoch  23 loss 0.1980 val clip AP 94.78
+epoch  24 loss 0.1838 val clip AP 95.28
+[cnn_mfcc_st_f3_s1] self-train A->B: AP 0.9366 -> 0.9266  pseudo [{'round': 0, 'n_pseudo': 839, 'n_pseudo_pos': 839, 'pseudo_acc': 0.45292014302741357}, {'round': 1, 'n_pseudo': 928, 'n_pseudo_pos': 928, 'pseudo_acc': 0.4105603448275862}]
+[cnn_mfcc_st_f3_s1] self-train B->A: AP 0.8666 -> 0.8746  pseudo [{'round': 0, 'n_pseudo': 628, 'n_pseudo_pos': 628, 'pseudo_acc': 0.5573248407643312}, {'round': 1, 'n_pseudo': 772, 'n_pseudo_pos': 772, 'pseudo_acc': 0.4585492227979275}]
+[cnn_mfcc_st_f3_s1] self-train env AP (each half scored by a model adapted on the other half): 0.8978 -> 0.8919
+{
+  "name": "cnn_mfcc_st_f3_s1",
+  "commit": "78c9f0e",
+  "protocol": "metaast",
+  "variant": "cnn_mfcc_st",
+  "fold": 3,
+  "val_fold": 4,
+  "seed": 1,
+  "train_frac": 1.0,
+  "n_train": 851,
+  "n_val": 300,
+  "n_test": 328,
+  "best_epoch": 4,
+  "epoch_seconds": 0.4625043201446533,
+  "val": {
+    "clip_ap": 0.964708040861484,
+    "threshold": 0.4564312309026718,
+    "window_threshold": 0.43648427724838257
+  },
+  "cv": {
+    "clip_mean": {
+      "ap": 0.986732882612374,
+      "roc_auc": 0.9891414141414141,
+      "fnr_at_5fpr": 0.027777777777777776,
+      "macro_f1": 0.9269251022805525,
+      "fnr": 0.018518518518518517
+    },
+    "clip_max": {
+      "ap": 0.9928685181262603,
+      "roc_auc": 0.9949915824915825,
+      "fnr_at_5fpr": 0.018518518518518517
+    },
+    "window": {
+      "ap": 0.988419186411243,
+      "roc_auc": 0.9627921113062273,
+      "fnr_at_5fpr": 0.13967310549777118,
+      "macro_f1": 0.8552654321319915,
+      "fnr": 0.0396235760277365
+    }
+  },
+  "test_split": {
+    "clip_mean": {
+      "ap": 0.9988423343940493,
+      "roc_auc": 0.9996494917630565,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 0.8614833929909265,
+      "fnr": 0.0
+    },
+    "clip_max": {
+      "ap": 0.9995897538375336,
+      "roc_auc": 0.9998725424592932,
+      "fnr_at_5fpr": 0.0
+    },
+    "window": {
+      "ap": 0.9956124601580953,
+      "roc_auc": 0.9887176317941716,
+      "fnr_at_5fpr": 0.025828460038986353,
+      "macro_f1": 0.6674065792372916,
+      "fnr": 0.007309941520467836
+    }
+  },
+  "env": {
+    "n_segments": 3801,
+    "n_positive": 762,
+    "positive_rate": 0.20047355958958168,
+    "ap": 0.8977503028343083,
+    "roc_auc": 0.9598994782611698,
+    "fnr_at_5fpr": 0.19028871391076116,
+    "threshold": 0.43648427724838257,
+    "macro_f1": 0.5646938034852027,
+    "fnr": 0.015748031496062992,
+    "ap_per_recording": {
+      "1_AUDIO.wav": 0.951900385039269,
+      "2_AUDIO.wav": 0.9984200680994211,
+      "3_AUDIO.wav": 0.9534693298929879,
+      "4_AUDIO.wav": 0.9539806413153706,
+      "5_AUDIO.wav": 0.7488488490621622,
+      "6_AUDIO.wav": 0.9504161855814951
+    }
+  },
+  "selftrain": {
+    "AtoB": {
+      "rounds": [
+        {
+          "round": 0,
+          "n_pseudo": 839,
+          "n_pseudo_pos": 839,
+          "pseudo_acc": 0.45292014302741357
+        },
+        {
+          "round": 1,
+          "n_pseudo": 928,
+          "n_pseudo_pos": 928,
+          "pseudo_acc": 0.4105603448275862
+        }
+      ],
+      "eval_ap_source": 0.9366384121327307,
+      "eval_ap_adapted": 0.9265776788470594
+    },
+    "BtoA": {
+      "rounds": [
+        {
+          "round": 0,
+          "n_pseudo": 628,
+          "n_pseudo_pos": 628,
+          "pseudo_acc": 0.5573248407643312
+        },
+        {
+          "round": 1,
+          "n_pseudo": 772,
+          "n_pseudo_pos": 772,
+          "pseudo_acc": 0.4585492227979275
+        }
+      ],
+      "eval_ap_source": 0.8665725598959482,
+      "eval_ap_adapted": 0.8746201614181547
+    },
+    "env_ap_source": 0.8977503028343083,
+    "env_ap_adapted": 0.8918640841586052,
+    "settings": {
+      "st_rounds": 2,
+      "st_epochs": 2,
+      "st_conf": 0.9,
+      "st_lr": 0.0001,
+      "st_event": 6.0
+    }
+  }
+}
