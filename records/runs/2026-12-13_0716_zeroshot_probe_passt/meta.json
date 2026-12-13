@@ -1,0 +1,61 @@
+{
+  "name": "zeroshot_probe_passt",
+  "run_id": "2026-12-13_0716_zeroshot_probe_passt",
+  "note": "",
+  "command": "/usr/bin/python3 scripts/zeroshot.py --backbone passt --efficientat_repo /kaggle/working/EfficientAT --meta /kaggle/working/data/sample_meta.csv --wav_dir /kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/wav16k --data_dir /kaggle/working/data --out /kaggle/working/runs_zeroshot_passt/zeroshot_probe_passt",
+  "started_utc": "2026-12-13T07:16:50+00:00",
+  "env": {
+    "commit": "5010eeb",
+    "branch": "main",
+    "dirty_files": [],
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "kaggle": true,
+    "torch": "2.11.0+cu130",
+    "cuda": true,
+    "gpus": [
+      "Tesla T4"
+    ],
+    "packages": {
+      "numpy": "2.1.3",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.6.1",
+      "librosa": "0.11.0",
+      "torchaudio": "2.11.0+cu130",
+      "transformers": "5.20.2",
+      "scipy": "1.16.3"
+    },
+    "kaggle_inputs": [
+      "datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb",
+      "datasets/maruf99khan/aerosonicdb-prepared"
+    ]
+  },
+  "inputs": {
+    "/usr/bin/python3": {
+      "sha256": "a35753ccb97941cce1467786cce892e608141f09d717188a3235d4f51a754446",
+      "bytes": 6532024
+    },
+    "/kaggle/working/EfficientAT": {
+      "n_files": 79
+    },
+    "/kaggle/working/data/sample_meta.csv": {
+      "sha256": "4dced5bcd953bc97a39cf54d2b585a7875ef7d9c43f3660951560869b009090c",
+      "bytes": 307055
+    },
+    "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/wav16k": {
+      "n_files": 1896
+    },
+    "/kaggle/working/data": {
+      "n_files": 3
+    }
+  },
+  "exit_code": 0,
+  "minutes": 15.82,
+  "ended_utc": "2026-12-13T07:32:41+00:00",
+  "collected": {
+    "github": 3,
+    "already_kept": 0,
+    "kaggle_output_only": 0
+  }
+}
