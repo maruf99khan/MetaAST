@@ -2,6 +2,10 @@
 
 Update every week: what ran, what is next, open problems.
 
+## 2026-12-13 (later): frozen EfficientAT and PaSST probes done
+Env AP 94.62 and 95.51 with only a linear probe (CNN 87.85, fine-tuned AST 95.63): pretraining effect across architectures (FINDINGS).
+No GPU work remains; only optional fine-tuned PaSST / EfficientAT runs.
+
 ## 2026-12-13: all planned GPU work done (DECISIONS 19-20, FINDINGS "Last GPU batch")
 80 jobs ran on two Kaggle accounts (queues P1 + P2), all exit 0. Self-training holds over 3 seeds (AST +1.4 env AP, 14/15,
 corrected p = 0.078; CNN control no reliable gain), M2 positive control inconclusive (gates stay closed, AST at ceiling), M1+M2,
