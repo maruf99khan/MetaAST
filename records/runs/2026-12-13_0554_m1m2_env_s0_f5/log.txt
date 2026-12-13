@@ -1,0 +1,40 @@
+[m1m2_f5_s0] clips train/val/test = 850/279/350  device=cuda
+[m1m2_f5_s0] context fields: ['mic', 'location', 'hour', 'month', 'temperature_2m', 'relative_humidity_2m', 'wind_speed_10m', 'wind_direction_10m', 'precipitation']
+/kaggle/working/MetaAST/metaast/data.py:141: RuntimeWarning: divide by zero encountered in log
+  v = np.log(pd.to_numeric(df["mtow"], errors="coerce").to_numpy(dtype=np.float64))
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2535.68it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/kaggle/working/MetaAST/scripts/train.py:431: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+/kaggle/working/MetaAST/metaast/models/metaast.py:97: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  return {l: float(m.gate()) for l, m in self.cond_mods.items() if isinstance(m, GatedXAttn)}
+[m1m2_f5_s0] epoch  0 loss 1.5868 val_AP 0.9731 time 28s gates {'8': -0.0039864699356257915, '9': -0.006406988017261028, '10': 0.0061858403496444225, '11': -0.007236985489726067}
+[m1m2_f5_s0] epoch  1 loss 0.8393 val_AP 0.9852 time 26s gates {'8': -0.006872528698295355, '9': -0.018083075061440468, '10': 0.004035693593323231, '11': -0.005984434392303228}
+[m1m2_f5_s0] epoch  2 loss 0.6453 val_AP 0.9826 time 27s gates {'8': -0.0035581248812377453, '9': -0.01623469404876232, '10': 0.005436786450445652, '11': -0.0015412630746141076}
+[m1m2_f5_s0] epoch  3 loss 0.4464 val_AP 0.9867 time 26s gates {'8': 0.0003144524816889316, '9': -0.012961470521986485, '10': 0.0036552639212459326, '11': -0.007368290796875954}
+[m1m2_f5_s0] epoch  4 loss 0.3876 val_AP 0.9846 time 27s gates {'8': -0.008087665773928165, '9': -0.010647241026163101, '10': 0.001644605421461165, '11': 0.0006037671701051295}
+[m1m2_f5_s0] epoch  5 loss 0.2526 val_AP 0.9787 time 27s gates {'8': -0.0048195612616837025, '9': -0.00978387426584959, '10': 0.00537200877442956, '11': -0.007340960670262575}
+[m1m2_f5_s0] epoch  6 loss 0.2814 val_AP 0.9839 time 26s gates {'8': -0.0019651814363896847, '9': -0.010581483133137226, '10': 0.0032607840839773417, '11': -0.00832958985120058}
+[m1m2_f5_s0] epoch  7 loss 0.1961 val_AP 0.9865 time 26s gates {'8': -0.002257185522466898, '9': -0.01150964293628931, '10': 0.0030661476776003838, '11': -0.007553619332611561}
+[m1m2_f5_s0] epoch  8 loss 0.1374 val_AP 0.9764 time 26s gates {'8': -0.0021613365970551968, '9': -0.00911569781601429, '10': 0.0041358089074492455, '11': -0.0061631035059690475}
+[m1m2_f5_s0] early stop at epoch 8
+/kaggle/working/MetaAST/metaast/data.py:141: RuntimeWarning: divide by zero encountered in log
+  v = np.log(pd.to_numeric(df["mtow"], errors="coerce").to_numpy(dtype=np.float64))
+/kaggle/working/MetaAST/metaast/data.py:141: RuntimeWarning: divide by zero encountered in log
+  v = np.log(pd.to_numeric(df["mtow"], errors="coerce").to_numpy(dtype=np.float64))
+[m1m2_f5_s0] env set: AP 0.9701  ROC-AUC 0.9875  n=3801
+[m1m2_f5_s0] best epoch 3  val AP 0.9867  test-fold clip AP 0.9999  ROC-AUC 1.0000  -> /kaggle/working/runs_m1m2/m1m2_env_s0_f5/m1m2_f5_s0.json
