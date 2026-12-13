@@ -22,7 +22,8 @@ def test_queues_are_valid_and_unique():
                 a = train.parse_args(argv[2:])  # raises SystemExit on an unknown flag
                 assert a.variant and a.fold in range(1, 6)
             elif argv[1] == "scripts/zeroshot.py":
-                assert zeroshot.parse_args(argv[2:]).frames == 512
+                za = zeroshot.parse_args(argv[2:])
+                assert za.frames == 512 or za.backbone in ("efficientat", "passt")
             else:
                 assert argv[1] == "scripts/cnn_baseline.py" and "--protocol" in argv
                 cnn_baseline.parse_args(argv[2:])  # raises SystemExit on an unknown or inconsistent flag
@@ -61,3 +62,9 @@ def test_single_gpu_split_has_exactly_the_jobs_of_c_and_d():
     assert len(p) == len(overnight.queue_p1()) + len(overnight.queue_p2()) == 80
     assert p == cd
     assert overnight.queue_p1()[0]["name"] == "ast_st_env_s1_f1" and len(overnight.queue_p1()) == 35
+
+
+def test_backbone_queue():
+    e = overnight.backbone_jobs()
+    assert [j["name"] for j in e] == ["zeroshot_probe_efficientat", "zeroshot_probe_passt"]
+    assert all("--backbone" in j["cmd"] for j in e)

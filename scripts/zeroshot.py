@@ -13,6 +13,11 @@ Answers "how much of AST's result comes from AudioSet pretraining alone?" (revie
 Input follows the checkpoint's own front-end (1024 frames, the 5-s window padded by the feature extractor),
 so the network sees exactly the input format it was trained on. Clip score = mean window score, as in train.py.
 
+--backbone efficientat | passt (2026-12-13, optional second and third pretrained models, playbook week 2): the same two
+baselines for EfficientAT mn10_as (github.com/fschmid56/EfficientAT, needs a clone: --efficientat_repo) and PaSST
+(pip package hear21passt). Both take 32 kHz audio (our 16 kHz windows are resampled), use their own AudioSet head for the
+zero-shot score (same 527 AudioSet indices, aircraft classes 335-340) and their pooled embedding for the probe.
+
 Kaggle:
   python scripts/zeroshot.py --meta .../sample_meta.csv --wav_dir /kaggle/working/data/wav16k \
       --data_dir /kaggle/working/data --out /kaggle/working/runs_zeroshot
@@ -23,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -43,6 +49,8 @@ from metaast.segments import SR, window_starts  # noqa: E402
 AIRCRAFT_LABELS = ("Aircraft", "Aircraft engine", "Jet engine", "Propeller, airscrew", "Helicopter",
                    "Fixed-wing aircraft, airplane")
 C_GRID = (0.001, 0.01, 0.1, 1.0, 10.0)
+AUDIOSET_AIRCRAFT_IDX = [335, 336, 337, 338, 339, 340]  # same order as AIRCRAFT_LABELS in the 527-class AudioSet ontology
+NATIVE_SR = 32000  # EfficientAT and PaSST front-ends
 
 
 def parse_args(argv=None):
@@ -56,6 +64,8 @@ def parse_args(argv=None):
     p.add_argument("--frames", type=int, default=1024, choices=[1024, 512],
                    help="1024 = the checkpoint's own input (5-s window padded); 512 = the fine-tuned models' input "
                         "(position embeddings sliced as in train.py), so the probe matches fine-tuned AST exactly")
+    p.add_argument("--backbone", choices=["ast", "efficientat", "passt"], default="ast")
+    p.add_argument("--efficientat_repo", default="/kaggle/working/EfficientAT", help="clone of fschmid56/EfficientAT")
     p.add_argument("--no_env", action="store_true")
     p.add_argument("--tiny", action="store_true", help="synthetic data + tiny random AST (CPU smoke test)")
     return p.parse_args(argv)
@@ -102,6 +112,58 @@ class Scorer:
         scores = {"zs_max": prob[:, self.air_idx].max(1).values.cpu().numpy(),
                   "zs_aircraft": prob[:, self.single_idx].cpu().numpy()}
         return scores, pooled.float().cpu().numpy()
+
+
+class AudioSetScorer:
+    """Scorer for backbones with their own front-end (EfficientAT, PaSST): ``net(waves32k) -> (logits, embedding)``.
+    Same interface as Scorer: 16 kHz windows in, (zero-shot scores, embeddings) out."""
+
+    def __init__(self, net, dev):
+        self.net, self.dev = net, dev
+
+    @torch.no_grad()
+    def __call__(self, waves: list[np.ndarray]) -> tuple[dict[str, np.ndarray], np.ndarray]:
+        import torchaudio.functional as taf
+
+        x = torch.stack([torch.as_tensor(w, dtype=torch.float32) for w in waves]).to(self.dev)
+        x = taf.resample(x, SR, NATIVE_SR)
+        logits, emb = self.net(x)
+        prob = torch.sigmoid(logits.float())
+        scores = {"zs_max": prob[:, AUDIOSET_AIRCRAFT_IDX].max(1).values.cpu().numpy(),
+                  "zs_aircraft": prob[:, AUDIOSET_AIRCRAFT_IDX[0]].cpu().numpy()}
+        return scores, emb.float().cpu().numpy()
+
+
+def build_efficientat(repo: str, dev) -> AudioSetScorer:
+    """EfficientAT mn10_as: 128-mel front-end at 32 kHz (win 800, hop 320), pooled 960-d embedding."""
+    sys.path.insert(0, repo)
+    cwd = os.getcwd()
+    os.chdir(repo)  # helpers/utils.py of EfficientAT reads metadata/class_labels_indices.csv at import time
+    try:
+        from models.mn.model import get_model
+        from models.preprocess import AugmentMelSTFT
+    finally:
+        os.chdir(cwd)
+
+    model = get_model(pretrained_name="mn10_as").to(dev).eval()
+    mel = AugmentMelSTFT(n_mels=128, sr=NATIVE_SR, win_length=800, hopsize=320).to(dev).eval()
+
+    def net(w):
+        logits, emb = model(mel(w).unsqueeze(1))
+        return logits, emb
+    return AudioSetScorer(net, dev)
+
+
+def build_passt(dev) -> AudioSetScorer:
+    """PaSST (hear21passt, passt_s_swa_p16_128_ap476): 'all' mode = 527 logits followed by the 768-d embedding."""
+    from hear21passt.base import get_basic_model
+
+    model = get_basic_model(mode="all").to(dev).eval()
+
+    def net(w):
+        out = model(w)
+        return out[:, :527], out[:, 527:]
+    return AudioSetScorer(net, dev)
 
 
 def score_clips(df: pd.DataFrame, audio: AudioStore, scorer: Scorer, bs: int) -> tuple[pd.DataFrame, np.ndarray]:
@@ -172,12 +234,17 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
 
     df = load_meta(a.meta)
-    scorer = Scorer(None if a.tiny else a.pretrained, dev, tiny=a.tiny, frames=a.frames)
+    if a.backbone == "efficientat":
+        scorer = build_efficientat(a.efficientat_repo, dev)
+    elif a.backbone == "passt":
+        scorer = build_passt(dev)
+    else:
+        scorer = Scorer(None if a.tiny else a.pretrained, dev, tiny=a.tiny, frames=a.frames)
     print(f"[zeroshot] scoring {len(df)} clips on {dev}", flush=True)
     win, emb = score_clips(df, AudioStore(a.wav_dir), scorer, a.bs)
     print(f"[zeroshot] {len(win)} windows scored", flush=True)
 
-    summary = {"name": "zeroshot", "frames": a.frames, "commit": git_commit(), "args": vars(a), "aircraft_labels": list(AIRCRAFT_LABELS),
+    summary = {"name": "zeroshot" if a.backbone == "ast" else f"zeroshot_{a.backbone}", "backbone": a.backbone, "frames": a.frames, "commit": git_commit(), "args": vars(a), "aircraft_labels": list(AIRCRAFT_LABELS),
                "primary_score": "zs_max", "n_windows": len(win)}
     ho_files = df.loc[is_heldout(df), F.FILENAME].astype(str)
     folds = {k: fold_split(df, k, check_sessions=not a.tiny) for k in range(1, N_FOLDS + 1)}
@@ -243,7 +310,7 @@ def main(argv=None):
         line += f", env AP {100 * s['env']['ap']:.2f} (ROC-AUC {100 * s['env']['roc_auc']:.2f})"
     print(line)
     pr = summary["probe"]
-    line = f"[zeroshot] LINEAR PROBE (frozen AST): test-fold clip AP {100 * pr['test_fold_clip_ap']['mean']:.2f} ± " \
+    line = f"[zeroshot] LINEAR PROBE (frozen {a.backbone}): test-fold clip AP {100 * pr['test_fold_clip_ap']['mean']:.2f} ± " \
            f"{100 * pr['test_fold_clip_ap']['std']:.2f}"
     if "env_ap" in pr:
         line += f", env AP {100 * pr['env_ap']['mean']:.2f} ± {100 * pr['env_ap']['std']:.2f}"
