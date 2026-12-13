@@ -403,3 +403,20 @@ differences from AST -0.04 and -0.19, p > 0.55. No lambda helps; 0.3 stays (deci
 **M2 ablations (seed 0, test-fold clip AP, difference from AST):** layers all -0.17, layers 0-3 -0.11, layers 4-7 -0.13,
 all-token -0.06, sensor only -0.10, time only -0.02, weather only -0.35; all p > 0.23 (Holm 1.0). No configuration of M2
 changes anything, so the null result does not depend on the layer choice, the token choice or the field group.
+
+## Frozen EfficientAT and PaSST probes (runs 2026-12-13_0709_zeroshot_probe_efficientat, _0716_zeroshot_probe_passt; DECISIONS 21)
+Same protocol as the AST probe (frozen embedding + per-fold logistic regression, C on validation; zero-shot = max of the six
+AudioSet aircraft classes), 16 kHz windows resampled to 32 kHz, 5-s windows, scored on the 5 test folds, held-out split and env set.
+| Model (frozen) | Zero-shot env AP | Probe test-fold clip AP | Probe held-out clip AP | Probe env AP (5 folds) |
+|---|---|---|---|---|
+| EfficientAT mn10_as (about 5 M parameters) | 67.81 | 98.56 ± 2.11 | 99.91 | 94.62 ± 0.92 |
+| PaSST | 76.20 | 98.59 ± 2.74 | 99.98 | **95.51 ± 0.54** |
+| AST (earlier probe, 1024 frames) | 71.05 | 99.32 ± 0.80 | | 94.37 ± 0.97 |
+| Fine-tuned AST (5 x 3) | | 99.62 ± 0.50 | 99.97 | 95.63 ± 1.14 |
+| CNN-MFCC, MetaAST protocol (5 x 3) | | 97.53 ± 2.12 | | 87.85 ± 2.90 |
+Per-fold env AP: EfficientAT 95.55 / 95.29 / 94.97 / 93.59 / 93.70, PaSST 96.11 / 95.96 / 95.48 / 94.81 / 95.19.
+**Reading:** three different pretrained architectures (a 5 M-parameter CNN, and two transformers) all land at 94.4 to 95.5 env AP
+with only a linear classifier on frozen features, about 7 to 8 points above the CNN trained from scratch and within about 1 point of
+the fine-tuned AST (PaSST frozen equals it, 95.51 vs 95.63). So RQ1 is a pretraining effect, not an AST-specific one; the transformer is
+not what matters. Caveats: frozen probes only (one probe fit per fold, no seeds), the playbook's fine-tuned PaSST / EfficientAT runs were
+not done, and the zero-shot AudioSet heads are poor in this soundscape for all three (68 to 76 env AP).
