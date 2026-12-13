@@ -166,7 +166,17 @@ def queue_p2() -> list[dict]:
             + cv_jobs("m2", "m2abl_layers4-7", "--layers 4,5,6,7"))
 
 
-QUEUES = {"A": queue_a, "B": queue_b, "C": queue_c, "D": queue_d, "P1": queue_p1, "P2": queue_p2,
+def backbone_jobs(backbones=("efficientat", "passt")) -> list[dict]:
+    """Frozen-embedding baselines for two more AudioSet-pretrained models (playbook week 2, optional; DECISIONS 21):
+    zero-shot head + per-fold linear probe on the test folds, held-out split and env set, same protocol as the AST probe.
+    Needs `pip install hear21passt` and a clone of github.com/fschmid56/EfficientAT at /kaggle/working/EfficientAT."""
+    return [{"name": f"zeroshot_probe_{b}", "out": f"/kaggle/working/runs_zeroshot_{b}/zeroshot_probe_{b}",
+             "cmd": f"python scripts/zeroshot.py --backbone {b} --efficientat_repo /kaggle/working/EfficientAT "
+                    f"--meta {DATA}/sample_meta.csv --wav_dir {PREP}/wav16k --data_dir {DATA} --out {{out}}"}
+            for b in backbones]
+
+
+QUEUES = {"A": queue_a, "B": queue_b, "C": queue_c, "D": queue_d, "P1": queue_p1, "P2": queue_p2, "E": backbone_jobs,
           "ST1": lambda: st_jobs([1, 2, 3]), "ST2": lambda: st_jobs([4, 5]),
           "CK1": lambda: ckpt_jobs(["m1", "m2"]), "CK2": lambda: ckpt_jobs(["film", "late"])}
 

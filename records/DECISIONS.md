@@ -85,3 +85,8 @@ Each entry: date (Dhaka) — decision — why — evidence.
     AST self-training improves env AP in 14/15 runs (+1.38, corrected p = 0.078), the CNN control does not (8/15). The positive
     control did not open the gates (AST at the ceiling): reported as a limitation, not as proof that gates can or cannot open.
     No further GPU runs are planned; PaSST / EfficientAT remain optional and unrun. Next: write the paper (8-10 pages ACL).
+21. **2026-12-13 — Add frozen zero-shot + linear-probe baselines for EfficientAT mn10_as and PaSST (queue E, ~0.6 GPU-h, gonzo's Kaggle only).**
+    Why: the AST-vs-CNN gap is mostly pretraining (frozen AST probe 94.4 vs fine-tuned 95.6 vs CNN 87.9); two more AudioSet
+    models show whether that holds for other architectures. Frozen probes only, not fine-tuned (playbook week 2 asks for fine-tuned
+    5 folds; that stays optional). `zeroshot.py --backbone efficientat|passt`: 16 kHz windows resampled to 32 kHz, each model's own
+    front-end and AudioSet head for the zero-shot score (aircraft classes 335-340), pooled embedding for the probe.
