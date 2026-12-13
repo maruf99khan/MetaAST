@@ -176,7 +176,14 @@ def backbone_jobs(backbones=("efficientat", "passt")) -> list[dict]:
             for b in backbones]
 
 
-QUEUES = {"A": queue_a, "B": queue_b, "C": queue_c, "D": queue_d, "P1": queue_p1, "P2": queue_p2, "E": backbone_jobs,
+def curve_jobs() -> list[dict]:
+    """Learning curves for the paper (DECISIONS 22): AST, seed 0, 5 folds, a fixed 15 epochs with early
+    stopping off, logging training/validation loss and accuracy per epoch. ~45 min on one T4 or P100. Labelled
+    ast_curves by analyse.py, so they never enter the main tables."""
+    return cv_jobs("ast", "ast_curves", "--epochs 15 --patience 100")
+
+
+QUEUES = {"A": queue_a, "B": queue_b, "C": queue_c, "D": queue_d, "P1": queue_p1, "P2": queue_p2, "E": backbone_jobs, "F": curve_jobs,
           "ST1": lambda: st_jobs([1, 2, 3]), "ST2": lambda: st_jobs([4, 5]),
           "CK1": lambda: ckpt_jobs(["m1", "m2"]), "CK2": lambda: ckpt_jobs(["film", "late"])}
 

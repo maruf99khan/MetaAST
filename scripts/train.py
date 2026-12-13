@@ -313,6 +313,19 @@ def selftrain_env(model, src_state, env_df, a, tr_loader, dev, pos_weight, n_ctx
     return report, st
 
 
+def val_curve_stats(seg: pd.DataFrame, clips: pd.DataFrame, pos_weight: float) -> dict:
+    """Validation loss and accuracy for the learning curves.
+
+    val_loss is the same positive-weighted BCE as the training loss (main head only), averaged over validation
+    windows. val_acc is clip-level accuracy at threshold 0.5 on the mean window probability.
+    """
+    p = np.clip(seg["score"].to_numpy(dtype=float), 1e-7, 1 - 1e-7)
+    y = seg["label"].to_numpy(dtype=float)
+    loss = -(pos_weight * y * np.log(p) + (1 - y) * np.log(1 - p))
+    acc = float(((clips["score"].to_numpy() >= 0.5).astype(int) == clips["label"].to_numpy()).mean())
+    return {"val_loss": float(loss.mean()) if len(loss) else float("nan"), "val_acc": acc}
+
+
 def clip_scores(seg: pd.DataFrame) -> pd.DataFrame:
     g = seg.groupby("filename", sort=False)
     return pd.DataFrame({"label": g["label"].first(), "score": g["score"].mean(), "score_max": g["score"].max()})
@@ -409,13 +422,15 @@ def main(argv=None):
         scaler.scale(loss).backward()
         scaler.step(opt)
         scaler.update()
-        return float(loss.detach())
+        # Training accuracy on the augmented crops at threshold 0.5 (logit 0), for the learning curves.
+        correct = int(((out["logit"].detach().float() > 0).float() == b["y"]).sum())
+        return float(loss.detach()), correct, int(b["y"].numel())
 
     if a.overfit_one_batch:
         batch = next(iter(tr_loader))
         model.train()
         for i in range(200 if not a.tiny else 30):
-            loss = step(batch)
+            loss = step(batch)[0]
             if i % 10 == 0:
                 print(f"[overfit] step {i} loss {loss:.4f}")
         print(f"[overfit] final loss {loss:.4f} (should approach 0)")
@@ -425,18 +440,22 @@ def main(argv=None):
     for epoch in range(a.epochs):
         ds_tr.set_epoch(epoch)
         model.train()
-        t0, losses = time.time(), []
+        t0, losses, n_right, n_seen = time.time(), [], 0, 0
         for batch in tr_loader:
-            losses.append(step(batch))
+            l, c, n = step(batch)
+            losses.append(l)
+            n_right, n_seen = n_right + c, n_seen + n
             sched.step()
         train_time = time.time() - t0
         seg = predict(model, va_loader, dev, "val", ds_va)
         clips = clip_scores(seg)
         val_ap = metrics.average_precision(clips["label"], clips["score"])
         rec = {"epoch": epoch, "loss": float(np.mean(losses)), "val_ap": val_ap,
-               "epoch_sec": train_time, "gates": model.gate_values()}
+               "epoch_sec": train_time, "gates": model.gate_values(),
+               "train_acc": n_right / max(1, n_seen), **val_curve_stats(seg, clips, float(pos_weight))}
         history.append(rec)
-        print(f"[{name}] epoch {epoch:2d} loss {rec['loss']:.4f} val_AP {val_ap:.4f} "
+        print(f"[{name}] epoch {epoch:2d} loss {rec['loss']:.4f} val_loss {rec['val_loss']:.4f} "
+              f"train_acc {rec['train_acc']:.4f} val_acc {rec['val_acc']:.4f} val_AP {val_ap:.4f} "
               f"time {train_time:.0f}s gates {rec['gates']}", flush=True)
         if val_ap > best_ap:
             best_ap, best_epoch, bad = val_ap, epoch, 0

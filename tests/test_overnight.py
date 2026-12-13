@@ -68,3 +68,9 @@ def test_backbone_queue():
     e = overnight.backbone_jobs()
     assert [j["name"] for j in e] == ["zeroshot_probe_efficientat", "zeroshot_probe_passt"]
     assert all("--backbone" in j["cmd"] for j in e)
+
+
+def test_curve_queue():
+    jobs = overnight.QUEUES["F"]()
+    assert len(jobs) == 5 and all("--patience 100" in j["cmd"] and "--epochs 15" in j["cmd"] for j in jobs)
+    assert len({j["out"] for j in jobs}) == 5
