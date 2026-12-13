@@ -1,0 +1,39 @@
+[m1m2_f3_s0] clips train/val/test = 851/300/328  device=cuda
+[m1m2_f3_s0] context fields: ['mic', 'location', 'hour', 'month', 'temperature_2m', 'relative_humidity_2m', 'wind_speed_10m', 'wind_direction_10m', 'precipitation']
+/kaggle/working/MetaAST/metaast/data.py:141: RuntimeWarning: divide by zero encountered in log
+  v = np.log(pd.to_numeric(df["mtow"], errors="coerce").to_numpy(dtype=np.float64))
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2453.74it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/kaggle/working/MetaAST/scripts/train.py:431: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+/kaggle/working/MetaAST/metaast/models/metaast.py:97: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  return {l: float(m.gate()) for l, m in self.cond_mods.items() if isinstance(m, GatedXAttn)}
+[m1m2_f3_s0] epoch  0 loss 1.8224 val_AP 0.9965 time 28s gates {'8': 0.008519665338099003, '9': -0.0076818219386041164, '10': 0.010468246415257454, '11': 0.012167029082775116}
+[m1m2_f3_s0] epoch  1 loss 0.9622 val_AP 0.9998 time 26s gates {'8': 0.004762874450534582, '9': -0.0014422349631786346, '10': 0.009893017821013927, '11': 0.010482709854841232}
+[m1m2_f3_s0] epoch  2 loss 0.7890 val_AP 1.0000 time 27s gates {'8': 3.773999196710065e-05, '9': -0.005221485160291195, '10': 0.010287998244166374, '11': 0.004347970709204674}
+[m1m2_f3_s0] epoch  3 loss 0.6688 val_AP 1.0000 time 26s gates {'8': 0.0020768686663359404, '9': -0.004575715400278568, '10': 0.012443117797374725, '11': 0.006409093271940947}
+[m1m2_f3_s0] epoch  4 loss 0.4540 val_AP 0.9994 time 27s gates {'8': 0.004618069157004356, '9': -0.0018037444679066539, '10': 0.008097134530544281, '11': 0.0010597375221550465}
+[m1m2_f3_s0] epoch  5 loss 0.3754 val_AP 1.0000 time 27s gates {'8': 0.0020956438966095448, '9': -0.0027738267090171576, '10': 0.0118076391518116, '11': 0.007256684359163046}
+[m1m2_f3_s0] epoch  6 loss 0.3319 val_AP 1.0000 time 26s gates {'8': 0.005796469748020172, '9': -0.006360808853060007, '10': 0.011238674633204937, '11': 0.005418125074356794}
+[m1m2_f3_s0] epoch  7 loss 0.2175 val_AP 1.0000 time 26s gates {'8': 0.0044413055293262005, '9': -0.004769179970026016, '10': 0.011906705796718597, '11': 0.003821692895144224}
+[m1m2_f3_s0] early stop at epoch 7
+/kaggle/working/MetaAST/metaast/data.py:141: RuntimeWarning: divide by zero encountered in log
+  v = np.log(pd.to_numeric(df["mtow"], errors="coerce").to_numpy(dtype=np.float64))
+/kaggle/working/MetaAST/metaast/data.py:141: RuntimeWarning: divide by zero encountered in log
+  v = np.log(pd.to_numeric(df["mtow"], errors="coerce").to_numpy(dtype=np.float64))
+[m1m2_f3_s0] env set: AP 0.9587  ROC-AUC 0.9814  n=3801
+[m1m2_f3_s0] best epoch 2  val AP 1.0000  test-fold clip AP 0.9939  ROC-AUC 0.9941  -> /kaggle/working/runs_m1m2/m1m2_env_s0_f3/m1m2_f3_s0.json
