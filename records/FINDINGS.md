@@ -375,3 +375,31 @@ With HMM decisions: F1 91.5 -> 91.3, miss rate 8.5 -> 6.4 %, false alarms 4.7 ->
 fold slightly (fold 3, -0.6 raw). Most of the label-free gain is already given by stage 2; stage 3 adds a smaller,
 fold-dependent gain. The whole label-free pipeline takes AST seed 0 from 96.16 to 98.08 env AP (+1.9). One seed only:
 seeds 1-2 and the CNN control (does self-training on miscalibrated pseudo-labels hurt?) are needed before claiming it.
+
+## Last GPU batch (2026-12-12/13, queues P1 + P2, 80 jobs, all exit 0; results/tables.md, results/selftrain.md)
+**Stage 3 self-training, 3 seeds x 5 folds (AST) vs CNN control (scripts/selftrain_table.py).** Env AP, source -> self-trained,
+mean over 15 runs; every window scored by a model that never saw it; p = corrected repeated-CV t-test on fold x seed pairs.
+| Model | Decision | Source | Self-trained | Diff | Wins | p | 90 % CI |
+|---|---|---|---|---|---|---|---|
+| AST | raw score | 95.64 | 97.03 | +1.38 | 14/15 | 0.078 | [+0.10, +2.67] |
+| AST | + HMM | 96.99 | 98.02 | +1.03 | 13/15 | 0.19 | [-0.29, +2.35] |
+| CNN-MFCC | raw score | 88.33 | 89.25 | +0.92 | 8/15 | 0.56 | [-1.80, +3.64] |
+| CNN-MFCC | + HMM | 86.11 | 87.56 | +1.45 | 9/15 | 0.50 | [-2.24, +5.14] |
+Per seed (AST raw): 96.16 -> 96.91, 95.44 -> 97.16, 95.33 -> 97.02, so the seed-0 result replicates. **Reading:** the sign is
+consistent for AST (14/15) but the corrected test is only borderline (p = 0.078, the 90 % CI excludes 0, the HMM variant does
+not), so the paper should say "improves in 14 of 15 runs, +1.4 AP, borderline under the conservative corrected test", not
+"significant". The CNN control gains are small, noisy and not reliable (8/15 wins; seed 2 gets worse, 89.16 -> 88.78), and the
+CNN + HMM start is lower than raw (86.1 vs 88.3), the same miscalibration story as stages 1-2. Note: HMM numbers here run the
+HMM over the whole recording on the cross-half scores, so seed 0 reads 97.46 -> 97.94 vs 97.65 -> 98.08 in the earlier
+per-half-HMM table; both are label-free.
+**M2 positive control (synthetic field matching the label on 90 % of clips, 5 folds, seed 0): inconclusive.** Gates tanh(alpha)
+stayed below 0.01 (|gate| <= 0.0093), forcing the field missing changes test-fold clip AP by 0.0 to 0.45 points, and AP is
+99.86 vs 99.62 for AST (+0.18, p = 0.37, 3/5 folds). AST is at the clip-AP ceiling without any context, so the gate has nothing
+to gain; the control cannot tell "gates stay closed because the real fields are useless" from "gates cannot open". Report it as a
+limitation, and as the reason the context nulls are bounds (RQ4 CIs) rather than proof.
+**M1+M2 (seed 0, final config, env AP 95.07 vs AST 96.17 for seed 0 folds):** -1.09 AP vs AST, 1/5 folds, p = 0.65: no gain.
+**M1 lambda sweep (test-fold clip AP, development runs):** 0.1 -> 99.64, 0.3 (15 runs) -> 99.59, 1.0 -> 99.49 vs AST 99.62;
+differences from AST -0.04 and -0.19, p > 0.55. No lambda helps; 0.3 stays (decision by validation AP as pre-set).
+**M2 ablations (seed 0, test-fold clip AP, difference from AST):** layers all -0.17, layers 0-3 -0.11, layers 4-7 -0.13,
+all-token -0.06, sensor only -0.10, time only -0.02, weather only -0.35; all p > 0.23 (Holm 1.0). No configuration of M2
+changes anything, so the null result does not depend on the layer choice, the token choice or the field group.
