@@ -1,0 +1,29 @@
+[m2_f3_s0] clips train/val/test = 851/300/328  device=cuda
+[m2_f3_s0] context fields: ['hour', 'month']
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2500.30it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/kaggle/working/MetaAST/metaast/models/metaast.py:97: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  return {l: float(m.gate()) for l, m in self.cond_mods.items() if isinstance(m, GatedXAttn)}
+[m2_f3_s0] epoch  0 loss 0.5380 val_AP 0.9994 time 29s gates {'8': -0.007227021269500256, '9': 0.008909151889383793, '10': -0.008394035510718822, '11': -0.0070386771112680435}
+[m2_f3_s0] epoch  1 loss 0.1981 val_AP 1.0000 time 28s gates {'8': -0.006057852413505316, '9': 0.0029099644161760807, '10': -0.0036226999945938587, '11': -0.004780396819114685}
+[m2_f3_s0] epoch  2 loss 0.1443 val_AP 1.0000 time 28s gates {'8': -0.00021927617490291595, '9': 0.00012364135181996971, '10': 0.0003919168084394187, '11': 0.00011933906353078783}
+[m2_f3_s0] epoch  3 loss 0.1122 val_AP 0.9997 time 28s gates {'8': -0.0027406050357967615, '9': 0.0027674490120261908, '10': -0.0018351197941228747, '11': -0.0030937418341636658}
+[m2_f3_s0] epoch  4 loss 0.0766 val_AP 1.0000 time 28s gates {'8': -0.003674728563055396, '9': 0.0022252914495766163, '10': -0.0016883882926777005, '11': -0.0020075938664376736}
+[m2_f3_s0] epoch  5 loss 0.0770 val_AP 0.9988 time 28s gates {'8': 0.0012904801405966282, '9': 0.0010380969615653157, '10': -0.0003519952006172389, '11': -0.00015467511548195034}
+[m2_f3_s0] epoch  6 loss 0.0411 val_AP 0.9998 time 28s gates {'8': 0.00015394925139844418, '9': 0.0012907878262922168, '10': -0.002096715150400996, '11': -0.001997430110350251}
+[m2_f3_s0] early stop at epoch 6
+[m2_f3_s0] best epoch 1  val AP 1.0000  test-fold clip AP 0.9936  ROC-AUC 0.9934  -> /kaggle/working/runs_m2abl_time/m2abl_time_s0_f3/m2_f3_s0.json
