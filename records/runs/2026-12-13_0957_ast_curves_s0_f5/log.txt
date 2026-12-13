@@ -1,0 +1,32 @@
+[ast_f5_s0] clips train/val/test = 850/279/350  device=cuda
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2685.71it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+[ast_f5_s0] epoch  0 loss 0.4185 val_loss 1.7132 train_acc 0.8809 val_acc 0.8387 val_AP 0.9814 time 28s gates {}
+[ast_f5_s0] epoch  1 loss 0.1245 val_loss 0.7029 train_acc 0.9717 val_acc 0.9498 val_AP 0.9801 time 27s gates {}
+[ast_f5_s0] epoch  2 loss 0.0636 val_loss 0.7695 train_acc 0.9870 val_acc 0.9319 val_AP 0.9304 time 27s gates {}
+[ast_f5_s0] epoch  3 loss 0.0347 val_loss 1.6698 train_acc 0.9929 val_acc 0.9498 val_AP 0.9894 time 27s gates {}
+[ast_f5_s0] epoch  4 loss 0.0374 val_loss 0.9589 train_acc 0.9894 val_acc 0.9498 val_AP 0.9732 time 27s gates {}
+[ast_f5_s0] epoch  5 loss 0.0074 val_loss 0.9826 train_acc 1.0000 val_acc 0.9498 val_AP 0.9776 time 27s gates {}
+[ast_f5_s0] epoch  6 loss 0.0028 val_loss 1.0199 train_acc 0.9988 val_acc 0.9498 val_AP 0.9805 time 27s gates {}
+[ast_f5_s0] epoch  7 loss 0.0024 val_loss 1.6706 train_acc 0.9988 val_acc 0.9391 val_AP 0.9796 time 26s gates {}
+[ast_f5_s0] epoch  8 loss 0.0020 val_loss 1.6885 train_acc 1.0000 val_acc 0.9427 val_AP 0.9837 time 26s gates {}
+[ast_f5_s0] epoch  9 loss 0.0075 val_loss 2.0638 train_acc 0.9976 val_acc 0.9498 val_AP 0.9914 time 26s gates {}
+[ast_f5_s0] epoch 10 loss 0.0010 val_loss 1.4983 train_acc 1.0000 val_acc 0.9534 val_AP 0.9901 time 26s gates {}
+[ast_f5_s0] epoch 11 loss 0.0033 val_loss 1.1655 train_acc 0.9988 val_acc 0.9534 val_AP 0.9867 time 26s gates {}
+[ast_f5_s0] epoch 12 loss 0.0017 val_loss 1.3553 train_acc 1.0000 val_acc 0.9570 val_AP 0.9893 time 26s gates {}
+[ast_f5_s0] epoch 13 loss 0.0026 val_loss 1.2390 train_acc 0.9988 val_acc 0.9570 val_AP 0.9883 time 26s gates {}
+[ast_f5_s0] epoch 14 loss 0.0014 val_loss 1.2412 train_acc 1.0000 val_acc 0.9606 val_AP 0.9884 time 26s gates {}
+[ast_f5_s0] best epoch 9  val AP 0.9914  test-fold clip AP 0.9999  ROC-AUC 1.0000  -> /kaggle/working/runs_ast_curves/ast_curves_s0_f5/ast_f5_s0.json
