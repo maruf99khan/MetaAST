@@ -1,0 +1,259 @@
+{
+  "name": "ast_f3_s2",
+  "variant": "ast",
+  "fold": 3,
+  "val_fold": 4,
+  "seed": 2,
+  "commit": "335ff04",
+  "args": {
+    "variant": "ast",
+    "fold": 3,
+    "seed": 2,
+    "meta": "/kaggle/working/data/sample_meta.csv",
+    "wav_dir": "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/wav16k",
+    "weather": "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/weather.csv",
+    "out": "/kaggle/working/runs_ast_st/ast_st_env_s2_f3",
+    "pretrained": "MIT/ast-finetuned-audioset-10-10-0.4593",
+    "epochs": 25,
+    "warmup": 2,
+    "patience": 5,
+    "bs": 16,
+    "lr_backbone": 1e-05,
+    "lr_new": 0.001,
+    "wd": 0.01,
+    "lam": 0.3,
+    "layers": "8,9,10,11",
+    "fields": "all",
+    "audit_gate": "results/audit_gate.json",
+    "ignore_audit_gate": false,
+    "pos_control": 0.0,
+    "field_drop": 0.2,
+    "no_gate": false,
+    "all_tokens": false,
+    "freeze_layers": 0,
+    "no_specaug": false,
+    "workers": 2,
+    "score_heldout": true,
+    "score_env": true,
+    "data_dir": "/kaggle/working/data",
+    "fold_scheme": "official",
+    "save_ckpt": false,
+    "selftrain": true,
+    "st_rounds": 2,
+    "st_epochs": 2,
+    "st_conf": 0.9,
+    "st_lr": 5e-06,
+    "st_event": 6.0,
+    "tiny": false,
+    "overfit_one_batch": false,
+    "shuffle_labels": false,
+    "train_frac": 1.0
+  },
+  "tiny": false,
+  "n_train": 851,
+  "n_val": 300,
+  "n_test": 328,
+  "context_fields": [],
+  "best_epoch": 5,
+  "epoch_sec_mean": 25.521265615116466,
+  "history": [
+    {
+      "epoch": 0,
+      "loss": 0.5668933158213237,
+      "val_ap": 0.9954694907010129,
+      "epoch_sec": 26.652960538864136,
+      "gates": {}
+    },
+    {
+      "epoch": 1,
+      "loss": 0.1437748577797188,
+      "val_ap": 0.9997208120688185,
+      "epoch_sec": 25.51249623298645,
+      "gates": {}
+    },
+    {
+      "epoch": 2,
+      "loss": 0.07759530688108841,
+      "val_ap": 0.9997208120688185,
+      "epoch_sec": 25.948108434677124,
+      "gates": {}
+    },
+    {
+      "epoch": 3,
+      "loss": 0.04329930522637266,
+      "val_ap": 0.9989968717301096,
+      "epoch_sec": 25.421592950820923,
+      "gates": {}
+    },
+    {
+      "epoch": 4,
+      "loss": 0.022572321921613347,
+      "val_ap": 0.9998123871603936,
+      "epoch_sec": 25.511773347854614,
+      "gates": {}
+    },
+    {
+      "epoch": 5,
+      "loss": 0.058240658019335485,
+      "val_ap": 1.0,
+      "epoch_sec": 25.383875846862793,
+      "gates": {}
+    },
+    {
+      "epoch": 6,
+      "loss": 0.021046256071026875,
+      "val_ap": 0.9962378835734846,
+      "epoch_sec": 25.32136821746826,
+      "gates": {}
+    },
+    {
+      "epoch": 7,
+      "loss": 0.01377450061614959,
+      "val_ap": 1.0,
+      "epoch_sec": 25.358429193496704,
+      "gates": {}
+    },
+    {
+      "epoch": 8,
+      "loss": 0.022436826153524343,
+      "val_ap": 1.0,
+      "epoch_sec": 25.335848093032837,
+      "gates": {}
+    },
+    {
+      "epoch": 9,
+      "loss": 0.0025482445717503687,
+      "val_ap": 1.0,
+      "epoch_sec": 25.150943994522095,
+      "gates": {}
+    },
+    {
+      "epoch": 10,
+      "loss": 0.026507561692236573,
+      "val_ap": 1.0,
+      "epoch_sec": 25.13652491569519,
+      "gates": {}
+    }
+  ],
+  "threshold": {
+    "clip": 0.37473280938780484,
+    "segment": 0.0075479233637452126
+  },
+  "val": {
+    "clip": {
+      "ap": 1.0,
+      "roc_auc": 1.0,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 1.0,
+      "fnr": 0.0
+    }
+  },
+  "test_fold": {
+    "clip": {
+      "ap": 0.9963115707170986,
+      "roc_auc": 0.9973905723905724,
+      "fnr_at_5fpr": 0.009259259259259259,
+      "macro_f1": 0.9861293187296486,
+      "fnr": 0.027777777777777776
+    },
+    "clip_max": {
+      "ap": 0.997190954571129,
+      "roc_auc": 0.9980639730639731,
+      "fnr_at_5fpr": 0.009259259259259259,
+      "macro_f1": 0.9896707011116592,
+      "fnr": 0.009259259259259259
+    },
+    "segment": {
+      "ap": 0.9940930230191405,
+      "roc_auc": 0.9794452699356117,
+      "fnr_at_5fpr": 0.05745418524021793,
+      "macro_f1": 0.9124434755472037,
+      "fnr": 0.045567112431896976
+    }
+  },
+  "gates": {},
+  "fold_scheme": "official",
+  "train_frac": 1.0,
+  "last_epoch": {
+    "epoch": 10,
+    "test_fold_clip_ap": 0.9965562783980648,
+    "env_ap": 0.9648875523866959
+  },
+  "deterministic": true,
+  "heldout": {
+    "n": 416,
+    "clip": {
+      "ap": 0.99989898989899,
+      "roc_auc": 0.9999681356148233,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 0.9934177215189873,
+      "fnr": 0.0
+    }
+  },
+  "env": {
+    "n_segments": 3801,
+    "n_positive": 762,
+    "positive_rate": 0.20047355958958168,
+    "ap": 0.9625365001527799,
+    "roc_auc": 0.9813910847521158,
+    "fnr_at_5fpr": 0.07611548556430446,
+    "threshold": 0.0075479233637452126,
+    "macro_f1": 0.8841067032340734,
+    "fnr": 0.05774278215223097,
+    "ap_per_recording": {
+      "1_AUDIO.wav": 0.9943819893797633,
+      "2_AUDIO.wav": 0.9990064283542543,
+      "3_AUDIO.wav": 0.9637043794769004,
+      "4_AUDIO.wav": 0.9850099692985697,
+      "5_AUDIO.wav": 0.9102549044794944,
+      "6_AUDIO.wav": 0.9530337292316651
+    }
+  },
+  "selftrain": {
+    "AtoB": {
+      "rounds": [
+        {
+          "round": 0,
+          "n_pseudo": 1863,
+          "n_pseudo_pos": 335,
+          "pseudo_acc": 0.9769189479334407
+        },
+        {
+          "round": 1,
+          "n_pseudo": 1876,
+          "n_pseudo_pos": 337,
+          "pseudo_acc": 0.9760127931769723
+        }
+      ],
+      "eval_ap_source": 0.97349061693798,
+      "eval_ap_adapted": 0.980843968636542
+    },
+    "BtoA": {
+      "rounds": [
+        {
+          "round": 0,
+          "n_pseudo": 1881,
+          "n_pseudo_pos": 330,
+          "pseudo_acc": 0.9883040935672515
+        },
+        {
+          "round": 1,
+          "n_pseudo": 1890,
+          "n_pseudo_pos": 332,
+          "pseudo_acc": 0.9873015873015873
+        }
+      ],
+      "eval_ap_source": 0.9517783418149384,
+      "eval_ap_adapted": 0.9516861679443598
+    },
+    "env_ap_source": 0.9625365001527799,
+    "env_ap_adapted": 0.9664810209703811,
+    "settings": {
+      "st_rounds": 2,
+      "st_epochs": 2,
+      "st_conf": 0.9,
+      "st_lr": 5e-06,
+      "st_event": 6.0
+    }
+  }
+}
