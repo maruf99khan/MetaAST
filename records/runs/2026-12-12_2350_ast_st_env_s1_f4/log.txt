@@ -1,0 +1,35 @@
+[ast_f4_s1] clips train/val/test = 829/350/300  device=cuda
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2486.15it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+[ast_f4_s1] epoch  0 loss 0.4997 val_AP 0.9860 time 26s gates {}
+[ast_f4_s1] epoch  1 loss 0.2001 val_AP 0.9975 time 25s gates {}
+[ast_f4_s1] epoch  2 loss 0.0998 val_AP 0.9973 time 25s gates {}
+[ast_f4_s1] epoch  3 loss 0.1000 val_AP 0.9969 time 25s gates {}
+[ast_f4_s1] epoch  4 loss 0.0681 val_AP 0.9977 time 25s gates {}
+[ast_f4_s1] epoch  5 loss 0.0193 val_AP 0.9982 time 24s gates {}
+[ast_f4_s1] epoch  6 loss 0.0466 val_AP 0.9970 time 25s gates {}
+[ast_f4_s1] epoch  7 loss 0.0212 val_AP 0.9997 time 24s gates {}
+[ast_f4_s1] epoch  8 loss 0.0578 val_AP 0.9914 time 24s gates {}
+[ast_f4_s1] epoch  9 loss 0.0329 val_AP 0.9954 time 24s gates {}
+[ast_f4_s1] epoch 10 loss 0.0122 val_AP 0.9986 time 24s gates {}
+[ast_f4_s1] epoch 11 loss 0.0038 val_AP 0.9987 time 24s gates {}
+[ast_f4_s1] epoch 12 loss 0.0200 val_AP 0.9984 time 24s gates {}
+[ast_f4_s1] early stop at epoch 12
+[ast_f4_s1] env set: AP 0.9381  ROC-AUC 0.9685  n=3801
+[ast_f4_s1] self-train A->B: AP 0.9607 -> 0.9702  pseudo [{'round': 0, 'n_pseudo': 1847, 'n_pseudo_pos': 321, 'pseudo_acc': 0.9675148890092041}, {'round': 1, 'n_pseudo': 1877, 'n_pseudo_pos': 324, 'pseudo_acc': 0.9669685668620138}]
+[ast_f4_s1] self-train B->A: AP 0.9187 -> 0.9507  pseudo [{'round': 0, 'n_pseudo': 1862, 'n_pseudo_pos': 303, 'pseudo_acc': 0.9801288936627283}, {'round': 1, 'n_pseudo': 1884, 'n_pseudo_pos': 308, 'pseudo_acc': 0.977176220806794}]
+[ast_f4_s1] self-train env AP (each half scored by a model adapted on the other half): 0.9381 -> 0.9603
+[ast_f4_s1] best epoch 7  val AP 0.9997  test-fold clip AP 0.9998  ROC-AUC 0.9999  -> /kaggle/working/runs_ast_st/ast_st_env_s1_f4/ast_f4_s1.json
