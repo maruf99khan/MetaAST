@@ -81,3 +81,7 @@ Each entry: date (Dhaka) — decision — why — evidence.
     PaSST / EfficientAT stay optional (DECISIONS 13) and are not in this batch.
     Same evening: T4 x2 stayed queued for over an hour, so the same 80 jobs were split for one GPU (P100) into queues P1
     (self-training seeds 1-2, CNN control, positive control, M1+M2; ~9 h) and P2 (lambda sweep, ablations; ~10 h).
+20. **2026-12-13 — Report stage 3 as "consistent but borderline", the positive control as inconclusive, and close the GPU work.**
+    AST self-training improves env AP in 14/15 runs (+1.38, corrected p = 0.078), the CNN control does not (8/15). The positive
+    control did not open the gates (AST at the ceiling): reported as a limitation, not as proof that gates can or cannot open.
+    No further GPU runs are planned; PaSST / EfficientAT remain optional and unrun. Next: write the paper (8-10 pages ACL).

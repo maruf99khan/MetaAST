@@ -2,6 +2,12 @@
 
 Update every week: what ran, what is next, open problems.
 
+## 2026-12-13: all planned GPU work done (DECISIONS 19-20, FINDINGS "Last GPU batch")
+80 jobs ran on two Kaggle accounts (queues P1 + P2), all exit 0. Self-training holds over 3 seeds (AST +1.4 env AP, 14/15,
+corrected p = 0.078; CNN control no reliable gain), M2 positive control inconclusive (gates stay closed, AST at ceiling), M1+M2,
+lambda sweep and M2 ablations all null. Tables: results/tables.md, results/selftrain.md (scripts/selftrain_table.py).
+Left: gonzo listens to results/env_errors_ast.csv segments; optional PaSST/EfficientAT and the CPU permutation test; write the paper.
+
 ## 2026-12-12: last GPU batch queued (DECISIONS 19)
 Kaggle quota reset. One commit notebook runs `overnight.py` queues C and D in parallel (~9.5 h, ~10 of the ~30 weekly GPU-h):
 AST self-training seeds 1-2, CNN self-training control, M2 positive control, M1+M2, M1 lambda sweep, M2 ablations.
