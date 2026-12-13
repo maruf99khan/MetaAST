@@ -90,6 +90,9 @@ def parse_args(argv=None):
     p.add_argument("--st_epochs", type=int, default=2, help="passes over the pseudo-labelled windows per round")
     p.add_argument("--st_conf", type=float, default=0.9, help="keep windows with HMM posterior > conf or < 1-conf")
     p.add_argument("--st_lr", type=float, default=5e-6, help="backbone learning rate during self-training (head x10)")
+    p.add_argument("--st_prior", type=float, default=None,
+                   help="training prior used to turn scores into likelihood ratios for the HMM pseudo-labels; "
+                        "default = metaast.adapt.SOURCE_PRIOR (0.5, the class-balanced prior). Runs before 2026-12-13 used 0.33.")
     p.add_argument("--st_event", type=float, default=6.0, help="assumed mean aircraft event length in 5-s windows")
     p.add_argument("--tiny", action="store_true", help="CPU smoke test on synthetic data")
     p.add_argument("--overfit_one_batch", action="store_true")
@@ -261,7 +264,8 @@ def selftrain_env(model, src_state, env_df, a, tr_loader, dev, pos_weight, n_ctx
             keep = np.zeros(len(ad), dtype=bool)
             for f in ad["filename"].unique():
                 m = (ad["filename"] == f).to_numpy()
-                q[m], keep[m] = adapt.pseudo_labels(p_now[m], conf=a.st_conf, event_windows=a.st_event)
+                q[m], keep[m] = adapt.pseudo_labels(p_now[m], conf=a.st_conf, event_windows=a.st_event,
+                                                  prior_src=adapt.SOURCE_PRIOR if a.st_prior is None else a.st_prior)
             y_true = ad["label"].to_numpy()
             kept = np.flatnonzero(keep)
             n_pos = int((q[kept] > 0.5).sum())

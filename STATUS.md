@@ -2,6 +2,22 @@
 
 Update every week: what ran, what is next, open problems.
 
+## 2026-12-14: audit fixes (local, NOT committed)
+Branch `claude/project-thread-lhtd9h` (local, from main `ffeed05`); every change is uncommitted, because gonzo asked for no commit or push.
+Patch and PDF: /mnt/project-files/paper/audit-fixes-2026-12-14.patch and "MetaAST paper audit fixes 2026-12-14.pdf".
+
+Changed:
+- Scripts and tests: scripts/analyse.py (primary 4 comparisons + Wilcoxon, per-seed bootstrap), scripts/probe_deploy.py (new),
+  metaast/metrics.py (docstring only), tests/test_stats.py (+2 tests).
+- Regenerated results: results/tables.md, results/probe_deploy.{md,csv} (new); results/env_errors_ast.csv was rewritten with identical content.
+- Paper: paper/main.tex, paper/appendix.tex (new appendices H "probes" and I "deviations"), paper/refs.bib, paper/CHECKS.md.
+- Records: records/AUDIT_REGISTER_2026-12-14.md (new; reconciles both audits, 23 items).
+
+Done: every existing number reproduced. pytest: 68 passed. PDF builds with no undefined references (16 pages).
+Open: the items in "Blocked or not done" of the register and in paper/CHECKS.md.
+Next step: gonzo reviews the patch/PDF and says "commit"; then Claude commits, opens a PR and merges.
+Optional: approve the about 3 GPU-h stage 3 rerun with prior 0.5.
+
 ## 2026-12-13 (later): frozen EfficientAT and PaSST probes done
 Env AP 94.62 and 95.51 with only a linear probe (CNN 87.85, fine-tuned AST 95.63): pretraining effect across architectures (FINDINGS).
 No GPU work remains; only optional fine-tuned PaSST / EfficientAT runs.

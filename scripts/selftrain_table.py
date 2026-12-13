@@ -23,7 +23,10 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from metaast import adapt, metrics, stats  # noqa: E402
 
-GROUPS = {"AST": "ast_f*_s*_env_selftrain_pred.csv", "CNN-MFCC": "cnn_mfcc_st_f*_s*_env_selftrain_pred.csv"}
+# (glob, st_prior): st_prior None = runs before 2026-12-13 (pseudo-labels used the 0.33 dataset prior), 0.5 = corrected
+GROUPS = {"AST (pseudo-label prior 0.33)": ("ast_f*_s*_env_selftrain_pred.csv", None),
+          "AST (pseudo-label prior 0.5)": ("ast_f*_s*_env_selftrain_pred.csv", 0.5),
+          "CNN-MFCC": ("cnn_mfcc_st_f*_s*_env_selftrain_pred.csv", None)}
 
 
 def hmm_ap(df: pd.DataFrame, col: str) -> float:
@@ -36,7 +39,7 @@ def hmm_ap(df: pd.DataFrame, col: str) -> float:
     return metrics.average_precision(p["label"], p["post"])
 
 
-def collect(records: Path, pattern: str) -> pd.DataFrame:
+def collect(records: Path, pattern: str, st_prior: float | None = None) -> pd.DataFrame:
     rows = []
     for csv in sorted(records.glob(f"runs/*/files/**/{pattern}")):
         js = csv.with_name(csv.name.replace("_env_selftrain_pred.csv", ".json"))
@@ -44,6 +47,8 @@ def collect(records: Path, pattern: str) -> pd.DataFrame:
             continue
         j = json.loads(js.read_text())
         if "selftrain" not in j:
+            continue
+        if (j.get("args", {}).get("st_prior")) != st_prior:
             continue
         df = pd.read_csv(csv)
         r = {"fold": int(j["fold"]), "seed": int(j["seed"]), "n_train": int(j["n_train"]), "n_test": int(j["n_test"]),
@@ -115,8 +120,8 @@ def main(argv=None) -> int:
                 "| Model | Recording / direction | Source AP | Self-trained AP | Mean diff | Runs improved |",
                 "|---|---|---|---|---|---|"]
     per_seed = ["", "## Per seed (mean over 5 folds)", "", "| Model | Seed | raw src | raw self-trained | HMM src | HMM self-trained |", "|---|---|---|---|---|---|"]
-    for name, pat in GROUPS.items():
-        df = collect(Path(a.records), pat)
+    for name, (pat, prior) in GROUPS.items():
+        df = collect(Path(a.records), pat, prior)
         if df.empty:
             continue
         lines += [row(name, df, "raw_src", "raw_st", "raw score"), row(name, df, "hmm_src", "hmm_st", "+ HMM"),

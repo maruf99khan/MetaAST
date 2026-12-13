@@ -51,6 +51,8 @@ def _label(j: dict) -> str:
     for flag, tag in (("no_gate", "_nogate"), ("all_tokens", "_alltokens"), ("selftrain", "_st")):
         if args.get(flag):
             v += tag
+            if flag == "selftrain" and args.get("st_prior") is not None:
+                v += f"{float(args['st_prior']) * 100:02.0f}"  # _st50: pseudo-label prior 0.5 (unflagged _st runs used 0.33)
     if int(args.get("patience", 5) or 5) != 5:
         v += "_curves"  # fixed-length learning-curve runs (no early stopping); figures only, not the main tables
     if args.get("layers", "8,9,10,11") not in ("8,9,10,11", "all") or args.get("layers") == "all":
@@ -141,7 +143,7 @@ def summary_table(df: pd.DataFrame) -> str:
     for v, g in df.groupby("variant"):
         def ms(col):
             x = g[col].dropna().to_numpy() * 100
-            return f"{x.mean():.2f} ± {x.std():.2f} (n={len(x)})" if len(x) else "n/a"
+            return f"{x.mean():.2f} ± {x.std():.2f} (n={len(x)})" if len(x) else "n/a"  # population SD (ddof 0)
         lines.append(f"| {v} | {len(g)} ({g['fold'].nunique()} x {g['seed'].nunique()}) | {ms('env_ap')} | {ms('cv_clip_ap')} |")
     return "\n".join(lines)
 
@@ -208,6 +210,41 @@ def robust_stats_section(df: pd.DataFrame, baseline: str, metric: str = "env_ap"
         eq = "yes" if (ci["lo"] > -margin and ci["hi"] < margin) else "no"
         out.append(f"| {v} | {n} | {ci['mean'] * 100:+.2f} | {p15:.4f} | {p5:.4f} | [{ci['lo'] * 100:+.2f}, {ci['hi'] * 100:+.2f}] | {eq} |")
     return "\n".join(out)
+
+
+PRIMARY = (("m1", "ast"), ("m2", "ast"), ("m2", "film"), ("m2", "late"))  # proposal 6.3: the four primary comparisons
+
+
+def primary_section(df: pd.DataFrame) -> str:
+    """Audit 2026-12-14: the proposal (6.3) names four primary comparisons, Holm-corrected among themselves, and asks for
+    Wilcoxon signed-rank tests over the 15 fold x seed pairs as a supplement. The per-baseline tables above use a wider
+    Holm family (every variant), so this section reports the pre-registered family on its own."""
+    from scipy.stats import wilcoxon
+
+    out = []
+    for m in METRICS:
+        res = [r for a, b in PRIMARY if (r := paired(df, a, b, m))]
+        if len(res) != len(PRIMARY):
+            continue
+        adj = stats.holm([r["p"] for r in res])
+        out += [f"### {METRICS[m]}", "",
+                "| Comparison | Mean diff (AP points) | Wins / pairs | p (corrected t) | Holm p (4) | Wilcoxon p (15 pairs) |",
+                "|---|---|---|---|---|---|"]
+        for r, h in zip(res, adj):
+            ga = df[df["variant"] == r["a"]].dropna(subset=[m]).set_index(["fold", "seed"])
+            gb = df[df["variant"] == r["b"]].dropna(subset=[m]).set_index(["fold", "seed"])
+            keys = ga.index.intersection(gb.index)
+            d = np.array([ga.loc[k, m] - gb.loc[k, m] for k in keys])
+            w = wilcoxon(d).pvalue if np.any(d != 0) else float("nan")
+            out.append(f"| {r['a']} vs {r['b']} | {r['mean_diff'] * 100:+.2f} | {r['wins']}/{r['n_pairs']} | {r['p']:.4f} | "
+                       f"{h:.4f} | {w:.4f} |")
+        out.append("")
+    if not out:
+        return ""
+    return "\n".join(["## Pre-registered primary comparisons (proposal 6.3; audit 2026-12-14)", "",
+                       "Context variants see every field as missing on the environmental set (the recordings carry no "
+                       "metadata), so for M2, FiLM and late fusion only the test-fold rows test the use of context.", "",
+                       *out])
 
 
 def _pred_file(row, kind: str) -> Path | None:
@@ -427,8 +464,11 @@ def main(argv=None):
     if sh:
         parts += [sh, ""]
     if a.bootstrap:
-        parts += [bootstrap_section(df, *a.bootstrap), ""]
-    for sec in (*[robust_stats_section(df, b) for b in dict.fromkeys([a.baseline, "ast"])],
+        # DECISIONS 12 named the seed-0 bootstrap primary; the audit (2026-12-14) added seeds 1 and 2 because the
+        # 5-fold-model ensemble differs from seed to seed, so one seed's ensemble is not a stable estimate on its own.
+        for sd in sorted(df.loc[df["variant"] == a.bootstrap[0], "seed"].unique()):
+            parts += [bootstrap_section(df, *a.bootstrap, seed=int(sd)), ""]
+    for sec in (primary_section(df), *[robust_stats_section(df, b) for b in dict.fromkeys([a.baseline, "ast"])],
                 per_recording_section(df), threshold_section(df), flagged_section(df), crop_noise_section(df),
                 epoch_section(df)):
         if sec:

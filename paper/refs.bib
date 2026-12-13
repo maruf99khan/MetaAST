@@ -66,24 +66,27 @@
   year      = {2022}
 }
 
-@misc{asensio2010aircraft,
+@article{asensio2010aircraft,
   title   = {Real-time aircraft noise likeness detector},
-  author  = {Asensio, C{\'e}sar and others},
+  author  = {Asensio, C{\'e}sar and Ruiz, Mariano and Recuero, Manuel},
+  journal = {Applied Acoustics},
+  volume  = {71},
+  pages   = {539--545},
   year    = {2010}
 }
-% check: asensio2010aircraft journal and full author list (title from the Consensus record).
+% verified 2026-12-14: reference [13] of Tarabini et al. (Politecnico di Milano repository) and the ISC index record.
 
 @article{heller2018cnn,
   title   = {Convolutional Neural Networks for Aircraft Noise Monitoring},
-  author  = {Heller, Nicholas and others},
+  author  = {Heller, Nicholas and Anderson, Derek and Baker, Matt and Juffer, Brad and Papanikolopoulos, Nikolaos},
   journal = {arXiv preprint arXiv:1806.04779},
   year    = {2018}
 }
-% check: heller2018cnn full author list.
+% verified 2026-12-14 against arXiv:1806.04779.
 
 @article{nakayama2025aircraft,
-  title   = {Machine learning in aircraft noise monitoring: detecting road-traffic disturbance in aircraft noise events},
-  author  = {Nakayama, Kazuki and Kouda, Takumi and Yokota, Takatoshi},
+  title   = {Application of machine learning in aircraft noise monitoring: Determining disturbance sounds within aircraft noise events},
+  author  = {Nakayama, Tsumugi and Kouda, Shunsuke and Yokota, Takatoshi},
   journal = {Acoustical Science and Technology},
   volume  = {46},
   number  = {4},
@@ -91,24 +94,27 @@
   year    = {2025},
   doi     = {10.1250/ast.e24.68}
 }
-% check: nakayama2025aircraft exact title and author first names.
+% verified 2026-12-14 on J-STAGE (the earlier entry had a wrong title and wrong first names).
 
 @article{giladi2020adsb,
   title   = {Real-time identification of aircraft sound events},
   author  = {Giladi, R.},
   journal = {Transportation Research Part D: Transport and Environment},
+  volume  = {87},
+  pages   = {102527},
   year    = {2020}
 }
-% check: giladi2020adsb volume/pages.
+% volume/article verified 2026-12-14 (Ben-Gurion University research portal). check: full author list not shown there.
 
 @inproceedings{isherwood2026temporal,
   title     = {Evaluating Temporal Context for Multitask Aircraft Sound Classification with {ADS-B} Aligned Field Recordings},
-  author    = {Isherwood, J. and Shepherd, S.},
+  author    = {Isherwood, Gary and Shepherd, Dexter R.},
   booktitle = {Proc. IEEE International Conference on Machine Learning and Applications (ICMLA)},
   year      = {2026},
   doi       = {10.1109/ICMLA69890.2026.00013}
 }
-% check: isherwood2026temporal first names (closed access; read full text before submission).
+% names verified 2026-12-14 (Semantic Scholar record). check: closed access; the abstract confirms PANNs, 3-160 s windows and
+% altitude macro-F1 0.503 -> 0.828; BEATs and the dataset used are not confirmed from the abstract.
 
 @article{saerens2002adjusting,
   title   = {Adjusting the Outputs of a Classifier to New a Priori Probabilities: A Simple Procedure},
@@ -463,4 +469,52 @@
   number  = {730},
   pages   = {1999--2049},
   year    = {2020}
+}
+
+% ---- added 2026-12-14 (audit R10). kontogiannis2026metadata (arXiv page) and berg2025uav (SciTePress page) were checked at the
+% source; kaufman2012leakage, caruana1997multitask and vapnik2009lupi use the proposal's details. check: confirm their DOIs.
+@article{kontogiannis2026metadata,
+  title   = {Metadata-Conditioned Audio Transformers for Adaptive Respiratory Sound Classification},
+  author  = {Kontogiannis, George and Tzamalis, Pantelis and Nikoletseas, Sotiris},
+  journal = {arXiv preprint arXiv:2611.03769},
+  year    = {2026}
+}
+
+@inproceedings{berg2025uav,
+  title     = {4,500 Seconds: Small Data Training Approaches for Deep {UAV} Audio Classification},
+  author    = {Berg, Andrew and Zhang, Qian and Wang, Mia Y.},
+  booktitle = {Proc. 14th International Conference on Data Science, Technology and Applications (DATA)},
+  pages     = {64--71},
+  year      = {2025},
+  doi       = {10.5220/0013462400003967}
+}
+
+@article{kaufman2012leakage,
+  title   = {Leakage in Data Mining: Formulation, Detection, and Avoidance},
+  author  = {Kaufman, Shachar and Rosset, Saharon and Perlich, Claudia and Stitelman, Ori},
+  journal = {ACM Transactions on Knowledge Discovery from Data},
+  volume  = {6},
+  number  = {4},
+  pages   = {15},
+  year    = {2012}
+}
+
+@article{caruana1997multitask,
+  title   = {Multitask Learning},
+  author  = {Caruana, Rich},
+  journal = {Machine Learning},
+  volume  = {28},
+  number  = {1},
+  pages   = {41--75},
+  year    = {1997}
+}
+
+@article{vapnik2009lupi,
+  title   = {A new learning paradigm: Learning using privileged information},
+  author  = {Vapnik, Vladimir and Vashist, Akshay},
+  journal = {Neural Networks},
+  volume  = {22},
+  number  = {5--6},
+  pages   = {544--557},
+  year    = {2009}
 }

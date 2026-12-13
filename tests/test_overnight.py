@@ -74,3 +74,10 @@ def test_curve_queue():
     jobs = overnight.QUEUES["F"]()
     assert len(jobs) == 5 and all("--patience 100" in j["cmd"] and "--epochs 15" in j["cmd"] for j in jobs)
     assert len({j["out"] for j in jobs}) == 5
+
+
+def test_queue_g_is_the_prior_05_rerun():
+    g = overnight.QUEUES["G"]()
+    assert len(g) == 15 and len({j["name"] for j in g}) == 15
+    assert all("--selftrain" in j["cmd"] and "--st_prior 0.5" in j["cmd"] for j in g)
+    assert {j["out"].split("/")[3] for j in g} == {"runs_ast_st05"}
