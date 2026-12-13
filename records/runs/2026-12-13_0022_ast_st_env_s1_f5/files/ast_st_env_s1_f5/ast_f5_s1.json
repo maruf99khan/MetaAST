@@ -1,0 +1,245 @@
+{
+  "name": "ast_f5_s1",
+  "variant": "ast",
+  "fold": 5,
+  "val_fold": 1,
+  "seed": 1,
+  "commit": "4d4c479",
+  "args": {
+    "variant": "ast",
+    "fold": 5,
+    "seed": 1,
+    "meta": "/kaggle/working/data/sample_meta.csv",
+    "wav_dir": "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/wav16k",
+    "weather": "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/weather.csv",
+    "out": "/kaggle/working/runs_ast_st/ast_st_env_s1_f5",
+    "pretrained": "MIT/ast-finetuned-audioset-10-10-0.4593",
+    "epochs": 25,
+    "warmup": 2,
+    "patience": 5,
+    "bs": 16,
+    "lr_backbone": 1e-05,
+    "lr_new": 0.001,
+    "wd": 0.01,
+    "lam": 0.3,
+    "layers": "8,9,10,11",
+    "fields": "all",
+    "audit_gate": "results/audit_gate.json",
+    "ignore_audit_gate": false,
+    "pos_control": 0.0,
+    "field_drop": 0.2,
+    "no_gate": false,
+    "all_tokens": false,
+    "freeze_layers": 0,
+    "no_specaug": false,
+    "workers": 2,
+    "score_heldout": true,
+    "score_env": true,
+    "data_dir": "/kaggle/working/data",
+    "fold_scheme": "official",
+    "save_ckpt": false,
+    "selftrain": true,
+    "st_rounds": 2,
+    "st_epochs": 2,
+    "st_conf": 0.9,
+    "st_lr": 5e-06,
+    "st_event": 6.0,
+    "tiny": false,
+    "overfit_one_batch": false,
+    "shuffle_labels": false,
+    "train_frac": 1.0
+  },
+  "tiny": false,
+  "n_train": 850,
+  "n_val": 279,
+  "n_test": 350,
+  "context_fields": [],
+  "best_epoch": 3,
+  "epoch_sec_mean": 25.514185693528916,
+  "history": [
+    {
+      "epoch": 0,
+      "loss": 0.41344765981413284,
+      "val_ap": 0.9867946434631238,
+      "epoch_sec": 26.716867208480835,
+      "gates": {}
+    },
+    {
+      "epoch": 1,
+      "loss": 0.10187562654357192,
+      "val_ap": 0.9892234864540481,
+      "epoch_sec": 25.592023611068726,
+      "gates": {}
+    },
+    {
+      "epoch": 2,
+      "loss": 0.04469204638021523,
+      "val_ap": 0.982007611372393,
+      "epoch_sec": 25.89995503425598,
+      "gates": {}
+    },
+    {
+      "epoch": 3,
+      "loss": 0.057935689843945065,
+      "val_ap": 0.9926142568716443,
+      "epoch_sec": 25.44358992576599,
+      "gates": {}
+    },
+    {
+      "epoch": 4,
+      "loss": 0.06404153479566306,
+      "val_ap": 0.9880923325457045,
+      "epoch_sec": 25.50384545326233,
+      "gates": {}
+    },
+    {
+      "epoch": 5,
+      "loss": 0.025478943345523527,
+      "val_ap": 0.9896029051760793,
+      "epoch_sec": 25.272095441818237,
+      "gates": {}
+    },
+    {
+      "epoch": 6,
+      "loss": 0.013839105890821095,
+      "val_ap": 0.9806057746458406,
+      "epoch_sec": 25.077194452285767,
+      "gates": {}
+    },
+    {
+      "epoch": 7,
+      "loss": 0.01713486619426579,
+      "val_ap": 0.9637874316202046,
+      "epoch_sec": 25.021462440490723,
+      "gates": {}
+    },
+    {
+      "epoch": 8,
+      "loss": 0.014320298439585868,
+      "val_ap": 0.9902296544404174,
+      "epoch_sec": 25.100637674331665,
+      "gates": {}
+    }
+  ],
+  "threshold": {
+    "clip": 0.15583529578344452,
+    "segment": 0.005888158921152353
+  },
+  "val": {
+    "clip": {
+      "ap": 0.9926142568716443,
+      "roc_auc": 0.9943406593406594,
+      "fnr_at_5fpr": 0.028846153846153848,
+      "macro_f1": 0.9769141659311562,
+      "fnr": 0.038461538461538464
+    }
+  },
+  "test_fold": {
+    "clip": {
+      "ap": 0.9994212448885493,
+      "roc_auc": 0.9997361378114517,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 0.980486173059768,
+      "fnr": 0.0
+    },
+    "clip_max": {
+      "ap": 0.9996796733522397,
+      "roc_auc": 0.9998492216065439,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 0.9677645151783083,
+      "fnr": 0.0
+    },
+    "segment": {
+      "ap": 0.9974755196027109,
+      "roc_auc": 0.9917462698350045,
+      "fnr_at_5fpr": 0.022169811320754716,
+      "macro_f1": 0.9082964768116615,
+      "fnr": 0.012264150943396227
+    }
+  },
+  "gates": {},
+  "fold_scheme": "official",
+  "train_frac": 1.0,
+  "last_epoch": {
+    "epoch": 8,
+    "test_fold_clip_ap": 0.9999195624195625,
+    "env_ap": 0.9601223750569701
+  },
+  "deterministic": true,
+  "heldout": {
+    "n": 416,
+    "clip": {
+      "ap": 0.9993782085601988,
+      "roc_auc": 0.9998088136889399,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 0.9966975477704478,
+      "fnr": 0.0
+    }
+  },
+  "env": {
+    "n_segments": 3801,
+    "n_positive": 762,
+    "positive_rate": 0.20047355958958168,
+    "ap": 0.9588752034455026,
+    "roc_auc": 0.9825095283622618,
+    "fnr_at_5fpr": 0.07874015748031496,
+    "threshold": 0.005888158921152353,
+    "macro_f1": 0.8212182608714242,
+    "fnr": 0.030183727034120734,
+    "ap_per_recording": {
+      "1_AUDIO.wav": 0.996402787619229,
+      "2_AUDIO.wav": 0.9971846496850243,
+      "3_AUDIO.wav": 0.977944309484574,
+      "4_AUDIO.wav": 0.9791370135524385,
+      "5_AUDIO.wav": 0.8648749857569514,
+      "6_AUDIO.wav": 0.9584165425499735
+    }
+  },
+  "selftrain": {
+    "AtoB": {
+      "rounds": [
+        {
+          "round": 0,
+          "n_pseudo": 1851,
+          "n_pseudo_pos": 344,
+          "pseudo_acc": 0.9708265802269044
+        },
+        {
+          "round": 1,
+          "n_pseudo": 1880,
+          "n_pseudo_pos": 360,
+          "pseudo_acc": 0.9696808510638298
+        }
+      ],
+      "eval_ap_source": 0.9729876219493736,
+      "eval_ap_adapted": 0.9851732178747177
+    },
+    "BtoA": {
+      "rounds": [
+        {
+          "round": 0,
+          "n_pseudo": 1866,
+          "n_pseudo_pos": 316,
+          "pseudo_acc": 0.984994640943194
+        },
+        {
+          "round": 1,
+          "n_pseudo": 1877,
+          "n_pseudo_pos": 349,
+          "pseudo_acc": 0.9861481086840703
+        }
+      ],
+      "eval_ap_source": 0.9465809316847608,
+      "eval_ap_adapted": 0.9673002435518715
+    },
+    "env_ap_source": 0.9588752034455026,
+    "env_ap_adapted": 0.976397974983265,
+    "settings": {
+      "st_rounds": 2,
+      "st_epochs": 2,
+      "st_conf": 0.9,
+      "st_lr": 5e-06,
+      "st_event": 6.0
+    }
+  }
+}
