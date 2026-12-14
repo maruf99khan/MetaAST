@@ -1,0 +1,273 @@
+{
+  "name": "ast_f3_s1",
+  "variant": "ast",
+  "fold": 3,
+  "val_fold": 4,
+  "seed": 1,
+  "commit": "4052aed",
+  "args": {
+    "variant": "ast",
+    "fold": 3,
+    "seed": 1,
+    "meta": "/kaggle/working/data/sample_meta.csv",
+    "wav_dir": "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/wav16k",
+    "weather": "/kaggle/input/datasets/maruf99khan/aerosonicdb-prepared/weather.csv",
+    "out": "/kaggle/working/runs_ast_st05/ast_st05_env_s1_f3",
+    "pretrained": "MIT/ast-finetuned-audioset-10-10-0.4593",
+    "epochs": 25,
+    "warmup": 2,
+    "patience": 5,
+    "bs": 16,
+    "lr_backbone": 1e-05,
+    "lr_new": 0.001,
+    "wd": 0.01,
+    "lam": 0.3,
+    "layers": "8,9,10,11",
+    "fields": "all",
+    "audit_gate": "results/audit_gate.json",
+    "ignore_audit_gate": false,
+    "pos_control": 0.0,
+    "field_drop": 0.2,
+    "no_gate": false,
+    "all_tokens": false,
+    "freeze_layers": 0,
+    "no_specaug": false,
+    "workers": 2,
+    "score_heldout": true,
+    "score_env": true,
+    "data_dir": "/kaggle/working/data",
+    "fold_scheme": "official",
+    "save_ckpt": false,
+    "selftrain": true,
+    "st_rounds": 2,
+    "st_epochs": 2,
+    "st_conf": 0.9,
+    "st_lr": 5e-06,
+    "st_prior": 0.5,
+    "st_event": 6.0,
+    "tiny": false,
+    "overfit_one_batch": false,
+    "shuffle_labels": false,
+    "train_frac": 1.0
+  },
+  "tiny": false,
+  "n_train": 851,
+  "n_val": 300,
+  "n_test": 328,
+  "context_fields": [],
+  "best_epoch": 3,
+  "epoch_sec_mean": 25.838278611501057,
+  "history": [
+    {
+      "epoch": 0,
+      "loss": 0.5327347820659853,
+      "val_ap": 0.9969084023097947,
+      "epoch_sec": 26.72110939025879,
+      "gates": {},
+      "train_acc": 0.8242924528301887,
+      "val_loss": 0.28501531308414196,
+      "val_acc": 0.98
+    },
+    {
+      "epoch": 1,
+      "loss": 0.15488767625658578,
+      "val_ap": 0.9997252244000733,
+      "epoch_sec": 25.597486972808838,
+      "gates": {},
+      "train_acc": 0.9587264150943396,
+      "val_loss": 0.44680119784220457,
+      "val_acc": 0.9966666666666667
+    },
+    {
+      "epoch": 2,
+      "loss": 0.10339377469927916,
+      "val_ap": 0.9999066467513069,
+      "epoch_sec": 26.32513737678528,
+      "gates": {},
+      "train_acc": 0.9740566037735849,
+      "val_loss": 0.4207257805891568,
+      "val_acc": 0.9933333333333333
+    },
+    {
+      "epoch": 3,
+      "loss": 0.08098056910225665,
+      "val_ap": 1.0,
+      "epoch_sec": 25.700485944747925,
+      "gates": {},
+      "train_acc": 0.9870283018867925,
+      "val_loss": 0.4270471933304974,
+      "val_acc": 0.9933333333333333
+    },
+    {
+      "epoch": 4,
+      "loss": 0.06663081891184568,
+      "val_ap": 1.0,
+      "epoch_sec": 25.913493394851685,
+      "gates": {},
+      "train_acc": 0.9858490566037735,
+      "val_loss": 0.3191692524188811,
+      "val_acc": 0.9933333333333333
+    },
+    {
+      "epoch": 5,
+      "loss": 0.032965544571678315,
+      "val_ap": 1.0,
+      "epoch_sec": 25.764339208602905,
+      "gates": {},
+      "train_acc": 0.9929245283018868,
+      "val_loss": 0.679081049251864,
+      "val_acc": 0.9866666666666667
+    },
+    {
+      "epoch": 6,
+      "loss": 0.0501765889782274,
+      "val_ap": 0.9998123871603936,
+      "epoch_sec": 25.468220949172974,
+      "gates": {},
+      "train_acc": 0.9882075471698113,
+      "val_loss": 0.6733961567650214,
+      "val_acc": 0.99
+    },
+    {
+      "epoch": 7,
+      "loss": 0.04675428653663059,
+      "val_ap": 0.9999066467513069,
+      "epoch_sec": 25.430034399032593,
+      "gates": {},
+      "train_acc": 0.9905660377358491,
+      "val_loss": 1.0704013960788266,
+      "val_acc": 0.97
+    },
+    {
+      "epoch": 8,
+      "loss": 0.015419148645618544,
+      "val_ap": 0.9993268531467887,
+      "epoch_sec": 25.624199867248535,
+      "gates": {},
+      "train_acc": 0.9976415094339622,
+      "val_loss": 0.5670364032666904,
+      "val_acc": 0.99
+    }
+  ],
+  "threshold": {
+    "clip": 0.2529130017330103,
+    "segment": 0.012336100451648235
+  },
+  "val": {
+    "clip": {
+      "ap": 1.0,
+      "roc_auc": 1.0,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 1.0,
+      "fnr": 0.0
+    }
+  },
+  "test_fold": {
+    "clip": {
+      "ap": 0.9960797232862277,
+      "roc_auc": 0.9971380471380471,
+      "fnr_at_5fpr": 0.009259259259259259,
+      "macro_f1": 0.9827845018527654,
+      "fnr": 0.018518518518518517
+    },
+    "clip_max": {
+      "ap": 0.9972375127420998,
+      "roc_auc": 0.9981481481481481,
+      "fnr_at_5fpr": 0.009259259259259259,
+      "macro_f1": 0.9794829024186822,
+      "fnr": 0.009259259259259259
+    },
+    "segment": {
+      "ap": 0.994465634353546,
+      "roc_auc": 0.9810598556140904,
+      "fnr_at_5fpr": 0.05894006934125805,
+      "macro_f1": 0.912555722574173,
+      "fnr": 0.04011887072808321
+    }
+  },
+  "gates": {},
+  "fold_scheme": "official",
+  "train_frac": 1.0,
+  "last_epoch": {
+    "epoch": 8,
+    "test_fold_clip_ap": 0.9909003166971185,
+    "env_ap": 0.9632945559958616
+  },
+  "deterministic": true,
+  "heldout": {
+    "n": 416,
+    "clip": {
+      "ap": 0.9997969594939292,
+      "roc_auc": 0.9999362712296467,
+      "fnr_at_5fpr": 0.0,
+      "macro_f1": 0.9934177215189873,
+      "fnr": 0.0
+    }
+  },
+  "env": {
+    "n_segments": 3801,
+    "n_positive": 762,
+    "positive_rate": 0.20047355958958168,
+    "ap": 0.9665219320318016,
+    "roc_auc": 0.9844823506143666,
+    "fnr_at_5fpr": 0.06692913385826772,
+    "threshold": 0.012336100451648235,
+    "macro_f1": 0.8436160939398074,
+    "fnr": 0.03412073490813648,
+    "ap_per_recording": {
+      "1_AUDIO.wav": 0.9968164628532565,
+      "2_AUDIO.wav": 0.9970836380121569,
+      "3_AUDIO.wav": 0.969340867954456,
+      "4_AUDIO.wav": 0.983140035965109,
+      "5_AUDIO.wav": 0.9094281835066937,
+      "6_AUDIO.wav": 0.9661268389572211
+    }
+  },
+  "selftrain": {
+    "AtoB": {
+      "rounds": [
+        {
+          "round": 0,
+          "n_pseudo": 1865,
+          "n_pseudo_pos": 327,
+          "pseudo_acc": 0.9785522788203753
+        },
+        {
+          "round": 1,
+          "n_pseudo": 1881,
+          "n_pseudo_pos": 351,
+          "pseudo_acc": 0.9845826687931951
+        }
+      ],
+      "eval_ap_source": 0.9774341404655704,
+      "eval_ap_adapted": 0.9863383904884818
+    },
+    "BtoA": {
+      "rounds": [
+        {
+          "round": 0,
+          "n_pseudo": 1873,
+          "n_pseudo_pos": 310,
+          "pseudo_acc": 0.9839829151094501
+        },
+        {
+          "round": 1,
+          "n_pseudo": 1888,
+          "n_pseudo_pos": 322,
+          "pseudo_acc": 0.9819915254237288
+        }
+      ],
+      "eval_ap_source": 0.9567337013936601,
+      "eval_ap_adapted": 0.9627574020662923
+    },
+    "env_ap_source": 0.9665219320318016,
+    "env_ap_adapted": 0.971888905427294,
+    "settings": {
+      "st_rounds": 2,
+      "st_epochs": 2,
+      "st_conf": 0.9,
+      "st_lr": 5e-06,
+      "st_event": 6.0
+    }
+  }
+}
