@@ -1,0 +1,38 @@
+[ast_f2_s2] clips train/val/test = 929/328/222  device=cuda
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2688.79it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/kaggle/working/MetaAST/scripts/train.py:452: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[ast_f2_s2] epoch  0 loss 0.5652 val_loss 0.3309 train_acc 0.8513 val_acc 0.9390 val_AP 0.9844 time 29s gates {}
+[ast_f2_s2] epoch  1 loss 0.1428 val_loss 0.2881 train_acc 0.9655 val_acc 0.9878 val_AP 0.9958 time 28s gates {}
+[ast_f2_s2] epoch  2 loss 0.1042 val_loss 0.4604 train_acc 0.9698 val_acc 0.9878 val_AP 0.9954 time 29s gates {}
+[ast_f2_s2] epoch  3 loss 0.0673 val_loss 0.3042 train_acc 0.9860 val_acc 0.9878 val_AP 0.9976 time 28s gates {}
+[ast_f2_s2] epoch  4 loss 0.0286 val_loss 0.4055 train_acc 0.9935 val_acc 0.9909 val_AP 0.9971 time 28s gates {}
+[ast_f2_s2] epoch  5 loss 0.0533 val_loss 0.4846 train_acc 0.9860 val_acc 0.9848 val_AP 0.9968 time 28s gates {}
+[ast_f2_s2] epoch  6 loss 0.0441 val_loss 0.8591 train_acc 0.9903 val_acc 0.9817 val_AP 0.9964 time 28s gates {}
+[ast_f2_s2] epoch  7 loss 0.0632 val_loss 0.6863 train_acc 0.9828 val_acc 0.9848 val_AP 0.9971 time 28s gates {}
+[ast_f2_s2] epoch  8 loss 0.0197 val_loss 0.5096 train_acc 0.9957 val_acc 0.9878 val_AP 0.9987 time 28s gates {}
+[ast_f2_s2] epoch  9 loss 0.0278 val_loss 0.7237 train_acc 0.9946 val_acc 0.9848 val_AP 0.9986 time 28s gates {}
+[ast_f2_s2] epoch 10 loss 0.0055 val_loss 0.4330 train_acc 0.9978 val_acc 0.9878 val_AP 0.9981 time 28s gates {}
+[ast_f2_s2] epoch 11 loss 0.0024 val_loss 0.5640 train_acc 1.0000 val_acc 0.9848 val_AP 0.9981 time 28s gates {}
+[ast_f2_s2] epoch 12 loss 0.0123 val_loss 0.5607 train_acc 0.9978 val_acc 0.9817 val_AP 0.9982 time 28s gates {}
+[ast_f2_s2] epoch 13 loss 0.0051 val_loss 0.5152 train_acc 0.9989 val_acc 0.9878 val_AP 0.9981 time 28s gates {}
+[ast_f2_s2] early stop at epoch 13
+[ast_f2_s2] env set: AP 0.9514  ROC-AUC 0.9757  n=3801
+[ast_f2_s2] self-train A->B: AP 0.9698 -> 0.9695  pseudo [{'round': 0, 'n_pseudo': 1872, 'n_pseudo_pos': 335, 'pseudo_acc': 0.9610042735042735}, {'round': 1, 'n_pseudo': 1883, 'n_pseudo_pos': 338, 'pseudo_acc': 0.9607010090281466}]
+[ast_f2_s2] self-train B->A: AP 0.9334 -> 0.9352  pseudo [{'round': 0, 'n_pseudo': 1878, 'n_pseudo_pos': 316, 'pseudo_acc': 0.9829605963791267}, {'round': 1, 'n_pseudo': 1887, 'n_pseudo_pos': 309, 'pseudo_acc': 0.976682564917859}]
+[ast_f2_s2] self-train env AP (each half scored by a model adapted on the other half): 0.9514 -> 0.9524
+[ast_f2_s2] best epoch 8  val AP 0.9987  test-fold clip AP 1.0000  ROC-AUC 1.0000  -> /kaggle/working/runs_ast_st05/ast_st05_env_s2_f2/ast_f2_s2.json
