@@ -1,0 +1,48 @@
+[ast_f5_s2] clips train/val/test = 850/279/350  device=cuda
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2711.62it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/usr/local/lib/python3.13/dist-packages/torch/autograd/graph.py:869: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:900.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/kaggle/working/MetaAST/scripts/train.py:452: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[ast_f5_s2] epoch  0 loss 0.4904 val_loss 1.1754 train_acc 0.8443 val_acc 0.9283 val_AP 0.9850 time 25s gates {}
+[ast_f5_s2] epoch  1 loss 0.1514 val_loss 1.2425 train_acc 0.9623 val_acc 0.9642 val_AP 0.9899 time 24s gates {}
+[ast_f5_s2] epoch  2 loss 0.0822 val_loss 0.9857 train_acc 0.9811 val_acc 0.9642 val_AP 0.9872 time 24s gates {}
+[ast_f5_s2] epoch  3 loss 0.0421 val_loss 1.5626 train_acc 0.9906 val_acc 0.9642 val_AP 0.9907 time 24s gates {}
+[ast_f5_s2] epoch  4 loss 0.0190 val_loss 1.3428 train_acc 0.9965 val_acc 0.9677 val_AP 0.9903 time 24s gates {}
+[ast_f5_s2] epoch  5 loss 0.0235 val_loss 1.2850 train_acc 0.9929 val_acc 0.9677 val_AP 0.9892 time 24s gates {}
+[ast_f5_s2] epoch  6 loss 0.0168 val_loss 1.3878 train_acc 0.9941 val_acc 0.9570 val_AP 0.9902 time 23s gates {}
+[ast_f5_s2] epoch  7 loss 0.0134 val_loss 1.3720 train_acc 0.9965 val_acc 0.9677 val_AP 0.9914 time 23s gates {}
+[ast_f5_s2] epoch  8 loss 0.0408 val_loss 0.9340 train_acc 0.9917 val_acc 0.9498 val_AP 0.9860 time 23s gates {}
+[ast_f5_s2] epoch  9 loss 0.0181 val_loss 1.4705 train_acc 0.9953 val_acc 0.9713 val_AP 0.9924 time 23s gates {}
+[ast_f5_s2] epoch 10 loss 0.0016 val_loss 1.8059 train_acc 1.0000 val_acc 0.9642 val_AP 0.9924 time 23s gates {}
+[ast_f5_s2] epoch 11 loss 0.0007 val_loss 1.9022 train_acc 1.0000 val_acc 0.9642 val_AP 0.9925 time 23s gates {}
+[ast_f5_s2] epoch 12 loss 0.0004 val_loss 1.8335 train_acc 1.0000 val_acc 0.9642 val_AP 0.9925 time 23s gates {}
+[ast_f5_s2] epoch 13 loss 0.0021 val_loss 1.5513 train_acc 1.0000 val_acc 0.9713 val_AP 0.9929 time 23s gates {}
+[ast_f5_s2] epoch 14 loss 0.0007 val_loss 1.5859 train_acc 1.0000 val_acc 0.9713 val_AP 0.9929 time 23s gates {}
+[ast_f5_s2] epoch 15 loss 0.0007 val_loss 1.7905 train_acc 1.0000 val_acc 0.9642 val_AP 0.9928 time 23s gates {}
+[ast_f5_s2] epoch 16 loss 0.0054 val_loss 1.7994 train_acc 0.9976 val_acc 0.9642 val_AP 0.9931 time 23s gates {}
+[ast_f5_s2] epoch 17 loss 0.0010 val_loss 1.7421 train_acc 1.0000 val_acc 0.9642 val_AP 0.9929 time 23s gates {}
+[ast_f5_s2] epoch 18 loss 0.0073 val_loss 1.4480 train_acc 0.9988 val_acc 0.9677 val_AP 0.9935 time 23s gates {}
+[ast_f5_s2] epoch 19 loss 0.0012 val_loss 1.5453 train_acc 1.0000 val_acc 0.9677 val_AP 0.9933 time 23s gates {}
+[ast_f5_s2] epoch 20 loss 0.0062 val_loss 1.8977 train_acc 0.9976 val_acc 0.9570 val_AP 0.9930 time 23s gates {}
+[ast_f5_s2] epoch 21 loss 0.0005 val_loss 1.9022 train_acc 1.0000 val_acc 0.9570 val_AP 0.9930 time 23s gates {}
+[ast_f5_s2] epoch 22 loss 0.0035 val_loss 1.8148 train_acc 0.9988 val_acc 0.9642 val_AP 0.9931 time 23s gates {}
+[ast_f5_s2] epoch 23 loss 0.0018 val_loss 1.8178 train_acc 1.0000 val_acc 0.9642 val_AP 0.9931 time 23s gates {}
+[ast_f5_s2] early stop at epoch 23
+[ast_f5_s2] env set: AP 0.9609  ROC-AUC 0.9827  n=3801
+[ast_f5_s2] self-train A->B: AP 0.9721 -> 0.9798  pseudo [{'round': 0, 'n_pseudo': 1847, 'n_pseudo_pos': 360, 'pseudo_acc': 0.9702219815917704}, {'round': 1, 'n_pseudo': 1867, 'n_pseudo_pos': 371, 'pseudo_acc': 0.9716122121049813}]
+[ast_f5_s2] self-train B->A: AP 0.9506 -> 0.9679  pseudo [{'round': 0, 'n_pseudo': 1864, 'n_pseudo_pos': 351, 'pseudo_acc': 0.9822961373390557}, {'round': 1, 'n_pseudo': 1882, 'n_pseudo_pos': 365, 'pseudo_acc': 0.9824654622741764}]
+[ast_f5_s2] self-train env AP (each half scored by a model adapted on the other half): 0.9609 -> 0.9734
+[ast_f5_s2] best epoch 18  val AP 0.9935  test-fold clip AP 0.9970  ROC-AUC 0.9988  -> /kaggle/working/runs_ast_st05/ast_st05_env_s2_f5/ast_f5_s2.json
