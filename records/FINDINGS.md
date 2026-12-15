@@ -443,3 +443,23 @@ not done, and the zero-shot AudioSet heads are poor in this soundscape for all t
 - **Learning curves (queue F, ast_curves, AST seed 0, 15 fixed epochs):** training loss -> 0.00-0.02 and training accuracy ->
   99.6-100 % by epoch 12; validation accuracy flat at 95-99.7 % after epochs 1-3; validation loss stops improving early and
   fluctuates (fold 5: 1.0-2.1), i.e. overconfidence after fitting. Best val-AP epochs 1, 7, 1, 2, 9.
+
+## Stage 3 rerun with prior 0.5 (2026-12-15; queue G, 15 runs; results/selftrain.md)
+AST self-training rerun with `--st_prior 0.5` matching the class-balanced training loss (5 folds x 3 seeds, ~7.2 GPU-h on T4).
+Environmental AP (%), every window scored by a model that never saw it; corrected repeated-CV t-test and 90 % corrected CI.
+
+| Model | Decision | Source AP | Self-trained AP | Mean diff | Wins | p | 90 % CI |
+|---|---|---|---|---|---|---|---|
+| AST (prior 0.5) | raw score | 95.66 | 96.54 | +0.88 | 13/15 | 0.2853 | [-0.52, +2.28] |
+| AST (prior 0.5) | + HMM | 97.14 | 97.60 | +0.46 | 10/15 | 0.5313 | [-0.80, +1.71] |
+| AST (prior 0.5) | raw, seed-averaged folds (df 4) | 95.66 | 96.54 | +0.88 | 4/5 | 0.3373 | [-0.85, +2.61] |
+| AST (prior 0.5) | + HMM, seed-averaged folds (df 4) | 97.14 | 97.60 | +0.46 | 3/5 | 0.5191 | [-0.92, +1.84] |
+| AST (old prior 0.33, sensitivity) | raw score | 95.64 | 97.03 | +1.38 | 14/15 | 0.0780 | [+0.10, +2.67] |
+| AST (old prior 0.33, sensitivity) | + HMM | 97.13 | 98.03 | +0.90 | 14/15 | 0.1456 | [-0.13, +1.92] |
+
+Per recording (AST prior 0.5, raw): rec 1 -0.29 (8/15), rec 2 +0.07 (10/15), rec 3 +1.53 (12/15), rec 4 +0.06 (9/15),
+rec 5 (only off-site audio) +1.71 (87.86 -> 89.57, 10/15), rec 6 +0.29 (11/15). Causal direction (A->B): +0.94 (14/15);
+reverse (B->A): +1.47 (14/15).
+
+**Verdict:** With the class-balanced pseudo-label prior (0.5), stage-3 self-training gives a small gain that is not
+statistically significant (+0.88 AP raw, p = 0.285; +0.46 after the HMM, p = 0.531), largest on the one off-site recording.

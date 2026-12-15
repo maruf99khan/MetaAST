@@ -113,3 +113,14 @@ Each entry: date (Dhaka) — decision — why — evidence.
     (e) **Stage 3 reporting:** seed-averaged df-4 test, per-recording table and the causal direction (adapt on first half, score
     second) added to results/selftrain.md. The adaptation settings were chosen while looking at the same six recordings; the
     paper says so and labels stage 3 exploratory.
+24. **2026-12-14 — Merge audit fixes (PR #53) and run Queue G (15 AST stage-3 runs with `--st_prior 0.5`).**
+    Why: reconcile both audits (records/AUDIT_REGISTER_2026-12-14.md), add frozen-probe calibration (`scripts/probe_deploy.py`),
+    per-seed block bootstrap, pre-registered primary comparisons, and rerun AST stage-3 self-training with the class-balanced
+    prior 0.5 so stages 1-3 use one consistent prior. Evidence: commit `607466d` and runs `ast_st05_env_s{0,1,2}_f{1..5}`.
+25. **2026-12-15 — Adopt the prior-0.5 stage-3 rerun as the paper's main stage-3 result and finalize paper for submission.**
+    Why: the 15 prior-0.5 runs (`results/selftrain.md`) give +0.88 AP raw (13/15, p = 0.285, 90 % CI [-0.52, +2.28]) and +0.46
+    after the HMM (10/15, p = 0.531, 90 % CI [-0.80, +1.71]): a small, non-significant gain, largest on the off-site recording 5
+    (+1.71). The earlier 0.33-prior runs (+1.38 raw, p = 0.078) stay as a one-sentence sensitivity check. Also added the
+    corresponding author email (`c231226@ugrad.iiuc.ac.bd`), verified DOIs for `kaufman2012leakage`, `caruana1997multitask`,
+    `vapnik2009lupi`, and sole author/DOI for `giladi2020adsb`, and updated run count (311) and compute (~61 GPU-h).
+    Evidence: `results/selftrain.md`, `results/tables.md`, `records/runs.csv`.
