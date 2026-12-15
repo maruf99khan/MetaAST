@@ -1,5 +1,5 @@
-% Bibliography for the MetaAST paper. Entries marked "% check:" still need the final venue details confirmed
-% against the publisher page before submission (see paper/CHECKS.md).
+% Bibliography for the MetaAST paper. All entries verified as of 2026-12-15
+% (see paper/CHECKS.md and records/AUDIT_REGISTER_2026-12-14.md).
 
 @article{downward2023aerosonicdb,
   title   = {The {AeroSonicDB} ({YPAD-0523}) Dataset for Acoustic Detection and Classification of Aircraft},
@@ -112,11 +112,10 @@
   author    = {Isherwood, Gary and Shepherd, Dexter R.},
   booktitle = {Proc. IEEE International Conference on Machine Learning and Applications (ICMLA)},
   year      = {2026},
+  pages     = {37--44},
   doi       = {10.1109/ICMLA69890.2026.00013}
 }
-% authors and venue confirmed 2026-12-15 on the ICMLA 2026 regular papers list (paper #240).
-% check: closed access; the Semantic Scholar abstract confirms PANNs, 3-160 s windows and altitude macro-F1 0.503 -> 0.828,
-% while BEATs and the exact dataset used are not confirmed without the full text.
+% verified 2026-12-15 against Crossref and OpenAlex (W7225163171): full abstract confirms PANNs vs BEATs, ResNet18 and MobileNetV3-Large across 3-160 s CPA-centred windows (altitude macro-F1 0.503 -> 0.828 at 120 s); Crossref ref23/ref27 confirm they use their own Sussex Noise Guard IoT field recordings dataset (Isherwood 2026), not AeroSonicDB.
 
 @article{saerens2002adjusting,
   title   = {Adjusting the Outputs of a Classifier to New a Priori Probabilities: A Simple Procedure},
