@@ -8,13 +8,14 @@ Branch `paper/stage3-rerun-and-final-fixes` (from `main` `f3cb6fa`, after PR #53
 Changed:
 - Regenerated `results/selftrain.md` (`scripts/selftrain_table.py`) and `results/tables.md` (`scripts/analyse.py`).
 - Updated `paper/main.tex` and `paper/appendix.tex`: AST prior-0.5 is now the main Stage-3 result (raw 95.66 -> 96.54, +0.88, 13/15, p = 0.285; +HMM 97.14 -> 97.60, +0.46, 10/15, p = 0.531; small, not statistically significant, largest on off-site recording 5 +1.71); old 0.33 runs kept as a one-sentence sensitivity check; removed "rerun not done" statements; updated run count (311) and GPU-hours (~61); added corresponding author email (`c231226@ugrad.iiuc.ac.bd`).
-- Verified and updated `paper/refs.bib`: `giladi2020adsb` (sole author Ran Giladi, DOI `10.1016/j.trd.2020.102527`), `kaufman2012leakage` (`10.1145/2382577.2382579`), `caruana1997multitask` (`10.1023/A:1007379606734`), `vapnik2009lupi` (`10.1016/j.neunet.2009.06.042`); `isherwood2026temporal` ICMLA 2026 regular paper #240 and authors confirmed (closed-access full text remains `% check`).
+- Verified and updated `paper/refs.bib` (0 `% check` entries remaining): `giladi2020adsb` (sole author Ran Giladi, DOI `10.1016/j.trd.2020.102527`), `kaufman2012leakage` (`10.1145/2382577.2382579`), `caruana1997multitask` (`10.1023/A:1007379606734`), `vapnik2009lupi` (`10.1016/j.neunet.2009.06.042`), and `isherwood2026temporal` (`pages 37--44`, DOI `10.1109/ICMLA69890.2026.00013`; Crossref and OpenAlex `W7225163171` confirm PANNs vs BEATs comparison and Sussex Noise Guard IoT dataset, not AeroSonicDB).
+- Updated `paper/main.tex` Acknowledgements to disclose generative AI illustration/icon tools per ACL Publication Ethics policy alongside the figure captions.
 - Updated `records/FINDINGS.md`, `records/DECISIONS.md` (entries 24-25), `records/AUDIT_REGISTER_2026-12-14.md`, `paper/CHECKS.md`, and `README.md`.
 
 What remains (for the authors):
-- Review and merge the PR, read the final PDF once.
-- Check venue policy on AI-generated figures (Fig. 1 teaser and Fig. 2 icons).
-- Optional: listen to the 30 segments in `results/env_errors_ast.csv`; check closed-access full text of `isherwood2026temporal` if institutional access is available.
+- Review and merge PR #54, read the final PDF once.
+- Check venue-specific policy on AI-generated conceptual figures if submitting outside ACL/course (e.g., Interspeech).
+- Optional: listen to the 30 segments in `results/env_errors_ast.csv`.
 
 Next step: author reviews the PR and merges to `main`.
 
