@@ -117,29 +117,30 @@ M2 + synthetic field (90\%) & 99.86 & $+0.18$ & .37 \\
 \section{Stage 3 per recording and direction}
 \label{app:stage3}
 
-Table~\ref{tab:st_rec} splits the stage-3 gain by recording and by direction. AST gains most on the off-site recording~5 (+3.9\pp) and gains in both directions; the CNN gains are smaller and less consistent.
+Table~\ref{tab:st_rec} splits the stage-3 gain by recording and by direction. With the class-balanced pseudo-label prior (0.5), AST's gain is small overall and largest on the off-site recording~5 (+1.71\pp, 10/15 runs) and recording~3 (+1.53\pp, 12/15), with gains in both directions (causal A$\to$B: +0.94\pp, 14/15); the CNN control gains are inconsistent.
 
 \begin{table}[!htbp]
 \centering
 \small
 \setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}lcccc@{}}
 \toprule
- & \multicolumn{2}{c}{AST} & \multicolumn{2}{c}{CNN-MFCC} \\
+ & \multicolumn{2}{c}{AST (prior 0.5)} & \multicolumn{2}{c}{CNN-MFCC} \\
 Recording & src $\to$ self-tr. & wins & src $\to$ self-tr. & wins \\
 \midrule
-1 & 99.35 $\to$ 99.28 & 10 & 93.52 $\to$ 93.12 & 5 \\
-2 & 99.67 $\to$ 99.82 & 11 & 98.25 $\to$ 98.49 & 6 \\
-3 & 96.23 $\to$ 98.04 & 15 & 94.71 $\to$ 95.59 & 13 \\
-4 & 98.12 $\to$ 98.51 & 13 & 93.97 $\to$ 93.45 & 5 \\
-5 (off-site) & 87.80 $\to$ 91.69 & 13 & 71.84 $\to$ 71.55 & 6 \\
-6 & 96.02 $\to$ 96.77 & 11 & 93.89 $\to$ 94.24 & 6 \\
+1 & 99.36 $\to$ 99.07 & 8 & 93.52 $\to$ 93.12 & 5 \\
+2 & 99.67 $\to$ 99.74 & 10 & 98.25 $\to$ 98.49 & 6 \\
+3 & 96.22 $\to$ 97.75 & 12 & 94.71 $\to$ 95.59 & 13 \\
+4 & 98.14 $\to$ 98.20 & 9 & 93.97 $\to$ 93.45 & 5 \\
+5 (off-site) & 87.86 $\to$ 89.57 & 10 & 71.84 $\to$ 71.55 & 6 \\
+6 & 96.03 $\to$ 96.32 & 11 & 93.89 $\to$ 94.24 & 6 \\
 \midrule
-A$\to$B (causal) & 97.02 $\to$ 97.94 & 13 & 91.91 $\to$ 92.09 & 8 \\
-B$\to$A & 94.35 $\to$ 96.24 & 12 & 85.84 $\to$ 88.08 & 11 \\
+A$\to$B (causal) & 97.04 $\to$ 97.98 & 14 & 91.91 $\to$ 92.09 & 8 \\
+B$\to$A & 94.37 $\to$ 95.85 & 14 & 85.84 $\to$ 88.08 & 11 \\
 \bottomrule
-\end{tabular}
-\caption{\textbf{Self-training per recording} (raw environmental AP, \%, mean over 15 runs; wins out of 15; source: \texttt{selftrain\_table.py}). A$\to$B adapts on the first half of every recording and scores the second.}
+\end{tabular}}
+\caption{\textbf{Self-training per recording} (raw environmental AP, \%, mean over 15 runs; wins out of 15; source: \texttt{selftrain\_table.py}). AST uses pseudo-label prior 0.5; the CNN control used the earlier 0.33 prior. A$\to$B adapts on the first half of every recording and scores the second.}
 \label{tab:st_rec}
 \end{table}
 
@@ -208,14 +209,14 @@ PaSST & 0.4 / 18.0 / 88.8 & 3 & 2.1 / 10.5 / 89.8 & 12 \\
 \item \textbf{$\lambda$ for M1} was fixed at 0.3 rather than selected on validation; the later sweep (0.1, 1.0) changed nothing.
 \item \textbf{Not run:} fine-tuned PaSST/EfficientAT (frozen probes only), gate and field-dropout ablations, per-target M1 ablations, AeroSonicDB-3K (not obtained).
 \item \textbf{Bootstrap} was first computed on seed 0 only; we now report it per seed (AST$-$CNN $+3.2$ to $+7.9$ AP).
-\item \textbf{Stage 3} pseudo-labelling used the dataset prior 0.33 rather than the class-balanced 0.5 used by stages 1--2; rerunning it needs about 3 GPU-hours and was not done.
+\item \textbf{Stage 3} was initially run with the raw dataset clip prior (0.33) and then rerun for AST with the class-balanced prior 0.5 matching stages 1--2 (15 runs); the 0.5 rerun is reported as the main result and the 0.33 runs are kept as a sensitivity check.
 \item \textbf{Reruns:} runs voided for bugs are kept in \texttt{records/} and marked; tables use only collected, valid runs.
 \end{itemize}
 
 \section{Reproducibility, compute and leakage checklist}
 \label{app:repro}
 
-\paragraph{Run records.} Each of the 296 recorded runs stores its command, git commit, package versions, GPU type, SHA-256 hashes of its inputs, the full log and all outputs in \texttt{records/runs/}; \texttt{records/DECISIONS.md} logs every design decision with its date and \texttt{records/FINDINGS.md} every result. Total compute: about 54 GPU-hours on Kaggle T4/P100 GPUs, including failed and voided runs.
+\paragraph{Run records.} Each of the 311 recorded runs stores its command, git commit, package versions, GPU type, SHA-256 hashes of its inputs, the full log and all outputs in \texttt{records/runs/}; \texttt{records/DECISIONS.md} logs every design decision with its date and \texttt{records/FINDINGS.md} every result. Total compute: about 61 GPU-hours on Kaggle T4/P100 GPUs, including failed and voided runs.
 
 \paragraph{Rerun stability.} Training the 20 seed-0 configurations of M1, M2, FiLM and late fusion three times gives a per-fold environmental AP SD of 0.26\pp\ on average (median 0.02); large differences occur only when numeric drift changes the early-stopping epoch on the saturated validation fold.
 

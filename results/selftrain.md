@@ -6,11 +6,16 @@ Environmental AP in points; every window scored by a model that never saw it. Pa
 
 | Model | Decision | Source AP | Self-trained AP | Mean diff | Wins | p | 90 % CI |
 |---|---|---|---|---|---|---|---|
-| AST | raw score | 95.64 | 97.03 | +1.38 | 14/15 | 0.0780 | [+0.10, +2.67] |
-| AST | + HMM | 97.13 | 98.03 | +0.90 | 14/15 | 0.1456 | [-0.13, +1.92] |
-| AST | raw score, seed-averaged folds (df 4) | 95.64 | 97.03 | +1.38 | 5/5 | 0.1190 | [-0.11, +2.88] |
-| AST | + HMM, seed-averaged folds (df 4) | 97.13 | 98.03 | +0.90 | 4/5 | 0.1499 | [-0.18, +1.97] |
-<!-- AST: 15 runs -->
+| AST (pseudo-label prior 0.33) | raw score | 95.64 | 97.03 | +1.38 | 14/15 | 0.0780 | [+0.10, +2.67] |
+| AST (pseudo-label prior 0.33) | + HMM | 97.13 | 98.03 | +0.90 | 14/15 | 0.1456 | [-0.13, +1.92] |
+| AST (pseudo-label prior 0.33) | raw score, seed-averaged folds (df 4) | 95.64 | 97.03 | +1.38 | 5/5 | 0.1190 | [-0.11, +2.88] |
+| AST (pseudo-label prior 0.33) | + HMM, seed-averaged folds (df 4) | 97.13 | 98.03 | +0.90 | 4/5 | 0.1499 | [-0.18, +1.97] |
+<!-- AST (pseudo-label prior 0.33): 15 runs -->
+| AST (pseudo-label prior 0.5) | raw score | 95.66 | 96.54 | +0.88 | 13/15 | 0.2853 | [-0.52, +2.28] |
+| AST (pseudo-label prior 0.5) | + HMM | 97.14 | 97.60 | +0.46 | 10/15 | 0.5313 | [-0.80, +1.71] |
+| AST (pseudo-label prior 0.5) | raw score, seed-averaged folds (df 4) | 95.66 | 96.54 | +0.88 | 4/5 | 0.3373 | [-0.85, +2.61] |
+| AST (pseudo-label prior 0.5) | + HMM, seed-averaged folds (df 4) | 97.14 | 97.60 | +0.46 | 3/5 | 0.5191 | [-0.92, +1.84] |
+<!-- AST (pseudo-label prior 0.5): 15 runs -->
 | CNN-MFCC | raw score | 88.33 | 89.25 | +0.92 | 8/15 | 0.5604 | [-1.80, +3.64] |
 | CNN-MFCC | + HMM | 82.41 | 86.54 | +4.12 | 9/15 | 0.4215 | [-4.65, +12.89] |
 | CNN-MFCC | raw score, seed-averaged folds (df 4) | 88.33 | 89.25 | +0.92 | 4/5 | 0.5782 | [-2.33, +4.17] |
@@ -23,14 +28,22 @@ Recording 5 contains the dataset's only off-site audio (its first 30 min, locati
 
 | Model | Recording / direction | Source AP | Self-trained AP | Mean diff | Runs improved |
 |---|---|---|---|---|---|
-| AST | 1_AUDIO.wav | 99.35 | 99.28 | -0.07 | 10/15 |
-| AST | 2_AUDIO.wav | 99.67 | 99.82 | +0.15 | 11/15 |
-| AST | 3_AUDIO.wav | 96.23 | 98.04 | +1.81 | 15/15 |
-| AST | 4_AUDIO.wav | 98.12 | 98.51 | +0.39 | 13/15 |
-| AST | 5_AUDIO.wav | 87.80 | 91.69 | +3.89 | 13/15 |
-| AST | 6_AUDIO.wav | 96.02 | 96.77 | +0.75 | 11/15 |
-| AST | env_st_AtoB | 97.02 | 97.94 | +0.92 | 13/15 |
-| AST | env_st_BtoA | 94.35 | 96.24 | +1.89 | 12/15 |
+| AST (pseudo-label prior 0.33) | 1_AUDIO.wav | 99.35 | 99.28 | -0.07 | 10/15 |
+| AST (pseudo-label prior 0.33) | 2_AUDIO.wav | 99.67 | 99.82 | +0.15 | 11/15 |
+| AST (pseudo-label prior 0.33) | 3_AUDIO.wav | 96.23 | 98.04 | +1.81 | 15/15 |
+| AST (pseudo-label prior 0.33) | 4_AUDIO.wav | 98.12 | 98.51 | +0.39 | 13/15 |
+| AST (pseudo-label prior 0.33) | 5_AUDIO.wav | 87.80 | 91.69 | +3.89 | 13/15 |
+| AST (pseudo-label prior 0.33) | 6_AUDIO.wav | 96.02 | 96.77 | +0.75 | 11/15 |
+| AST (pseudo-label prior 0.33) | env_st_AtoB | 97.02 | 97.94 | +0.92 | 13/15 |
+| AST (pseudo-label prior 0.33) | env_st_BtoA | 94.35 | 96.24 | +1.89 | 12/15 |
+| AST (pseudo-label prior 0.5) | 1_AUDIO.wav | 99.36 | 99.07 | -0.29 | 8/15 |
+| AST (pseudo-label prior 0.5) | 2_AUDIO.wav | 99.67 | 99.74 | +0.07 | 10/15 |
+| AST (pseudo-label prior 0.5) | 3_AUDIO.wav | 96.22 | 97.75 | +1.53 | 12/15 |
+| AST (pseudo-label prior 0.5) | 4_AUDIO.wav | 98.14 | 98.20 | +0.06 | 9/15 |
+| AST (pseudo-label prior 0.5) | 5_AUDIO.wav | 87.86 | 89.57 | +1.71 | 10/15 |
+| AST (pseudo-label prior 0.5) | 6_AUDIO.wav | 96.03 | 96.32 | +0.29 | 11/15 |
+| AST (pseudo-label prior 0.5) | env_st_AtoB | 97.04 | 97.98 | +0.94 | 14/15 |
+| AST (pseudo-label prior 0.5) | env_st_BtoA | 94.37 | 95.85 | +1.47 | 14/15 |
 | CNN-MFCC | 1_AUDIO.wav | 93.52 | 93.12 | -0.41 | 5/15 |
 | CNN-MFCC | 2_AUDIO.wav | 98.25 | 98.49 | +0.24 | 6/15 |
 | CNN-MFCC | 3_AUDIO.wav | 94.71 | 95.59 | +0.88 | 13/15 |
@@ -44,9 +57,12 @@ Recording 5 contains the dataset's only off-site audio (its first 30 min, locati
 
 | Model | Seed | raw src | raw self-trained | HMM src | HMM self-trained |
 |---|---|---|---|---|---|
-| AST | 0 | 96.16 | 96.91 | 97.49 | 97.95 |
-| AST | 1 | 95.44 | 97.16 | 97.07 | 98.24 |
-| AST | 2 | 95.33 | 97.02 | 96.83 | 97.89 |
+| AST (pseudo-label prior 0.33) | 0 | 96.16 | 96.91 | 97.49 | 97.95 |
+| AST (pseudo-label prior 0.33) | 1 | 95.44 | 97.16 | 97.07 | 98.24 |
+| AST (pseudo-label prior 0.33) | 2 | 95.33 | 97.02 | 96.83 | 97.89 |
+| AST (pseudo-label prior 0.5) | 0 | 96.16 | 96.55 | 97.49 | 97.52 |
+| AST (pseudo-label prior 0.5) | 1 | 95.42 | 96.44 | 97.06 | 97.58 |
+| AST (pseudo-label prior 0.5) | 2 | 95.39 | 96.63 | 96.87 | 97.69 |
 | CNN-MFCC | 0 | 88.12 | 89.77 | 82.59 | 86.71 |
 | CNN-MFCC | 1 | 87.71 | 89.20 | 75.89 | 84.75 |
 | CNN-MFCC | 2 | 89.16 | 88.78 | 88.76 | 88.14 |
