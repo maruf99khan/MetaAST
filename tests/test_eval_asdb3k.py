@@ -59,6 +59,15 @@ def test_iter_tar_wavs_and_slice_evaluation(tmp_path):
     assert len(loaded) == 5
     assert all(arr.shape == (160000,) for _, _, arr in loaded)
 
+    # Also test unpacked directory layout (how Kaggle Datasets unpacks .tar files)
+    unpacked = tmp_path / "unpacked" / "fold_1_postv1"
+    unpacked.mkdir(parents=True)
+    for r in rows:
+        (unpacked / r["filename"]).write_bytes(raw)
+    loaded_u = list(e3k.iter_tar_wavs(tmp_path / "unpacked", meta))
+    assert len(loaded_u) == 5
+    assert all(arr.shape == (160000,) for _, _, arr in loaded_u)
+
     # Synthetic perfect scores -> AP = 1.0, low ECE on all slices
     wrows = []
     for _, r, _ in loaded:

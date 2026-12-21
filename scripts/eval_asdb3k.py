@@ -64,39 +64,56 @@ def load_postv1_meta(path: str | Path) -> pd.DataFrame:
     return df.reset_index(drop=True)
 
 
+def _decode_wav_bytes(raw: bytes, base: str) -> np.ndarray:
+    with wave.open(io.BytesIO(raw), "rb") as w:
+        sr = w.getframerate()
+        ch = w.getnchannels()
+        sw = w.getsampwidth()
+        if sw != 2:
+            raise ValueError(f"{base}: expected 16-bit PCM WAV, got sampwidth={sw}")
+        frames = w.readframes(w.getnframes())
+    arr = np.frombuffer(frames, dtype=np.int16).astype(np.float32) / 32768.0
+    if ch > 1:
+        arr = arr.reshape(-1, ch).mean(axis=1)
+    if sr != SR:
+        g = int(np.gcd(sr, SR))
+        arr = resample_poly(arr, SR // g, sr // g).astype(np.float32)
+    return arr
+
+
 def iter_tar_wavs(tar_dir: str | Path, meta: pd.DataFrame):
-    """Yield (row_idx, row_dict, float32_16k_mono_array) streaming from fold_*_postv1.tar."""
+    """Yield (row_idx, row_dict, float32_16k_mono_array) from fold_*_postv1.tar OR unpacked .wav files."""
     tar_dir = Path(tar_dir)
     by_name = {str(r["filename"]): i for i, r in meta.iterrows()}
-    tars = sorted(tar_dir.glob("fold_*_postv1.tar"))
-    if not tars:
-        raise FileNotFoundError(f"No fold_*_postv1.tar files found in {tar_dir}")
+    tars = sorted(tar_dir.rglob("fold_*_postv1.tar"))
     seen = set()
-    for tp in tars:
-        with tarfile.open(tp, "r") as tf:
-            for member in tf.getmembers():
-                if not member.isfile():
-                    continue
-                base = os.path.basename(member.name)
-                idx = by_name.get(base)
-                if idx is None or base in seen:
-                    continue
-                raw = tf.extractfile(member).read()
-                with wave.open(io.BytesIO(raw), "rb") as w:
-                    sr = w.getframerate()
-                    ch = w.getnchannels()
-                    sw = w.getsampwidth()
-                    if sw != 2:
-                        raise ValueError(f"{base}: expected 16-bit PCM WAV, got sampwidth={sw}")
-                    frames = w.readframes(w.getnframes())
-                arr = np.frombuffer(frames, dtype=np.int16).astype(np.float32) / 32768.0
-                if ch > 1:
-                    arr = arr.reshape(-1, ch).mean(axis=1)
-                if sr != SR:
-                    g = int(np.gcd(sr, SR))
-                    arr = resample_poly(arr, SR // g, sr // g).astype(np.float32)
-                seen.add(base)
-                yield idx, meta.iloc[idx].to_dict(), arr
+    if tars:
+        for tp in tars:
+            with tarfile.open(tp, "r") as tf:
+                for member in tf.getmembers():
+                    if not member.isfile():
+                        continue
+                    base = os.path.basename(member.name)
+                    idx = by_name.get(base)
+                    if idx is None or base in seen:
+                        continue
+                    arr = _decode_wav_bytes(tf.extractfile(member).read(), base)
+                    seen.add(base)
+                    yield idx, meta.iloc[idx].to_dict(), arr
+        return
+
+    # Kaggle automatically unpacks .tar archives into nested directories of .wav files when creating a Dataset
+    wav_map = {p.name: p for p in tar_dir.rglob("*.wav")}
+    if not wav_map:
+        raise FileNotFoundError(f"No fold_*_postv1.tar or .wav files found under {tar_dir}")
+    for idx, row in meta.iterrows():
+        base = str(row["filename"])
+        wp = wav_map.get(base)
+        if wp is None or base in seen:
+            continue
+        arr = _decode_wav_bytes(wp.read_bytes(), base)
+        seen.add(base)
+        yield idx, row.to_dict(), arr
 
 
 def slice_metrics(y_win: np.ndarray, p_win: np.ndarray, clip_ids: np.ndarray,
