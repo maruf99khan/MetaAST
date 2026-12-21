@@ -1,0 +1,11 @@
+[cnn_ckpt] 3K post-v1 clips: 7573, v1 unique hex_ids: 301, device: cuda
+Traceback (most recent call last):
+  File "/tmp/MetaAST/scripts/eval_asdb3k.py", line 486, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/tmp/MetaAST/scripts/eval_asdb3k.py", line 381, in main
+    for k, (_, row, arr) in enumerate(iter_tar_wavs(a.tar_dir, meta3k)):
+                            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/MetaAST/scripts/eval_asdb3k.py", line 73, in iter_tar_wavs
+    raise FileNotFoundError(f"No fold_*_postv1.tar files found in {tar_dir}")
+FileNotFoundError: No fold_*_postv1.tar files found in /kaggle/input/datasets/maruf99khan/aerosonicdb-3k-postv1
