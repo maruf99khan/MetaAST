@@ -2,6 +2,20 @@
 
 Update every week: what ran, what is next, open problems.
 
+## 2026-12-22: Plan B publication upgrade kickoff (DECISIONS 26)
+Branch `paper/plan-b-confirmatory` (from `main` `1d9f4a0`, after merging PR #54).
+
+Changed:
+- `scripts/calibration.py` + `tests/test_calibration.py` + `results/calibration.md`: added `raw + em`, `platt (bal 0.5)`, and `platt + em` rows to resolve the 78.37%-source-window-prior Platt artifact (AST env ECE 12.85% unadjusted -> 4.49% with EM; CNN remains 31.12%).
+- `scripts/cnn_baseline.py`: logged `st_prior = 0.5` and `last_epoch` env AP (closes Table 6 prior mismatch and audit F-08 once rerun).
+- `scripts/eval_asdb3k.py` + `tests/test_eval_asdb3k.py` (new): confirmatory external evaluation on AeroSonicDB 3K post-v1.1.2 clips (`date > 2023-05-23`, 7,573 clips incl. 1,541 unseen PDM mic + 143 unseen locations 3–5) + 1,000-permutation shuffle check (audit F-06).
+- Tests verified locally: 7/7 passed (`tests/test_calibration.py`, `tests/test_eval_asdb3k.py`).
+
+In progress / next step:
+1. Kaggle Notebook 1 (`aerosonicdb-3k-postv1-prep`, CPU): building 5 `.tar` shards of strictly post-v1 3K clips -> save as Kaggle Dataset `aerosonicdb-3k-postv1`.
+2. Kaggle Notebook 2 (GPU P100/T4): AST + CNN 5-fold seed-0 (saving checkpoints + CNN prior-0.5 Stage-3 + last-epoch) + frozen AST/PaSST/EfficientAT probes on 3K + 1,000-perm check, pushing records via `GITHUB_TOKEN`.
+3. Port manuscript to Elsevier `elsarticle` (*Applied Acoustics*, $0 subscription; backup *Acoustics Australia*), replace AI-generated conceptual figures with vector TikZ, integrate 3K confirmatory section.
+
 ## 2026-12-15: stage-3 prior-0.5 update, verified references, author contact, final paper polish
 Branch `paper/stage3-rerun-and-final-fixes` (from `main` `f3cb6fa`, after PR #53 and the 15-run Queue G stage-3 rerun `ast_st05_env_s{0,1,2}_f{1..5}`).
 

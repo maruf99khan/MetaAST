@@ -294,6 +294,7 @@ def selftrain_env(model, src_state, edf, a, clips, files, ytr, w0, w1, dev, name
     report["env_ap_source"] = ap(st["label"], st["score_src"])
     report["env_ap_adapted"] = ap(st["label"], st["score"])
     report["settings"] = {k: getattr(a, k) for k in ("st_rounds", "st_epochs", "st_conf", "st_lr", "st_event")}
+    report["settings"]["st_prior"] = float(adapt.SOURCE_PRIOR)
     print(f"[{name}] self-train env AP (each half scored by a model adapted on the other half): "
           f"{report['env_ap_source']:.4f} -> {report['env_ap_adapted']:.4f}", flush=True)
     model.load_state_dict(src_state)
@@ -346,6 +347,7 @@ def run_metaast(a):
             bad += 1
             if bad >= a.patience:
                 break
+    last_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
     model.load_state_dict(best_state)
     epoch_s = (time.time() - t0) / len(log)
 
@@ -376,6 +378,12 @@ def run_metaast(a):
             edf = envset.score_env(env_predict_fn(model, dev), a.data_dir, sr=fx.SAMPLE_RATE)
             summary["env"] = envset.env_metrics(edf, threshold=thr_win)
             edf.to_csv(os.path.join(a.out, f"{name}_env_pred.csv"), index=False)
+            # Log last-epoch env AP for early-stopping sensitivity (audit F-08)
+            model.load_state_dict(last_state)
+            edf_last = envset.score_env(env_predict_fn(model, dev), a.data_dir, sr=fx.SAMPLE_RATE)
+            summary["last_epoch"] = {"epoch": len(log) - 1,
+                                     "env_ap": envset.env_metrics(edf_last, threshold=thr_win)["ap"]}
+            model.load_state_dict(best_state)
             if a.selftrain:
                 src_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
                 summary["selftrain"], st_df = selftrain_env(model, src_state, edf, a, clips, files, ytr, w0, w1, dev, name)

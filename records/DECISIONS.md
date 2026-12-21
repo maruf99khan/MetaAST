@@ -124,3 +124,13 @@ Each entry: date (Dhaka) — decision — why — evidence.
     corresponding author email (`c231226@ugrad.iiuc.ac.bd`), verified DOIs for `kaufman2012leakage`, `caruana1997multitask`,
     `vapnik2009lupi`, and sole author/DOI for `giladi2020adsb`, and updated run count (311) and compute (~61 GPU-h).
     Evidence: `results/selftrain.md`, `results/tables.md`, `records/runs.csv`.
+26. **2026-12-22 — Plan B publication upgrade: Platt window-prior fix, CNN prior-0.5 + last-epoch control, and confirmatory external evaluation on AeroSonicDB 3K (post-v1.1.2).**
+    Why: (a) Code audit caught that source test-fold windows are 78.37 % aircraft (5x longer aircraft clips) vs 20.05 % on
+    soundscapes, inflating unadjusted Platt env ECE for AST to 12.85 %; prior-shifting Platt to 0.5 (6.45 %) and target EM
+    prior (4.49 %) fixes the explanation while CNN remains broken (28.48–31.12 %). (b) `scripts/cnn_baseline.py` now records
+    `st_prior = 0.5` and `last_epoch` env AP so Table 6 and audit F-08 are closed cleanly. (c) Zenodo 12775560 (AeroSonicDB 3K)
+    provides 7,573 strictly post-v1 clips (date > 2023-05-23: 11 unseen months, 1,541 unseen PDM microcontroller mic clips,
+    143 clips from unseen locations 3–5) for an untouched confirmatory test of calibration and frozen Stage-1 EM without tuning,
+    plus a 1,000-permutation shuffle test on cached AST-512 embeddings (audit F-06). Target venue: *Applied Acoustics*
+    (Elsevier, subscription $0, `elsarticle`), backup *Acoustics Australia* / *SIVP* (Springer, subscription $0).
+    Evidence: `results/calibration.md`, `scripts/eval_asdb3k.py`, `tests/test_eval_asdb3k.py`, `tests/test_calibration.py`.

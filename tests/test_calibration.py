@@ -30,3 +30,24 @@ def test_bbse_recovers_share():
     ys = rng.uniform(size=20000) < 0.15
     ps = np.where(ys, rng.uniform(0.3, 1, ys.size), rng.uniform(0, 0.7, ys.size))
     assert abs(calibration.bbse_share(pv, yv.astype(int), ps) - 0.15) < 0.05
+
+
+def test_platt_prior_shift_recovers_target_calibration():
+    """Platt fitted on an imbalanced source window set (78% pos) is miscalibrated at 20% target prior
+    until shifted to the target prior."""
+    rng = np.random.default_rng(42)
+    n_src = 8000
+    y_src = (rng.uniform(size=n_src) < 0.78).astype(int)
+    z_src = np.where(y_src == 1, rng.normal(1.0, 1.0, n_src), rng.normal(-1.0, 1.0, n_src))
+    p_src = 1.0 / (1.0 + np.exp(-z_src))
+    platt = calibration.Platt(y_src, p_src)
+    src_share = float(y_src.mean())
+
+    n_tgt = 8000
+    y_tgt = (rng.uniform(size=n_tgt) < 0.20).astype(int)
+    z_tgt = np.where(y_tgt == 1, rng.normal(1.0, 1.0, n_tgt), rng.normal(-1.0, 1.0, n_tgt))
+    p_tgt = 1.0 / (1.0 + np.exp(-z_tgt))
+    pc_unadj = platt(p_tgt)
+    pc_adj = calibration.shift_prior(pc_unadj, src_share, 0.20)
+    assert calibration.ece(y_tgt, pc_unadj) > 0.10
+    assert calibration.ece(y_tgt, pc_adj) < 0.02

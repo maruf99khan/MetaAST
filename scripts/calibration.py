@@ -115,14 +115,8 @@ def run(variants: list[str], records: Path) -> tuple[pd.DataFrame, pd.DataFrame,
         platt = Platt(yv, pv)
         val_share = float(yv.mean())
         key = {"variant": r["variant"], "fold": r["fold"], "seed": r["seed"]}
-        for name, qv, qe in (("raw", pv, pe),
-                             ("prior-corrected", shift_prior(pv, SOURCE_PRIOR, val_share), None),
-                             ("platt", platt(pv), platt(pe))):
-            row = {**key, "scores": name, "val_ece": ece(yv, qv), "val_brier": brier(yv, qv), "val_nll": nll(yv, qv)}
-            if qe is not None:
-                row.update(env_ece=ece(ye, qe), env_brier=brier(ye, qe), env_nll=nll(ye, qe))
-            cal_rows.append(row)
         ys, raw_post, cal_post = [], [], []
+        pe_raw_em, pe_platt_em = [], []
         for site, g in e.groupby("filename"):
             y, p = g["label"].to_numpy().astype(int), g["score"].to_numpy().astype(float)
             pc = platt(p)
@@ -136,9 +130,27 @@ def run(variants: list[str], records: Path) -> tuple[pd.DataFrame, pd.DataFrame,
                 share_rows.append({**key, "site": site, "method": m, "true": float(y.mean()), "est": t,
                                    "abs_err": abs(t - float(y.mean())), **metrics(y, q, thr)})
             ys.append(y)
+            pe_raw_em.append(shift_prior(p, SOURCE_PRIOR, t_em))
+            pe_platt_em.append(shift_prior(pc, val_share, t_pe))
             raw_post.append(hmm_posterior(p, SOURCE_PRIOR, 6.0, site_prior=t_em)[0])
             cal_post.append(hmm_posterior(pc, val_share, 6.0, site_prior=t_pe)[0])
         yc = np.concatenate(ys)
+        pe_platt = platt(pe)
+        pe_platt_bal = shift_prior(pe_platt, val_share, SOURCE_PRIOR)
+        for name, qv, qe, ye_eval in (
+            ("raw", pv, pe, ye),
+            ("prior-corrected", shift_prior(pv, SOURCE_PRIOR, val_share), None, ye),
+            ("raw + em", None, np.concatenate(pe_raw_em), yc),
+            ("platt", platt(pv), pe_platt, ye),
+            ("platt (bal 0.5)", shift_prior(platt(pv), val_share, SOURCE_PRIOR), pe_platt_bal, ye),
+            ("platt + em", None, np.concatenate(pe_platt_em), yc),
+        ):
+            row = {**key, "scores": name}
+            if qv is not None:
+                row.update(val_ece=ece(yv, qv), val_brier=brier(yv, qv), val_nll=nll(yv, qv))
+            if qe is not None:
+                row.update(env_ece=ece(ye_eval, qe), env_brier=brier(ye_eval, qe), env_nll=nll(ye_eval, qe))
+            cal_rows.append(row)
         hmm_rows.append({**key, "raw_ap": average_precision_score(ye, pe),
                          "hmm6_raw_ap": average_precision_score(yc, np.concatenate(raw_post)),
                          "hmm6_platt_ap": average_precision_score(yc, np.concatenate(cal_post))})
