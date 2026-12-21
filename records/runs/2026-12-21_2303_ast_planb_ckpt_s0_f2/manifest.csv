@@ -1,0 +1,5 @@
+source,stored_as,bytes,sha256,where
+/tmp/runs_ast_ckpt_f2/ast_f2_s0.json,files/runs_ast_ckpt_f2/ast_f2_s0.json,6720,29ef7a555e1dffc54c70ad8c2773c91734dd4b706a961dbac148a442df9f6c38,github
+/tmp/runs_ast_ckpt_f2/ast_f2_s0.pt,,171500875,a900b02ed9535f7de346a5a2d328414f471c01b4e5f79cfaed84ffe8798a6042,kaggle-output only
+/tmp/runs_ast_ckpt_f2/ast_f2_s0_env_pred.csv,files/runs_ast_ckpt_f2/ast_f2_s0_env_pred.csv,231597,39f986a092a26805509654907e6e0ef312ca932b63224654da98c2469ae5c191,github
+/tmp/runs_ast_ckpt_f2/ast_f2_s0_pred.csv,files/runs_ast_ckpt_f2/ast_f2_s0_pred.csv,546980,f06f50cca29d648fb6f451be25d3d56d1294326c552b1102b1e9c80b00242a50,github
