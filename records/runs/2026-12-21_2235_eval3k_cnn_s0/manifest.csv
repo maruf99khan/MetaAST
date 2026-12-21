@@ -1,0 +1,4 @@
+source,stored_as,bytes,sha256,where
+/tmp/eval3k_cnn/cnn_ckpt_3k_clip_preds.csv,files/eval3k_cnn/cnn_ckpt_3k_clip_preds.csv,1799066,3d5856530781b659470065c280f5ecd7a2ed830708d6cc1b2f8dea7ceb8d8d29,github
+/tmp/eval3k_cnn/cnn_ckpt_3k_summary.json,files/eval3k_cnn/cnn_ckpt_3k_summary.json,44761,e3a79d4b2d471c9a6bbdf1b33a4f2a140387892cff2863e500abb20373c259d4,github
+/tmp/eval3k_cnn/cnn_ckpt_3k_summary.md,files/eval3k_cnn/cnn_ckpt_3k_summary.md,1065,d32f0888e3934f02ae300649a62b46252d36bd01cb8cd9c3e2130c2469d4696b,github

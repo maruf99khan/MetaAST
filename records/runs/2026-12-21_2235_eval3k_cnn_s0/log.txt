@@ -1,0 +1,27 @@
+[cnn_ckpt] 3K post-v1 clips: 7573, v1 unique hex_ids: 301, device: cuda
+  scored 500/7573 clips
+  scored 1000/7573 clips
+  scored 1500/7573 clips
+  scored 2000/7573 clips
+  scored 2500/7573 clips
+  scored 3000/7573 clips
+  scored 3500/7573 clips
+  scored 4000/7573 clips
+  scored 4500/7573 clips
+  scored 5000/7573 clips
+  scored 5500/7573 clips
+  scored 6000/7573 clips
+  scored 6500/7573 clips
+  scored 7000/7573 clips
+  scored 7500/7573 clips
+## AeroSonicDB 3K Confirmatory External Validation — cnn_ckpt
+
+| Slice | Clips (+ac) | Win AP % | Clip AP % | Raw ECE % | EM ECE % | EM |err| pp | F1@0.5 / EM % | FPR@0.5 / EM % |
+|---|---|---|---|---|---|---|---|---|
+| all_postv1 | 7573 (2433) | 87.34 ± 4.91 | 81.71 ± 7.02 | 17.90 ± 3.72 | 39.44 ± 12.07 | 39.3 ± 12.2 | 77.3 / 68.3 | 36.9 / 80.6 |
+| mic1_temporal | 6032 (1954) | 87.85 ± 4.65 | 82.56 ± 6.91 | 18.00 ± 4.22 | 40.83 ± 14.58 | 40.0 ± 16.2 | 77.5 / 70.0 | 41.6 / 81.1 |
+| mic2_pdm_hardware | 1541 (479) | 90.99 ± 5.45 | 88.09 ± 9.28 | 23.11 ± 5.68 | 43.90 ± 9.16 | 42.0 ± 12.8 | 76.7 / 44.4 | 18.7 / 58.3 |
+| loc0_seen_site | 7430 (2391) | 87.55 ± 4.87 | 82.04 ± 6.94 | 18.03 ± 3.79 | 39.69 ± 12.16 | 39.5 ± 12.4 | 77.6 / 68.5 | 37.1 / 80.7 |
+| loc345_unseen_sites | 143 (42) | 75.05 ± 6.74 | 62.76 ± 8.83 | 16.15 ± 2.68 | 40.80 ± 12.27 | 39.3 ± 15.2 | 61.7 / 44.9 | 29.1 / 53.0 |
+| unseen_airframes | 6133 (993) | 76.76 ± 7.23 | 68.12 ± 8.56 | 22.40 ± 7.40 | 43.51 ± 23.61 | 41.0 ± 26.5 | 65.4 / 48.3 | 36.9 / 60.2 |
+
