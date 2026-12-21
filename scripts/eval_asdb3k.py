@@ -325,8 +325,10 @@ def main(argv=None) -> int:
     meta3k = load_postv1_meta(a.meta3k)
     if a.max_clips > 0:
         meta3k = meta3k.head(a.max_clips).reset_index(drop=True)
-    v1_df = pd.read_csv(a.v1_meta)
-    v1_hex = set(v1_df.loc[v1_df["class"].astype(str) == "1", "hex_id"].dropna().astype(str)) if "hex_id" in v1_df.columns else set()
+    from metaast import fields as F
+    v1_df = F.normalise_columns(pd.read_csv(a.v1_meta))
+    v1_y = F.label_of(v1_df)
+    v1_hex = set(v1_df.loc[v1_y == 1, F.HEX_ID].dropna().astype(str)) if F.HEX_ID in v1_df.columns else set()
     print(f"[{a.mode}] 3K post-v1 clips: {len(meta3k)}, v1 unique hex_ids: {len(v1_hex)}, device: {dev}", flush=True)
 
     seg = int(5 * SR)
@@ -340,8 +342,9 @@ def main(argv=None) -> int:
         assert len(ckpts) == 5, f"Expected 5 fold checkpoints, got {len(ckpts)}: {ckpts}"
         models = []
         for cp in ckpts:
-            m = MetaAST(build_ast(DEFAULT_CKPT, max_length=512, pretrained=False))
+            m = MetaAST(build_ast(pretrained=None, max_length=512))
             sd = torch.load(cp, map_location="cpu", weights_only=True)
+            sd = {k: (v.float() if v.is_floating_point() else v) for k, v in sd.items()}
             m.load_state_dict(sd, strict=True)
             models.append(m.to(dev).eval())
         n_folds = len(models)
@@ -387,7 +390,7 @@ def main(argv=None) -> int:
         scores_by_fold = [np.concatenate(x) for x in scores_by_fold]
 
     else:
-        # Frozen probes: fit 5-fold balanced LogisticRegression on v1.1.2 exactly as scripts/zeroshot.py does
+        # Frozen probes: exact same pipeline as scripts/zeroshot.py (StandardScaler + balanced LogisticRegression)
         import zeroshot as zs
         from metaast.data import AudioStore, fold_split, load_meta
 
@@ -399,56 +402,33 @@ def main(argv=None) -> int:
             scorer = zs.build_efficientat(a.efficientat_repo, dev)
 
         v1_meta = load_meta(a.v1_meta)
-        store = AudioStore(a.v1_wav_dir)
-        cv = v1_meta[v1_meta["train_test"].astype(str).str.lower() == "train"].reset_index(drop=True)
-        print(f"[{a.mode}] Extracting v1.1.2 CV embeddings ({len(cv)} clips)...", flush=True)
-        emb_list, lab_list, fold_list, clip_list = [], [], [], []
-        batch_w, batch_meta = [], []
-
-        def flush_v1():
-            if not batch_w:
-                return
-            _, emb = scorer(batch_w)
-            emb_list.append(emb)
-            for fl, lb, cl in batch_meta:
-                fold_list.append(fl); lab_list.append(lb); clip_list.append(cl)
-            batch_w.clear(); batch_meta.clear()
-
-        for i, r in cv.iterrows():
-            w = store.get(r["filename"])
-            for s in window_starts(len(w), seg_len=seg, hop=hop):
-                batch_w.append(w[s:s + seg])
-                batch_meta.append((int(float(r["fold"])), int(r["label"]), i))
-                if len(batch_w) >= a.bs:
-                    flush_v1()
-        flush_v1()
-        X_v1 = np.concatenate(emb_list)
-        y_v1 = np.array(lab_list, dtype=int)
-        f_v1 = np.array(fold_list, dtype=int)
-        c_v1 = np.array(clip_list, dtype=int)
+        print(f"[{a.mode}] Extracting v1.1.2 embeddings ({len(v1_meta)} clips) via zeroshot.score_clips...", flush=True)
+        win_v1, X_v1 = zs.score_clips(v1_meta, AudioStore(a.v1_wav_dir), scorer, a.bs)
 
         probes = []
         for test_fold in range(1, 6):
-            val_fold = test_fold % 5 + 1
-            tr_m = (f_v1 != test_fold) & (f_v1 != val_fold)
-            va_m = f_v1 == val_fold
-            best_c, best_ap, best_clf = 1.0, -1.0, None
-            for C in zs.C_GRID:
-                clf = LogisticRegression(C=C, class_weight="balanced", max_iter=1000).fit(X_v1[tr_m], y_v1[tr_m])
-                pv = clf.predict_proba(X_v1[va_m])[:, 1]
-                vdf = pd.DataFrame({"c": c_v1[va_m], "y": y_v1[va_m], "p": pv}).groupby("c").agg(y=("y", "first"), p=("p", "mean"))
-                apv = float(average_precision_score(vdf["y"], vdf["p"]))
-                if apv > best_ap:
-                    best_ap, best_c, best_clf = apv, C, clf
+            tr_df, va_df, te_df = fold_split(v1_meta, test_fold)
+            tr_m = win_v1["filename"].isin(set(tr_df[F.FILENAME].astype(str))).to_numpy()
+            va_m = win_v1["filename"].isin(set(va_df[F.FILENAME].astype(str))).to_numpy()
+            best_ap, best_c, best_clf = zs.fit_probe(
+                X_v1[tr_m], win_v1.loc[tr_m, "label"].to_numpy(),
+                X_v1[va_m], win_v1.loc[va_m, "label"].to_numpy(),
+                win_v1.loc[va_m, "filename"],
+            )
             probes.append(best_clf)
             print(f"  v1 fold {test_fold}: probe C={best_c}, val clip AP={best_ap*100:.2f}", flush=True)
 
-        if a.run_perm_check and a.mode == "probe_ast":
-            tr1 = (f_v1 != 1) & (f_v1 != 2)
-            te1 = f_v1 == 1
-            perm = permutation_check_embeddings(X_v1[tr1], y_v1[tr1], X_v1[te1], y_v1[te1], n_perm=1000, seed=0)
-            (out_dir / "perm_check_ast512_f1.json").write_text(json.dumps(perm, indent=2))
-            print("PERM CHECK (1000 perms, fold 1):", json.dumps(perm), flush=True)
+            if a.run_perm_check and a.mode == "probe_ast" and test_fold == 1:
+                te_m = win_v1["filename"].isin(set(te_df[F.FILENAME].astype(str))).to_numpy()
+                from sklearn.preprocessing import StandardScaler
+                sc_p = StandardScaler().fit(X_v1[tr_m])
+                perm = permutation_check_embeddings(
+                    sc_p.transform(X_v1[tr_m]), win_v1.loc[tr_m, "label"].to_numpy(),
+                    sc_p.transform(X_v1[te_m]), win_v1.loc[te_m, "label"].to_numpy(),
+                    n_perm=1000, seed=0,
+                )
+                (out_dir / "perm_check_ast512_f1.json").write_text(json.dumps(perm, indent=2))
+                print("PERM CHECK (1000 perms, fold 1):", json.dumps(perm), flush=True)
 
         n_folds = 5
         fnames, starts_all, labels_all = [], [], []
