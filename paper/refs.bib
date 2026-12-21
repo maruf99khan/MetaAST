@@ -1,5 +1,5 @@
-% Bibliography for the MetaAST paper. Entries marked "% check:" still need the final venue details confirmed
-% against the publisher page before submission (see paper/CHECKS.md).
+% Bibliography for the MetaAST paper. All entries verified as of 2026-12-15
+% (see paper/CHECKS.md and records/AUDIT_REGISTER_2026-12-14.md).
 
 @article{downward2023aerosonicdb,
   title   = {The {AeroSonicDB} ({YPAD-0523}) Dataset for Acoustic Detection and Classification of Aircraft},
@@ -98,23 +98,24 @@
 
 @article{giladi2020adsb,
   title   = {Real-time identification of aircraft sound events},
-  author  = {Giladi, R.},
+  author  = {Giladi, Ran},
   journal = {Transportation Research Part D: Transport and Environment},
   volume  = {87},
   pages   = {102527},
-  year    = {2020}
+  year    = {2020},
+  doi     = {10.1016/j.trd.2020.102527}
 }
-% volume/article verified 2026-12-14 (Ben-Gurion University research portal). check: full author list not shown there.
+% verified 2026-12-15 against PubMed (PMID 32929318) and PMC7481859 (sole author Ran Giladi).
 
 @inproceedings{isherwood2026temporal,
   title     = {Evaluating Temporal Context for Multitask Aircraft Sound Classification with {ADS-B} Aligned Field Recordings},
   author    = {Isherwood, Gary and Shepherd, Dexter R.},
   booktitle = {Proc. IEEE International Conference on Machine Learning and Applications (ICMLA)},
   year      = {2026},
+  pages     = {37--44},
   doi       = {10.1109/ICMLA69890.2026.00013}
 }
-% names verified 2026-12-14 (Semantic Scholar record). check: closed access; the abstract confirms PANNs, 3-160 s windows and
-% altitude macro-F1 0.503 -> 0.828; BEATs and the dataset used are not confirmed from the abstract.
+% verified 2026-12-15 against Crossref and OpenAlex (W7225163171): full abstract confirms PANNs vs BEATs, ResNet18 and MobileNetV3-Large across 3-160 s CPA-centred windows (altitude macro-F1 0.503 -> 0.828 at 120 s); Crossref ref23/ref27 confirm they use their own Sussex Noise Guard IoT field recordings dataset (Isherwood 2026), not AeroSonicDB.
 
 @article{saerens2002adjusting,
   title   = {Adjusting the Outputs of a Classifier to New a Priori Probabilities: A Simple Procedure},
@@ -472,7 +473,7 @@
 }
 
 % ---- added 2026-12-14 (audit R10). kontogiannis2026metadata (arXiv page) and berg2025uav (SciTePress page) were checked at the
-% source; kaufman2012leakage, caruana1997multitask and vapnik2009lupi use the proposal's details. check: confirm their DOIs.
+% source; DOIs for kaufman2012leakage, caruana1997multitask and vapnik2009lupi verified 2026-12-15.
 @article{kontogiannis2026metadata,
   title   = {Metadata-Conditioned Audio Transformers for Adaptive Respiratory Sound Classification},
   author  = {Kontogiannis, George and Tzamalis, Pantelis and Nikoletseas, Sotiris},
@@ -496,7 +497,8 @@
   volume  = {6},
   number  = {4},
   pages   = {15},
-  year    = {2012}
+  year    = {2012},
+  doi     = {10.1145/2382577.2382579}
 }
 
 @article{caruana1997multitask,
@@ -506,7 +508,8 @@
   volume  = {28},
   number  = {1},
   pages   = {41--75},
-  year    = {1997}
+  year    = {1997},
+  doi     = {10.1023/A:1007379606734}
 }
 
 @article{vapnik2009lupi,
@@ -516,5 +519,6 @@
   volume  = {22},
   number  = {5--6},
   pages   = {544--557},
-  year    = {2009}
+  year    = {2009},
+  doi     = {10.1016/j.neunet.2009.06.042}
 }

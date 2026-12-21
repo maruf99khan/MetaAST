@@ -24,8 +24,8 @@ Zenodo record 10215080, 1,895 clips, 22.05 kHz, 5 session-grouped folds plus a h
 
 ## Paper
 
-The paper is in `paper/` (ACL format): *Calibrated Enough to Adapt: Pretrained Audio Models, Label-Free
-Deployment, and the Limits of Flight Metadata for Aircraft Sound Detection*. Build it with
+The paper is in `paper/` (ACL format): *Calibration Under Deployment Shift: Pretrained Audio Models, Label-Free
+Operating Points, and the Limits of Flight Metadata for Aircraft Sound Detection*. Build it with
 
 ```bash
 cd paper && latexmk -pdf main.tex
@@ -35,10 +35,10 @@ cd paper && latexmk -pdf main.tex
 
 | Question | Result | Source |
 |---|---|---|
-| RQ1: does pretraining help on continuous audio? | AST 95.63 ± 1.14 AP vs CNN-MFCC 87.85 ± 2.90 (+7.78, better in 15/15 runs, corrected p = 0.0016). Frozen AST / PaSST / EfficientAT probes reach 94.6-95.5. | `results/tables.md` |
-| Calibration under deployment shift | AST ECE 2.6 % on the soundscapes, CNN 33.7 %; Platt scaling on source data does not fix the CNN | `results/calibration.md` |
-| RQ2: label-free per-site threshold | EM prior shift cuts AST false alarms from 53 to 5 per hour (FPR 0.9 %, FNR 16 %); HMM smoothing raises AP to 97.13; pseudo-label self-training adds +1.38 AP (14/15 runs, p = 0.078) | `results/deploy_threshold.md`, `results/selftrain.md` |
-| RQ3/RQ4: does flight or context metadata help? | No. M1, M2, FiLM and late fusion are within +0.11 to +0.39 AP of audio-only AST (all p ≥ 0.66); gates stay near zero | `results/tables.md`, `records/FINDINGS.md` |
+| RQ1: does pretraining help on continuous audio? | AST 95.63 ± 1.14 AP vs CNN-MFCC 87.85 ± 2.90 (+7.78, better in 15/15 runs, corrected p = 0.0016; ensemble block bootstrap +3.2 to +7.9 across seeds). Frozen AST / PaSST / EfficientAT probes reach 94.6-95.5. | `results/tables.md` |
+| Calibration under deployment shift | AST ECE 2.6 % on the soundscapes (frozen probes 3.2-3.5 %), CNN 33.7 %; Platt scaling on source data does not fix the CNN | `results/calibration.md`, `results/probe_deploy.md` |
+| RQ2 (exploratory): label-free per-site operating points | EM prior shift cuts AST false alarms from 53 (val) / 13 (0.5) to 5 per hour (FPR 0.9 %, FNR 16 %); HMM smoothing raises AP to 97.13; pseudo-label self-training (prior 0.5) adds +0.88 AP raw (13/15, p = 0.285) and +0.46 after HMM (10/15, p = 0.531): small and not significant | `results/deploy_threshold.md`, `results/selftrain.md` |
+| RQ3/RQ4: does flight or context metadata help? | No measurable gain. M1, M2, FiLM and late fusion are within +0.11 to +0.39 AP of audio-only AST (all p ≥ 0.66); gates stay near zero; soundscapes carry no context | `results/tables.md`, `records/FINDINGS.md` |
 
 Every run is recorded under `records/runs/` (command, git commit, environment, log, outputs). Decisions are
 in `records/DECISIONS.md` and results in `records/FINDINGS.md`.
@@ -111,7 +111,7 @@ robustness for context variants) and a `_pred.csv` with one row per 5-s window
 2. **Experiments.** Every run in the paper is a job in `scripts/overnight.py`. List a queue with
    `python scripts/overnight.py --queue A --list` and run it with
    `python scripts/overnight.py --queue A --gpu 0 --max_hours 10`. Jobs already present in `records/` are
-   skipped. All runs took about 54 GPU-hours on Kaggle T4/P100 GPUs.
+   skipped. All runs took about 61 GPU-hours on Kaggle T4/P100 GPUs.
 3. **Tables (CPU).** From the recorded runs:
    ```bash
    python scripts/analyse.py --baseline ast --bootstrap ast cnn_mfcc --out results/tables.md

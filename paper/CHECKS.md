@@ -2,24 +2,16 @@
 
 Things the authors must confirm by hand. Nothing here changes a result.
 
-## Bibliography entries still to verify (marked `% check:` in refs.bib)
-- `giladi2020adsb`: author list (volume 87, article 102527 now filled in).
-- `isherwood2026temporal`: read the full text (closed access) to confirm the Table 1 comparison (BEATs, dataset).
-- `kaufman2012leakage`, `caruana1997multitask`, `vapnik2009lupi`: details taken from the proposal; confirm the DOIs.
+## Bibliography entries verified (0 `% check:` entries remaining in refs.bib)
 - Fixed and verified 2026-12-14: asensio2010aircraft, heller2018cnn, nakayama2025aircraft, kontogiannis2026metadata, berg2025uav.
+- Fixed and verified 2026-12-15: giladi2020adsb (sole author Ran Giladi, DOI 10.1016/j.trd.2020.102527), kaufman2012leakage (DOI 10.1145/2382577.2382579), caruana1997multitask (DOI 10.1023/A:1007379606734), vapnik2009lupi (DOI 10.1016/j.neunet.2009.06.042), isherwood2026temporal (ICMLA 2026 pp. 37--44, DOI 10.1109/ICMLA69890.2026.00013; Crossref/OpenAlex W7225163171 confirm PANNs vs BEATs and Sussex Noise Guard IoT dataset, not AeroSonicDB).
 
-## Front matter
-- Contact email for the author block (IIUC is now named).
-- Ask the instructor whether the 10-12 page limit includes references and the appendix.
-  Current PDF (16 pages): main text pages 1-10, references 11-12, appendix 13-16.
-
-## Open experiments (each would change a stated limitation, not a current number)
-- Stage 3 rerun with pseudo-label prior 0.5 (about 3 GPU-hours).
+## Open optional items (each would change a stated limitation, not a current number)
+- Listen to the 30 segments in `results/env_errors_ast.csv` (optional).
 - Label-shuffle permutation test on cached embeddings.
 - Recording dates of the soundscapes, to rule out flight overlap with training clips.
 
-See records/AUDIT_REGISTER_2026-12-14.md for the full issue register.
+See `records/AUDIT_REGISTER_2026-12-14.md` for the full issue register.
 
 ## Figures
-- Figure 1 (teaser) and the method-figure icons were made with an image model; the caption of Figure 2 says so.
-  Check the venue's policy on AI-generated figures before submitting elsewhere.
+- Figure 1 (teaser) and the method-figure icons were made with an image model; ACL Publication Ethics policy checked 2026-12-15 (requires disclosure of generative AI text/image tools in Acknowledgements and separation from data figures, both done). Check venue-specific rules if submitting outside ACL/course (e.g., Interspeech).
