@@ -1,0 +1,4 @@
+source,stored_as,bytes,sha256,where
+/tmp/q1_3a_psd/psd_mic1_vs_mic2.csv,files/q1_3a_psd/psd_mic1_vs_mic2.csv,80660,dd328b701ca68b8abb3d4d0b69585a44ea19f279ace5ef1a9a7e5d6dae4a9b98,github
+/tmp/q1_3a_psd/psd_summary.json,files/q1_3a_psd/psd_summary.json,1317,69ea388b1c83c8554cd8ec59a7a871a282fa4c00c3aa7fdde35bc36879218dce,github
+/tmp/q1_3a_psd/psd_summary.md,files/q1_3a_psd/psd_summary.md,624,16aed8266f05299a0e611c02b224955df64427fc333f334a859adbfabaa412f0,github
