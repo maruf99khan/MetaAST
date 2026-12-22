@@ -19,10 +19,10 @@ Completed valid records: Notebook 2 (`95afdf7`), `q1_psd_v2` (`4275aa4`). Quaran
 | **M06** | 100-clip blinded label audit | `IN_PROGRESS` | Stratified 35/35/15/15 kit (`audit_100_blinded.zip`, exact HT weight sum 7,573, 32 dates) unpacked locally for author listening; sealed key kept separate |
 | **M07** | GPU smoke & corrected replay | `IN_PROGRESS` | `maruf99khan/metaast-m07-replay` `RUNNING` on Kaggle T4 (full-grid 4,320-win v1 + lossless float64 3K + disjoint calibrators for all 5 families) |
 | **M08** | Reliability & instability analysis | `PENDING` | Clip AP/Brier/NLL/ECE, reliability plots, 97.6% bg & 28.4% variance decompositions, 5-fit ensemble |
-| **M09** | Acoustic & duration controls | `PENDING` | Equal-duration 5-s crops, duration-only baseline, gain/HPF/LPF/tilt sensitivity, PSD band contrasts |
-| **M10** | Controlled prior-shift experiments | `PENDING` | Disjoint source mixtures (prevalence-only, bg-only, combined): CC, mean-p, EM, BBSE, oracle |
-| **M11** | Real monitoring consequences | `PENDING` | 6 real v1 recordings full-grid: raw, EM, median, HMM; FP win/h, FNR, cost curves, LORO |
-| **M12** | Matched AST intervention | `IN_PROGRESS` | `ft_ast_plain` vs `ft_ast_mictilt` (5 folds seed 0, `--fixed_epochs`) `RUNNING` on Colab Pro A100 via `colab-mcp` (Drive auto-sync) |
+| **M09** | Acoustic & duration controls | `PASS` | `2026-12-22_1557_m09_acoustic_controls_s0`: `bypass_0db` & `sham_rfft_roundtrip` Δ=0.00000; `tilt_m6db` FPR `37.16% -> 1.51%` under `ft_ast_mictilt`; 3K equal-duration 5-s center crop Mic1 ECE `1.78%` vs Mic2 `5.33%`; duration-only AUC `98.38%` |
+| **M10** | Controlled prior-shift experiments | `IN_PROGRESS` | M12 Seed 0 results computed; full 5-family suite awaiting M07 Kaggle completion |
+| **M11** | Real monitoring consequences | `IN_PROGRESS` | M12 Seed 0 full-grid 4,320-win results computed (`median` FP/h 0.92, `hmm_offline` 1.78, `hmm_causal` 3.94); full 5-family suite awaiting M07 |
+| **M12** | Matched AST intervention | `PASS` | Seed 0 matched pair (`lp_ep=2`, `--fixed_epochs`, `crop_rng`/`aug_rng` isolated) verified on A100: `ft_ast_plain` Mic2 WinECE `3.70%` / ClipECE `5.59%` vs `ft_ast_mictilt` WinECE `2.81%` / ClipECE `4.77%` (v1 AP `96.58% -> 96.19%`); optional Seed 1 pending user choice |
 | **M13** | Manuscript & evidence synthesis | `PENDING` | `paper_journal/main.tex` + `supplementary.tex`, pinned vector figures/tables, clean PDF |
 | **M14** | Final adversarial review | `PENDING` | Independent `reviewer` + separate `qa` on final export; resolve findings; local handoff |
 
