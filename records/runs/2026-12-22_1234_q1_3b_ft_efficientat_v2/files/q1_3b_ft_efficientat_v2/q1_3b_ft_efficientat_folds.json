@@ -1,0 +1,42 @@
+[
+  {
+    "fold": 1,
+    "lp_epochs": 0,
+    "lp_last_val_ap": null,
+    "best_epoch": 11,
+    "val_clip_ap": 0.9999009900990099,
+    "temp_T": 1.0474129603733398
+  },
+  {
+    "fold": 2,
+    "lp_epochs": 0,
+    "lp_last_val_ap": null,
+    "best_epoch": 17,
+    "val_clip_ap": 0.9934156449133863,
+    "temp_T": 1.6926529365573253
+  },
+  {
+    "fold": 3,
+    "lp_epochs": 0,
+    "lp_last_val_ap": null,
+    "best_epoch": 2,
+    "val_clip_ap": 0.9990821698800499,
+    "temp_T": 0.52621666910673
+  },
+  {
+    "fold": 4,
+    "lp_epochs": 0,
+    "lp_last_val_ap": null,
+    "best_epoch": 4,
+    "val_clip_ap": 1.0,
+    "temp_T": 0.6407887500126879
+  },
+  {
+    "fold": 5,
+    "lp_epochs": 0,
+    "lp_last_val_ap": null,
+    "best_epoch": 9,
+    "val_clip_ap": 0.9720912336021363,
+    "temp_T": 4.133219101109593
+  }
+]
