@@ -1,0 +1,1371 @@
+[{"stream_name":"stdout","time":10.37701019,"data":"\n"}
+,{"stream_name":"stdout","time":10.377102656,"data":"\u003e\u003e\u003e git clone -b paper/plan-b-confirmatory --single-branch https://github.com/maruf99khan/MetaAST.git /tmp/MetaAST\n"}
+,{"stream_name":"stderr","time":10.416474235999999,"data":"Cloning into '/tmp/MetaAST'...\n"}
+,{"stream_name":"stderr","time":17.642748093,"data":"Updating files:  74% (1623/2173)\rUpdating files:  75% (1630/2173)\rUpdating files:  76% (1652/2173)\rUpdating files:  77% (1674/2173)\rUpdating files:  78% (1695/2173)\rUpdating files:  79% (1717/2173)\rUpdating files:  80% (1739/2173)\rUpdating files:  81% (1761/2173)\rUpdating files:  82% (1782/2173)\rUpdating files:  83% (1804/2173)\rUpdating files:  84% (1826/2173)\rUpdating files:  85% (1848/2173)\rUpdating files:  86% (1869/2173)\rUpdating files:  87% (1891/2173)\rUpdating files:  88% (1913/2173)\rUpdating files:  89% (1934/2173)\rUpdating files:  90% (1956/2173)\rUpdating files:  91% (1978/2173)\rUpdating files:  92% (2000/2173)\rUpdating files:  93% (2021/2173)\rUpdating files:  94% (2043/2173)\rUpdating files:  95% (2065/2173)\rUpdating files:  96% (2087/2173)\rUpdating files:  97% (2108/2173)\rUpdating files:  98% (2130/2173)\rUpdating files:  99% (2152/2173)\rUpdating files: 100% (2173/2173)\rUpdating files: 100% (2173/2173), done.\n"}
+,{"stream_name":"stdout","time":17.658007259,"data":"\n"}
+,{"stream_name":"stdout","time":17.658041795,"data":"\u003e\u003e\u003e /usr/bin/python3 -m pip install -q hear21passt\n"}
+,{"stream_name":"stdout","time":22.901706811,"data":"\n"}
+,{"stream_name":"stdout","time":22.901751441000002,"data":"\u003e\u003e\u003e git clone --depth 1 https://github.com/fschmid56/EfficientAT.git /tmp/EfficientAT\n"}
+,{"stream_name":"stderr","time":22.903712878,"data":"Cloning into '/tmp/EfficientAT'...\n"}
+,{"stream_name":"stdout","time":23.538765134,"data":"\n"}
+,{"stream_name":"stdout","time":23.538794137,"data":"\u003e\u003e\u003e /usr/bin/python3 scripts/kaggle_setup.py --input /kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb --out /tmp/data\n"}
+,{"stream_name":"stdout","time":24.081580828,"data":"  audio                            -\u003e /kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb/audio/audio\n"}
+,{"stream_name":"stdout","time":24.081612591,"data":"  env_audio                        -\u003e /kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb/env_audio/env_audio\n"}
+,{"stream_name":"stdout","time":24.081617953,"data":"  sample_meta.csv                  -\u003e /kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb/sample_meta.csv\n"}
+,{"stream_name":"stdout","time":24.081622384,"data":"  environment_class_mappings.csv   -\u003e /kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb/environment_class_mappings.csv\n"}
+,{"stream_name":"stdout","time":24.081627445,"data":"  environment_mappings_raw.csv     -\u003e /kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb/environment_mappings_raw.csv\n"}
+,{"stream_name":"stdout","time":24.081632966,"data":"dataset /kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb\n"}
+,{"stream_name":"stdout","time":24.081637878,"data":"data dir /tmp/data: 625 aircraft wavs, 1270 background wavs, 6 env files\n"}
+,{"stream_name":"stdout","time":24.100714227,"data":"\n"}
+,{"stream_name":"stdout","time":24.100752781,"data":"\u003e\u003e\u003e /usr/bin/python3 scripts/prepare_audio.py --meta /tmp/data/sample_meta.csv --audio_dir /tmp/data/audio --out /tmp/wav16k --workers 4\n"}
+,{"stream_name":"stdout","time":112.55196122,"data":"wrote 1895, kept 0, problems 0, shorter than 5 s: 0\n"}
+,{"stream_name":"stdout","time":112.552011782,"data":"seconds: min 8.00, median 10.00, max 60.00\n"}
+,{"stream_name":"stdout","time":112.843827422,"data":"\n"}
+,{"stream_name":"stdout","time":112.843868512,"data":"\u003e\u003e\u003e /usr/bin/python3 scripts/train_q1_3b.py --mode cnn_16k_fair --v1_meta /tmp/data/sample_meta.csv --v1_wav_dir /tmp/wav16k --v1_data_dir /tmp/data --meta3k /kaggle/input/datasets/maruf99khan/aerosonicdb-3k-postv1/postv1_meta.csv --tar_dir /kaggle/input/datasets/maruf99khan/aerosonicdb-3k-postv1 --esc50_dir /tmp/esc50 --us8k_dir /kaggle/input/datasets/chrisfilo/urbansound8k --save_weights_dir /kaggle/working/weights_q1_final/cnn_16k_fair --out /kaggle/working/out_block_a/q1_3b_cnn_16k_fair_v2\n"}
+,{"stream_name":"stdout","time":251.778824442,"data":"  [cnn_16k_fair f1] DONE best_ep=2 last_ep=22 val_clip_ap=99.96% fitted_T=0.712\n"}
+,{"stream_name":"stdout","time":348.793785327,"data":"  [cnn_16k_fair f2] DONE best_ep=6 last_ep=26 val_clip_ap=98.77% fitted_T=0.250\n"}
+,{"stream_name":"stdout","time":440.851788486,"data":"  [cnn_16k_fair f3] DONE best_ep=0 last_ep=20 val_clip_ap=97.39% fitted_T=0.262\n"}
+,{"stream_name":"stdout","time":532.024293796,"data":"  [cnn_16k_fair f4] DONE best_ep=0 last_ep=20 val_clip_ap=97.19% fitted_T=0.375\n"}
+,{"stream_name":"stdout","time":621.301914898,"data":"  [cnn_16k_fair f5] DONE best_ep=5 last_ep=25 val_clip_ap=98.24% fitted_T=1.290\n"}
+,{"stream_name":"stdout","time":621.317645543,"data":"[cnn_16k_fair] Evaluating v1.1.2 6-h continuous soundscapes...\n"}
+,{"stream_name":"stdout","time":719.320275505,"data":"[cnn_16k_fair] Evaluating AeroSonicDB 3K (7,573 post-v1 clips)...\n"}
+,{"stream_name":"stdout","time":1008.649674164,"data":"  [cnn_16k_fair] 3K scored 1000/7573 clips\n"}
+,{"stream_name":"stdout","time":1267.259262729,"data":"  [cnn_16k_fair] 3K scored 2000/7573 clips\n"}
+,{"stream_name":"stdout","time":1511.71983507,"data":"  [cnn_16k_fair] 3K scored 3000/7573 clips\n"}
+,{"stream_name":"stdout","time":1775.174889198,"data":"  [cnn_16k_fair] 3K scored 4000/7573 clips\n"}
+,{"stream_name":"stdout","time":2013.643604066,"data":"  [cnn_16k_fair] 3K scored 5000/7573 clips\n"}
+,{"stream_name":"stdout","time":2257.862849974,"data":"  [cnn_16k_fair] 3K scored 6000/7573 clips\n"}
+,{"stream_name":"stdout","time":2523.089133379,"data":"  [cnn_16k_fair] 3K scored 7000/7573 clips\n"}
+,{"stream_name":"stdout","time":2670.260308316,"data":"[cnn_16k_fair] Evaluating ESC-50 (2,000 global clips)...\n"}
+,{"stream_name":"stdout","time":2670.26065146,"data":"[esc50] Downloading https://github.com/karolpiczak/ESC-50/archive/refs/heads/master.zip ...\n"}
+,{"stream_name":"stdout","time":2755.953202097,"data":"[cnn_16k_fair] Evaluating UrbanSound8K...\n"}
+,{"stream_name":"stdout","time":3690.635207342,"data":"[cnn_16k_fair] US8K loaded 8732 clips (missing=0, unreadable=0).\n"}
+,{"stream_name":"stdout","time":3768.222003233,"data":"## Q1 Closer 3B Summary — `cnn_16k_fair` (T mean = 0.578)\n"}
+,{"stream_name":"stdout","time":3768.222080924,"data":"\n"}
+,{"stream_name":"stdout","time":3768.222090735,"data":"- **v1.1.2 Env (last_epoch diagnostic):** AP `89.87 ± 1.64%`, ECE `21.35%`\n"}
+,{"stream_name":"stdout","time":3768.222095825,"data":"- **v1.1.2 Env (raw):** AP `85.86 ± 3.20%`, HMM-6 AP `82.09%`, ECE `31.90%`, EM |err| `42.0 pp`, FA/h `131.7 -\u003e 293.9`\n"}
+,{"stream_name":"stdout","time":3768.22211632,"data":"  - **3K all_postv1 (raw):** Clip AP `84.63%`, Raw ECE `16.89%`, EM |err| `35.1 pp`, FPR@0.5/EM `17.2/87.7%`\n"}
+,{"stream_name":"stdout","time":3768.222120784,"data":"  - **3K mic1_temporal (raw):** Clip AP `83.99%`, Raw ECE `16.14%`, EM |err| `39.3 pp`, FPR@0.5/EM `20.2/89.5%`\n"}
+,{"stream_name":"stdout","time":3768.222124447,"data":"  - **3K mic2_pdm_hardware (raw):** Clip AP `95.17%`, Raw ECE `22.74%`, EM |err| `25.4 pp`, FPR@0.5/EM `5.4/55.6%`\n"}
+,{"stream_name":"stdout","time":3768.222138891,"data":"  - **3K loc345_unseen_sites (raw):** Clip AP `73.25%`, Raw ECE `19.47%`, EM |err| `41.0 pp`, FPR@0.5/EM `16.9/60.0%`\n"}
+,{"stream_name":"stdout","time":3768.222141574,"data":"  - **3K unseen_airframes (raw):** Clip AP `70.39%`, Raw ECE `22.20%`, EM |err| `34.2 pp`, FPR@0.5/EM `17.2/50.8%`\n"}
+,{"stream_name":"stdout","time":3768.222144148,"data":"  - **ESC-50 2% (raw):** AP `7.32%`, ECE `64.59% -\u003e EM 88.99%`, EM share `91.0%` (|err| `89.0 pp`)\n"}
+,{"stream_name":"stdout","time":3768.222146753,"data":"  - **US8K 0% (raw):** FPR@0.5 `91.73%` (`660.5` FA/h)\n"}
+,{"stream_name":"stdout","time":3768.222150234,"data":"- **v1.1.2 Env (temp_scaled):** AP `85.86 ± 3.20%`, HMM-6 AP `85.96%`, ECE `27.13%`, EM |err| `36.2 pp`, FA/h `131.7 -\u003e 254.6`\n"}
+,{"stream_name":"stdout","time":3768.222164815,"data":"  - **3K all_postv1 (temp_scaled):** Clip AP `81.79%`, Raw ECE `11.47%`, EM |err| `30.2 pp`, FPR@0.5/EM `17.2/63.4%`\n"}
+,{"stream_name":"stdout","time":3768.222169261,"data":"  - **3K mic1_temporal (temp_scaled):** Clip AP `80.84%`, Raw ECE `11.21%`, EM |err| `29.7 pp`, FPR@0.5/EM `20.2/64.5%`\n"}
+,{"stream_name":"stdout","time":3768.222173613,"data":"  - **3K mic2_pdm_hardware (temp_scaled):** Clip AP `94.79%`, Raw ECE `16.79%`, EM |err| `21.4 pp`, FPR@0.5/EM `5.4/47.7%`\n"}
+,{"stream_name":"stdout","time":3768.222178142,"data":"  - **3K loc345_unseen_sites (temp_scaled):** Clip AP `72.42%`, Raw ECE `17.16%`, EM |err| `33.5 pp`, FPR@0.5/EM `16.9/60.9%`\n"}
+,{"stream_name":"stdout","time":3768.222182585,"data":"  - **3K unseen_airframes (temp_scaled):** Clip AP `64.91%`, Raw ECE `16.21%`, EM |err| `27.5 pp`, FPR@0.5/EM `17.2/53.4%`\n"}
+,{"stream_name":"stdout","time":3768.22218644,"data":"  - **ESC-50 2% (temp_scaled):** AP `5.98%`, ECE `68.69% -\u003e EM 81.94%`, EM share `83.9%` (|err| `81.9 pp`)\n"}
+,{"stream_name":"stdout","time":3768.222190256,"data":"  - **US8K 0% (temp_scaled):** FPR@0.5 `91.73%` (`660.5` FA/h)\n"}
+,{"stream_name":"stdout","time":3774.718567301,"data":"\n"}
+,{"stream_name":"stdout","time":3774.718609488,"data":"\u003e\u003e\u003e /usr/bin/python3 scripts/eval_q1_3a.py snr_stream --models cnn_16k_ckpt,ast_ckpt,probe_ast,probe_efficientat,probe_passt --cnn_16k_glob /kaggle/working/weights_q1_final/cnn_16k_fair/cnn_16k_fair_f*_s0.pt --ast_glob /kaggle/input/datasets/maruf99khan/metaast-planb-weights/weights_ast/ast_f*_s0.pt --v1_meta /tmp/data/sample_meta.csv --v1_wav_dir /tmp/wav16k --v1_data_dir /tmp/data --meta3k /kaggle/input/datasets/maruf99khan/aerosonicdb-3k-postv1/postv1_meta.csv --tar_dir /kaggle/input/datasets/maruf99khan/aerosonicdb-3k-postv1 --efficientat_repo /tmp/EfficientAT --out /kaggle/working/out_block_a/q1_snr_v2\n"}
+,{"stream_name":"stderr","time":3821.604860366,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":3824.90459628,"data":"\rLoading weights:   0%|          | 0/203 [00:00\u003c?, ?it/s]\rLoading weights: 100%|██████████| 203/203 [00:00\u003c00:00, 2414.27it/s]\n"}
+,{"stream_name":"stderr","time":3825.322732318,"data":"\rLoading weights:   0%|          | 0/199 [00:00\u003c?, ?it/s]\rLoading weights: 100%|██████████| 199/199 [00:00\u003c00:00, 2433.23it/s]\n"}
+,{"stream_name":"stderr","time":3825.327490839,"data":"[transformers] \u001b[1mASTModel LOAD REPORT\u001b[0m from: MIT/ast-finetuned-audioset-10-10-0.4593\n"}
+,{"stream_name":"stderr","time":3825.327533776,"data":"Key                         | Status     |  | \n"}
+,{"stream_name":"stderr","time":3825.32755439,"data":"----------------------------+------------+--+-\n"}
+,{"stream_name":"stderr","time":3825.327560212,"data":"classifier.dense.bias       | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":3825.327583322,"data":"classifier.layernorm.bias   | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":3825.327591312,"data":"classifier.layernorm.weight | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":3825.327595302,"data":"classifier.dense.weight     | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":3825.327605861,"data":"\n"}
+,{"stream_name":"stderr","time":3825.327608934,"data":"Notes:\n"}
+,{"stream_name":"stderr","time":3825.327613209,"data":"- UNEXPECTED:\tcan be ignored when loading from different task/architecture; not ok if you expect identical arch.\n"}
+,{"stream_name":"stdout","time":3826.813385945,"data":"[probe_ast] Fitting 5 v1.1.2 fold probes...\n"}
+,{"stream_name":"stderr","time":4051.553363602,"data":"/usr/local/lib/python3.13/dist-packages/torchvision/ops/misc.py:121: UserWarning: Don't use ConvNormActivation directly, please use Conv2dNormActivation and Conv3dNormActivation instead.\n"}
+,{"stream_name":"stderr","time":4051.553407206,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":4051.942730632,"data":"Downloading: \"https://github.com/fschmid56/EfficientAT/releases/download/v0.0.1/mn10_as_mAP_471.pt\" to resources/mn10_as_mAP_471.pt\n"}
+,{"stream_name":"stderr","time":4052.069396731,"data":"\r  0%|          | 0.00/18.8M [00:00\u003c?, ?B/s]\r 63%|██████▎   | 11.8M/18.8M [00:00\u003c00:00, 112MB/s]\r100%|██████████| 18.8M/18.8M [00:00\u003c00:00, 156MB/s]\n"}
+,{"stream_name":"stdout","time":4052.105475469,"data":"MN(\n"}
+,{"stream_name":"stdout","time":4052.105509879,"data":"  (features): Sequential(\n"}
+,{"stream_name":"stdout","time":4052.105514528,"data":"    (0): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.105519081,"data":"      (0): Conv2d(1, 16, kernel_size=(3, 3), stride=(2, 2), padding=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.105523659,"data":"      (1): BatchNorm2d(16, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.105528043,"data":"      (2): Hardswish()\n"}
+,{"stream_name":"stdout","time":4052.10553203,"data":"    )\n"}
+,{"stream_name":"stdout","time":4052.105536101,"data":"    (1): InvertedResidual(\n"}
+,{"stream_name":"stdout","time":4052.105540321,"data":"      (block): Sequential(\n"}
+,{"stream_name":"stdout","time":4052.105544544,"data":"        (0): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.105548563,"data":"          (0): Conv2d(16, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=16, bias=False)\n"}
+,{"stream_name":"stdout","time":4052.105552804,"data":"          (1): BatchNorm2d(16, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.105556999,"data":"          (2): ReLU(inplace=True)\n"}
+,{"stream_name":"stdout","time":4052.105560944,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.105570855,"data":"        (1): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.105575274,"data":"          (0): Conv2d(16, 16, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.105579463,"data":"          (1): BatchNorm2d(16, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.105583844,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.105587845,"data":"      )\n"}
+,{"stream_name":"stdout","time":4052.105591755,"data":"    )\n"}
+,{"stream_name":"stdout","time":4052.105595849,"data":"    (2): InvertedResidual(\n"}
+,{"stream_name":"stdout","time":4052.105599894,"data":"      (block): Sequential(\n"}
+,{"stream_name":"stdout","time":4052.105617259,"data":"        (0): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.105620641,"data":"          (0): Conv2d(16, 64, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.105623841,"data":"          (1): BatchNorm2d(64, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.105627129,"data":"          (2): ReLU(inplace=True)\n"}
+,{"stream_name":"stdout","time":4052.105630181,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.105633121,"data":"        (1): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.105636346,"data":"          (0): Conv2d(64, 64, kernel_size=(3, 3), stride=(2, 2), padding=(1, 1), groups=64, bias=False)\n"}
+,{"stream_name":"stdout","time":4052.105639569,"data":"          (1): BatchNorm2d(64, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.105642744,"data":"          (2): ReLU(inplace=True)\n"}
+,{"stream_name":"stdout","time":4052.105645795,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.105648783,"data":"        (2): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.105651863,"data":"          (0): Conv2d(64, 24, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.105655066,"data":"          (1): BatchNorm2d(24, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.105658227,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.105661265,"data":"      )\n"}
+,{"stream_name":"stdout","time":4052.105664269,"data":"    )\n"}
+,{"stream_name":"stdout","time":4052.105667525,"data":"    (3): InvertedResidual(\n"}
+,{"stream_name":"stdout","time":4052.105670537,"data":"      (block): Sequential(\n"}
+,{"stream_name":"stdout","time":4052.105678121,"data":"        (0): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.105681642,"data":"          (0): Conv2d(24, 72, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.105684817,"data":"          (1): BatchNorm2d(72, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.105687903,"data":"          (2): ReLU(inplace=True)\n"}
+,{"stream_name":"stdout","time":4052.105691075,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.105694029,"data":"        (1): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.105698193,"data":"          (0): Conv2d(72, 72, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=72, bias=False)\n"}
+,{"stream_name":"stdout","time":4052.105701432,"data":"          (1): BatchNorm2d(72, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.105704537,"data":"          (2): ReLU(inplace=True)\n"}
+,{"stream_name":"stdout","time":4052.105707731,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.105710651,"data":"        (2): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.105730565,"data":"          (0): Conv2d(72, 24, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.105734016,"data":"          (1): BatchNorm2d(24, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.105737454,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.10574083,"data":"      )\n"}
+,{"stream_name":"stdout","time":4052.105744209,"data":"    )\n"}
+,{"stream_name":"stdout","time":4052.105747437,"data":"    (4): InvertedResidual(\n"}
+,{"stream_name":"stdout","time":4052.105750827,"data":"      (block): Sequential(\n"}
+,{"stream_name":"stdout","time":4052.105757455,"data":"        (0): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.105761215,"data":"          (0): Conv2d(24, 72, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.105764689,"data":"          (1): BatchNorm2d(72, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.105768284,"data":"          (2): ReLU(inplace=True)\n"}
+,{"stream_name":"stdout","time":4052.105771658,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.105774989,"data":"        (1): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.105778566,"data":"          (0): Conv2d(72, 72, kernel_size=(5, 5), stride=(2, 2), padding=(2, 2), groups=72, bias=False)\n"}
+,{"stream_name":"stdout","time":4052.105782174,"data":"          (1): BatchNorm2d(72, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.105785822,"data":"          (2): ReLU(inplace=True)\n"}
+,{"stream_name":"stdout","time":4052.105789166,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.105792572,"data":"        (2): ConcurrentSEBlock(\n"}
+,{"stream_name":"stdout","time":4052.105796193,"data":"          (conc_se_layers): ModuleList(\n"}
+,{"stream_name":"stdout","time":4052.105799582,"data":"            (0): SqueezeExcitation(\n"}
+,{"stream_name":"stdout","time":4052.105802992,"data":"              (fc1): Linear(in_features=72, out_features=24, bias=True)\n"}
+,{"stream_name":"stdout","time":4052.105806494,"data":"              (fc2): Linear(in_features=24, out_features=72, bias=True)\n"}
+,{"stream_name":"stdout","time":4052.105810171,"data":"              (activation): ReLU()\n"}
+,{"stream_name":"stdout","time":4052.105813505,"data":"              (scale_activation): Sigmoid()\n"}
+,{"stream_name":"stdout","time":4052.105817031,"data":"            )\n"}
+,{"stream_name":"stdout","time":4052.105820356,"data":"          )\n"}
+,{"stream_name":"stdout","time":4052.105823804,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.10582706,"data":"        (3): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.105830403,"data":"          (0): Conv2d(72, 40, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.105834029,"data":"          (1): BatchNorm2d(40, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.105837526,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.105840831,"data":"      )\n"}
+,{"stream_name":"stdout","time":4052.105844056,"data":"    )\n"}
+,{"stream_name":"stdout","time":4052.105847385,"data":"    (5): InvertedResidual(\n"}
+,{"stream_name":"stdout","time":4052.105850781,"data":"      (block): Sequential(\n"}
+,{"stream_name":"stdout","time":4052.105854256,"data":"        (0): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.10585762,"data":"          (0): Conv2d(40, 120, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.105861214,"data":"          (1): BatchNorm2d(120, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.105864686,"data":"          (2): ReLU(inplace=True)\n"}
+,{"stream_name":"stdout","time":4052.10586821,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.105871496,"data":"        (1): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.105874957,"data":"          (0): Conv2d(120, 120, kernel_size=(5, 5), stride=(1, 1), padding=(2, 2), groups=120, bias=False)\n"}
+,{"stream_name":"stdout","time":4052.10587914,"data":"          (1): BatchNorm2d(120, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.105885411,"data":"          (2): ReLU(inplace=True)\n"}
+,{"stream_name":"stdout","time":4052.105888917,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.10589232,"data":"        (2): ConcurrentSEBlock(\n"}
+,{"stream_name":"stdout","time":4052.105895653,"data":"          (conc_se_layers): ModuleList(\n"}
+,{"stream_name":"stdout","time":4052.105898983,"data":"            (0): SqueezeExcitation(\n"}
+,{"stream_name":"stdout","time":4052.105902343,"data":"              (fc1): Linear(in_features=120, out_features=32, bias=True)\n"}
+,{"stream_name":"stdout","time":4052.105905958,"data":"              (fc2): Linear(in_features=32, out_features=120, bias=True)\n"}
+,{"stream_name":"stdout","time":4052.105909349,"data":"              (activation): ReLU()\n"}
+,{"stream_name":"stdout","time":4052.105912735,"data":"              (scale_activation): Sigmoid()\n"}
+,{"stream_name":"stdout","time":4052.105916308,"data":"            )\n"}
+,{"stream_name":"stdout","time":4052.105919597,"data":"          )\n"}
+,{"stream_name":"stdout","time":4052.105922991,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.105926237,"data":"        (3): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.105929587,"data":"          (0): Conv2d(120, 40, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.105933199,"data":"          (1): BatchNorm2d(40, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.105936808,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.10594022,"data":"      )\n"}
+,{"stream_name":"stdout","time":4052.105943503,"data":"    )\n"}
+,{"stream_name":"stdout","time":4052.105946925,"data":"    (6): InvertedResidual(\n"}
+,{"stream_name":"stdout","time":4052.105950452,"data":"      (block): Sequential(\n"}
+,{"stream_name":"stdout","time":4052.105953756,"data":"        (0): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.10595713,"data":"          (0): Conv2d(40, 120, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.105960649,"data":"          (1): BatchNorm2d(120, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.105964179,"data":"          (2): ReLU(inplace=True)\n"}
+,{"stream_name":"stdout","time":4052.105967749,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.105970982,"data":"        (1): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.105974468,"data":"          (0): Conv2d(120, 120, kernel_size=(5, 5), stride=(1, 1), padding=(2, 2), groups=120, bias=False)\n"}
+,{"stream_name":"stdout","time":4052.105978037,"data":"          (1): BatchNorm2d(120, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.105981655,"data":"          (2): ReLU(inplace=True)\n"}
+,{"stream_name":"stdout","time":4052.105984936,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.105988403,"data":"        (2): ConcurrentSEBlock(\n"}
+,{"stream_name":"stdout","time":4052.105991891,"data":"          (conc_se_layers): ModuleList(\n"}
+,{"stream_name":"stdout","time":4052.105995233,"data":"            (0): SqueezeExcitation(\n"}
+,{"stream_name":"stdout","time":4052.106001646,"data":"              (fc1): Linear(in_features=120, out_features=32, bias=True)\n"}
+,{"stream_name":"stdout","time":4052.10600534,"data":"              (fc2): Linear(in_features=32, out_features=120, bias=True)\n"}
+,{"stream_name":"stdout","time":4052.106008774,"data":"              (activation): ReLU()\n"}
+,{"stream_name":"stdout","time":4052.106014909,"data":"              (scale_activation): Sigmoid()\n"}
+,{"stream_name":"stdout","time":4052.106018394,"data":"            )\n"}
+,{"stream_name":"stdout","time":4052.106021861,"data":"          )\n"}
+,{"stream_name":"stdout","time":4052.106025194,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106028591,"data":"        (3): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106031909,"data":"          (0): Conv2d(120, 40, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106035526,"data":"          (1): BatchNorm2d(40, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106039088,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106042499,"data":"      )\n"}
+,{"stream_name":"stdout","time":4052.106045783,"data":"    )\n"}
+,{"stream_name":"stdout","time":4052.106049297,"data":"    (7): InvertedResidual(\n"}
+,{"stream_name":"stdout","time":4052.106070634,"data":"      (block): Sequential(\n"}
+,{"stream_name":"stdout","time":4052.106074606,"data":"        (0): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106078488,"data":"          (0): Conv2d(40, 240, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106082188,"data":"          (1): BatchNorm2d(240, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106085691,"data":"          (2): Hardswish()\n"}
+,{"stream_name":"stdout","time":4052.106089003,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106092427,"data":"        (1): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.10609584,"data":"          (0): Conv2d(240, 240, kernel_size=(3, 3), stride=(2, 2), padding=(1, 1), groups=240, bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106099291,"data":"          (1): BatchNorm2d(240, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106102973,"data":"          (2): Hardswish()\n"}
+,{"stream_name":"stdout","time":4052.1061063,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106109737,"data":"        (2): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106113113,"data":"          (0): Conv2d(240, 80, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106116507,"data":"          (1): BatchNorm2d(80, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106120055,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106123514,"data":"      )\n"}
+,{"stream_name":"stdout","time":4052.106126803,"data":"    )\n"}
+,{"stream_name":"stdout","time":4052.106130189,"data":"    (8): InvertedResidual(\n"}
+,{"stream_name":"stdout","time":4052.106133614,"data":"      (block): Sequential(\n"}
+,{"stream_name":"stdout","time":4052.106137023,"data":"        (0): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106140536,"data":"          (0): Conv2d(80, 200, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106143953,"data":"          (1): BatchNorm2d(200, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106147449,"data":"          (2): Hardswish()\n"}
+,{"stream_name":"stdout","time":4052.106150837,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106154088,"data":"        (1): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106157517,"data":"          (0): Conv2d(200, 200, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=200, bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106164531,"data":"          (1): BatchNorm2d(200, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106168311,"data":"          (2): Hardswish()\n"}
+,{"stream_name":"stdout","time":4052.106171664,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106174985,"data":"        (2): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106178485,"data":"          (0): Conv2d(200, 80, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106181943,"data":"          (1): BatchNorm2d(80, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.10618539,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106188857,"data":"      )\n"}
+,{"stream_name":"stdout","time":4052.106192087,"data":"    )\n"}
+,{"stream_name":"stdout","time":4052.106195486,"data":"    (9): InvertedResidual(\n"}
+,{"stream_name":"stdout","time":4052.106198828,"data":"      (block): Sequential(\n"}
+,{"stream_name":"stdout","time":4052.106202191,"data":"        (0): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106205641,"data":"          (0): Conv2d(80, 184, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106209109,"data":"          (1): BatchNorm2d(184, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106212812,"data":"          (2): Hardswish()\n"}
+,{"stream_name":"stdout","time":4052.106216175,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106219474,"data":"        (1): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.10622294,"data":"          (0): Conv2d(184, 184, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=184, bias=False)\n"}
+,{"stream_name":"stdout","time":4052.1062266,"data":"          (1): BatchNorm2d(184, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106230106,"data":"          (2): Hardswish()\n"}
+,{"stream_name":"stdout","time":4052.106233603,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106237334,"data":"        (2): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106240874,"data":"          (0): Conv2d(184, 80, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.10624438,"data":"          (1): BatchNorm2d(80, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106247949,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106251407,"data":"      )\n"}
+,{"stream_name":"stdout","time":4052.106254864,"data":"    )\n"}
+,{"stream_name":"stdout","time":4052.106258132,"data":"    (10): InvertedResidual(\n"}
+,{"stream_name":"stdout","time":4052.106261703,"data":"      (block): Sequential(\n"}
+,{"stream_name":"stdout","time":4052.10626502,"data":"        (0): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106268478,"data":"          (0): Conv2d(80, 184, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106271923,"data":"          (1): BatchNorm2d(184, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.10627543,"data":"          (2): Hardswish()\n"}
+,{"stream_name":"stdout","time":4052.106278825,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106282129,"data":"        (1): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106285534,"data":"          (0): Conv2d(184, 184, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=184, bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106292003,"data":"          (1): BatchNorm2d(184, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106295658,"data":"          (2): Hardswish()\n"}
+,{"stream_name":"stdout","time":4052.106299121,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106302414,"data":"        (2): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106305793,"data":"          (0): Conv2d(184, 80, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106309362,"data":"          (1): BatchNorm2d(80, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106312954,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106316411,"data":"      )\n"}
+,{"stream_name":"stdout","time":4052.106319739,"data":"    )\n"}
+,{"stream_name":"stdout","time":4052.106323117,"data":"    (11): InvertedResidual(\n"}
+,{"stream_name":"stdout","time":4052.106326471,"data":"      (block): Sequential(\n"}
+,{"stream_name":"stdout","time":4052.106329781,"data":"        (0): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106333226,"data":"          (0): Conv2d(80, 480, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106336691,"data":"          (1): BatchNorm2d(480, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106340196,"data":"          (2): Hardswish()\n"}
+,{"stream_name":"stdout","time":4052.106343536,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106346935,"data":"        (1): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106350279,"data":"          (0): Conv2d(480, 480, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=480, bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106353789,"data":"          (1): BatchNorm2d(480, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106357283,"data":"          (2): Hardswish()\n"}
+,{"stream_name":"stdout","time":4052.106360638,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106363924,"data":"        (2): ConcurrentSEBlock(\n"}
+,{"stream_name":"stdout","time":4052.106367242,"data":"          (conc_se_layers): ModuleList(\n"}
+,{"stream_name":"stdout","time":4052.106370893,"data":"            (0): SqueezeExcitation(\n"}
+,{"stream_name":"stdout","time":4052.106374286,"data":"              (fc1): Linear(in_features=480, out_features=120, bias=True)\n"}
+,{"stream_name":"stdout","time":4052.106377697,"data":"              (fc2): Linear(in_features=120, out_features=480, bias=True)\n"}
+,{"stream_name":"stdout","time":4052.10638112,"data":"              (activation): ReLU()\n"}
+,{"stream_name":"stdout","time":4052.106384617,"data":"              (scale_activation): Sigmoid()\n"}
+,{"stream_name":"stdout","time":4052.106387913,"data":"            )\n"}
+,{"stream_name":"stdout","time":4052.106391381,"data":"          )\n"}
+,{"stream_name":"stdout","time":4052.106394668,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106398041,"data":"        (3): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106401571,"data":"          (0): Conv2d(480, 112, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106405106,"data":"          (1): BatchNorm2d(112, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106410062,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106416446,"data":"      )\n"}
+,{"stream_name":"stdout","time":4052.106419905,"data":"    )\n"}
+,{"stream_name":"stdout","time":4052.10642326,"data":"    (12): InvertedResidual(\n"}
+,{"stream_name":"stdout","time":4052.106426588,"data":"      (block): Sequential(\n"}
+,{"stream_name":"stdout","time":4052.106430017,"data":"        (0): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106433363,"data":"          (0): Conv2d(112, 672, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106436849,"data":"          (1): BatchNorm2d(672, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106440563,"data":"          (2): Hardswish()\n"}
+,{"stream_name":"stdout","time":4052.106443846,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106447046,"data":"        (1): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106450565,"data":"          (0): Conv2d(672, 672, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=672, bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106454002,"data":"          (1): BatchNorm2d(672, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106457589,"data":"          (2): Hardswish()\n"}
+,{"stream_name":"stdout","time":4052.106460944,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106464142,"data":"        (2): ConcurrentSEBlock(\n"}
+,{"stream_name":"stdout","time":4052.10646764,"data":"          (conc_se_layers): ModuleList(\n"}
+,{"stream_name":"stdout","time":4052.106470975,"data":"            (0): SqueezeExcitation(\n"}
+,{"stream_name":"stdout","time":4052.106474454,"data":"              (fc1): Linear(in_features=672, out_features=168, bias=True)\n"}
+,{"stream_name":"stdout","time":4052.106477908,"data":"              (fc2): Linear(in_features=168, out_features=672, bias=True)\n"}
+,{"stream_name":"stdout","time":4052.106481361,"data":"              (activation): ReLU()\n"}
+,{"stream_name":"stdout","time":4052.106484721,"data":"              (scale_activation): Sigmoid()\n"}
+,{"stream_name":"stdout","time":4052.106488017,"data":"            )\n"}
+,{"stream_name":"stdout","time":4052.106491356,"data":"          )\n"}
+,{"stream_name":"stdout","time":4052.106494536,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106497705,"data":"        (3): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106501181,"data":"          (0): Conv2d(672, 112, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106504651,"data":"          (1): BatchNorm2d(112, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.10650815,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106511397,"data":"      )\n"}
+,{"stream_name":"stdout","time":4052.106514793,"data":"    )\n"}
+,{"stream_name":"stdout","time":4052.106518032,"data":"    (13): InvertedResidual(\n"}
+,{"stream_name":"stdout","time":4052.106521556,"data":"      (block): Sequential(\n"}
+,{"stream_name":"stdout","time":4052.106524977,"data":"        (0): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106528379,"data":"          (0): Conv2d(112, 672, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106531873,"data":"          (1): BatchNorm2d(672, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.10653538,"data":"          (2): Hardswish()\n"}
+,{"stream_name":"stdout","time":4052.10653889,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106561603,"data":"        (1): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106571687,"data":"          (0): Conv2d(672, 672, kernel_size=(5, 5), stride=(2, 2), padding=(2, 2), groups=672, bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106575421,"data":"          (1): BatchNorm2d(672, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.10657894,"data":"          (2): Hardswish()\n"}
+,{"stream_name":"stdout","time":4052.10658255,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106585785,"data":"        (2): ConcurrentSEBlock(\n"}
+,{"stream_name":"stdout","time":4052.106589183,"data":"          (conc_se_layers): ModuleList(\n"}
+,{"stream_name":"stdout","time":4052.106592586,"data":"            (0): SqueezeExcitation(\n"}
+,{"stream_name":"stdout","time":4052.106596169,"data":"              (fc1): Linear(in_features=672, out_features=168, bias=True)\n"}
+,{"stream_name":"stdout","time":4052.106599948,"data":"              (fc2): Linear(in_features=168, out_features=672, bias=True)\n"}
+,{"stream_name":"stdout","time":4052.106603468,"data":"              (activation): ReLU()\n"}
+,{"stream_name":"stdout","time":4052.106606756,"data":"              (scale_activation): Sigmoid()\n"}
+,{"stream_name":"stdout","time":4052.106610208,"data":"            )\n"}
+,{"stream_name":"stdout","time":4052.106613651,"data":"          )\n"}
+,{"stream_name":"stdout","time":4052.106617109,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106620333,"data":"        (3): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106623644,"data":"          (0): Conv2d(672, 160, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106627109,"data":"          (1): BatchNorm2d(160, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106630539,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106633777,"data":"      )\n"}
+,{"stream_name":"stdout","time":4052.106637054,"data":"    )\n"}
+,{"stream_name":"stdout","time":4052.10664016,"data":"    (14): InvertedResidual(\n"}
+,{"stream_name":"stdout","time":4052.106643594,"data":"      (block): Sequential(\n"}
+,{"stream_name":"stdout","time":4052.106646911,"data":"        (0): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.1066504,"data":"          (0): Conv2d(160, 960, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106653862,"data":"          (1): BatchNorm2d(960, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106657428,"data":"          (2): Hardswish()\n"}
+,{"stream_name":"stdout","time":4052.106660808,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106664032,"data":"        (1): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.1066675,"data":"          (0): Conv2d(960, 960, kernel_size=(5, 5), stride=(1, 1), padding=(2, 2), groups=960, bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106670998,"data":"          (1): BatchNorm2d(960, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106674403,"data":"          (2): Hardswish()\n"}
+,{"stream_name":"stdout","time":4052.10667786,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106681143,"data":"        (2): ConcurrentSEBlock(\n"}
+,{"stream_name":"stdout","time":4052.106684955,"data":"          (conc_se_layers): ModuleList(\n"}
+,{"stream_name":"stdout","time":4052.106688385,"data":"            (0): SqueezeExcitation(\n"}
+,{"stream_name":"stdout","time":4052.106691937,"data":"              (fc1): Linear(in_features=960, out_features=240, bias=True)\n"}
+,{"stream_name":"stdout","time":4052.106698008,"data":"              (fc2): Linear(in_features=240, out_features=960, bias=True)\n"}
+,{"stream_name":"stdout","time":4052.106701767,"data":"              (activation): ReLU()\n"}
+,{"stream_name":"stdout","time":4052.106705118,"data":"              (scale_activation): Sigmoid()\n"}
+,{"stream_name":"stdout","time":4052.10670858,"data":"            )\n"}
+,{"stream_name":"stdout","time":4052.106711922,"data":"          )\n"}
+,{"stream_name":"stdout","time":4052.106715325,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106718565,"data":"        (3): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106722035,"data":"          (0): Conv2d(960, 160, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106725554,"data":"          (1): BatchNorm2d(160, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106729177,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106732446,"data":"      )\n"}
+,{"stream_name":"stdout","time":4052.106735849,"data":"    )\n"}
+,{"stream_name":"stdout","time":4052.106739097,"data":"    (15): InvertedResidual(\n"}
+,{"stream_name":"stdout","time":4052.106742632,"data":"      (block): Sequential(\n"}
+,{"stream_name":"stdout","time":4052.106745959,"data":"        (0): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106749376,"data":"          (0): Conv2d(160, 960, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.1067528,"data":"          (1): BatchNorm2d(960, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106756415,"data":"          (2): Hardswish()\n"}
+,{"stream_name":"stdout","time":4052.106759751,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106763174,"data":"        (1): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106766811,"data":"          (0): Conv2d(960, 960, kernel_size=(5, 5), stride=(1, 1), padding=(2, 2), groups=960, bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106770492,"data":"          (1): BatchNorm2d(960, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106774,"data":"          (2): Hardswish()\n"}
+,{"stream_name":"stdout","time":4052.106777517,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.1067808,"data":"        (2): ConcurrentSEBlock(\n"}
+,{"stream_name":"stdout","time":4052.106784116,"data":"          (conc_se_layers): ModuleList(\n"}
+,{"stream_name":"stdout","time":4052.106787696,"data":"            (0): SqueezeExcitation(\n"}
+,{"stream_name":"stdout","time":4052.106791206,"data":"              (fc1): Linear(in_features=960, out_features=240, bias=True)\n"}
+,{"stream_name":"stdout","time":4052.106794616,"data":"              (fc2): Linear(in_features=240, out_features=960, bias=True)\n"}
+,{"stream_name":"stdout","time":4052.106798163,"data":"              (activation): ReLU()\n"}
+,{"stream_name":"stdout","time":4052.106801558,"data":"              (scale_activation): Sigmoid()\n"}
+,{"stream_name":"stdout","time":4052.106804902,"data":"            )\n"}
+,{"stream_name":"stdout","time":4052.106808184,"data":"          )\n"}
+,{"stream_name":"stdout","time":4052.106811642,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106814931,"data":"        (3): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106818446,"data":"          (0): Conv2d(960, 160, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106824584,"data":"          (1): BatchNorm2d(160, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106828191,"data":"        )\n"}
+,{"stream_name":"stdout","time":4052.106831575,"data":"      )\n"}
+,{"stream_name":"stdout","time":4052.106834843,"data":"    )\n"}
+,{"stream_name":"stdout","time":4052.106838309,"data":"    (16): ConvNormActivation(\n"}
+,{"stream_name":"stdout","time":4052.106841661,"data":"      (0): Conv2d(160, 960, kernel_size=(1, 1), stride=(1, 1), bias=False)\n"}
+,{"stream_name":"stdout","time":4052.106845087,"data":"      (1): BatchNorm2d(960, eps=0.001, momentum=0.01, affine=True, track_running_stats=True)\n"}
+,{"stream_name":"stdout","time":4052.106848739,"data":"      (2): Hardswish()\n"}
+,{"stream_name":"stdout","time":4052.106852088,"data":"    )\n"}
+,{"stream_name":"stdout","time":4052.10685543,"data":"  )\n"}
+,{"stream_name":"stdout","time":4052.106858717,"data":"  (classifier): Sequential(\n"}
+,{"stream_name":"stdout","time":4052.106862192,"data":"    (0): AdaptiveAvgPool2d(output_size=1)\n"}
+,{"stream_name":"stdout","time":4052.10686559,"data":"    (1): Flatten(start_dim=1, end_dim=-1)\n"}
+,{"stream_name":"stdout","time":4052.106868975,"data":"    (2): Linear(in_features=960, out_features=1280, bias=True)\n"}
+,{"stream_name":"stdout","time":4052.106872446,"data":"    (3): Hardswish()\n"}
+,{"stream_name":"stdout","time":4052.106875778,"data":"    (4): Dropout(p=0.2, inplace=True)\n"}
+,{"stream_name":"stdout","time":4052.10687917,"data":"    (5): Linear(in_features=1280, out_features=527, bias=True)\n"}
+,{"stream_name":"stdout","time":4052.106882611,"data":"  )\n"}
+,{"stream_name":"stdout","time":4052.123874042,"data":")\n"}
+,{"stream_name":"stdout","time":4052.123911866,"data":"Warning: FMAX is None setting to 15000 \n"}
+,{"stream_name":"stdout","time":4052.123915959,"data":"[probe_efficientat] Fitting 5 v1.1.2 fold probes...\n"}
+,{"stream_name":"stderr","time":4052.124919898,"data":"/tmp/MetaAST/scripts/zeroshot.py:128: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)\n"}
+,{"stream_name":"stderr","time":4052.12493759,"data":"  x = torch.stack([torch.as_tensor(w, dtype=torch.float32) for w in waves]).to(self.dev)\n"}
+,{"stream_name":"stderr","time":4052.521616216,"data":"/usr/local/lib/python3.13/dist-packages/torch/functional.py:681: UserWarning: stft with return_complex=False is deprecated. In a future pytorch release, stft will return complex tensors for all inputs, and return_complex=False will raise an error.\n"}
+,{"stream_name":"stderr","time":4052.52165773,"data":"Note: you can still call torch.view_as_real on the complex output to recover the old return format. (Triggered internally at /pytorch/aten/src/ATen/native/SpectralOps.cpp:874.)\n"}
+,{"stream_name":"stderr","time":4052.521662893,"data":"  return _VF.stft(  # type: ignore[attr-defined]\n"}
+,{"stream_name":"stderr","time":4052.539815391,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4052.539847211,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stdout","time":4133.17832818,"data":"Warning: FMAX is None setting to 15000 \n"}
+,{"stream_name":"stdout","time":4133.178393742,"data":"\n"}
+,{"stream_name":"stdout","time":4133.178414432,"data":"\n"}
+,{"stream_name":"stdout","time":4133.178418476,"data":" Loading PASST TRAINED ON AUDISET \n"}
+,{"stream_name":"stdout","time":4133.178422136,"data":"\n"}
+,{"stream_name":"stdout","time":4133.178425416,"data":"\n"}
+,{"stream_name":"stderr","time":4134.48040657,"data":"\r  0%|          | 0.00/329M [00:00\u003c?, ?B/s]\r  4%|▎         | 11.6M/329M [00:00\u003c00:03, 110MB/s]\r 14%|█▎        | 44.8M/329M [00:00\u003c00:01, 244MB/s]\r 21%|██▏       | 70.4M/329M [00:00\u003c00:01, 254MB/s]\r 29%|██▉       | 95.9M/329M [00:00\u003c00:00, 259MB/s]\r 37%|███▋      | 122M/329M [00:00\u003c00:00, 263MB/s] \r 45%|████▍     | 147M/329M [00:00\u003c00:00, 261MB/s]\r 53%|█████▎    | 173M/329M [00:00\u003c00:00, 266MB/s]\r 61%|██████    | 200M/329M [00:00\u003c00:00, 269MB/s]\r 69%|██████▊   | 225M/329M [00:00\u003c00:00, 268MB/s]\r 77%|███████▋  | 252M/329M [00:01\u003c00:00, 272MB/s]\r 85%|████████▍ | 279M/329M [00:01\u003c00:00, 275MB/s]\r 93%|█████████▎| 306M/329M [00:01\u003c00:00, 277MB/s]\r100%|██████████| 329M/329M [00:01\u003c00:00, 265MB/s]\n"}
+,{"stream_name":"stdout","time":4134.780654541,"data":"PaSST(\n"}
+,{"stream_name":"stdout","time":4134.780691889,"data":"  (patch_embed): PatchEmbed(\n"}
+,{"stream_name":"stdout","time":4134.780695623,"data":"    (proj): Conv2d(1, 768, kernel_size=(16, 16), stride=(10, 10))\n"}
+,{"stream_name":"stdout","time":4134.780698273,"data":"    (norm): Identity()\n"}
+,{"stream_name":"stdout","time":4134.780700665,"data":"  )\n"}
+,{"stream_name":"stdout","time":4134.780703213,"data":"  (pos_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.780706307,"data":"  (blocks): Sequential(\n"}
+,{"stream_name":"stdout","time":4134.780708755,"data":"    (0): Block(\n"}
+,{"stream_name":"stdout","time":4134.780711134,"data":"      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.78071365,"data":"      (attn): Attention(\n"}
+,{"stream_name":"stdout","time":4134.780715993,"data":"        (qkv): Linear(in_features=768, out_features=2304, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780718488,"data":"        (attn_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.780721001,"data":"        (proj): Linear(in_features=768, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780723413,"data":"        (proj_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.780725827,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.780728273,"data":"      (drop_path): Identity()\n"}
+,{"stream_name":"stdout","time":4134.780730649,"data":"      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.780733043,"data":"      (mlp): Mlp(\n"}
+,{"stream_name":"stdout","time":4134.780735428,"data":"        (fc1): Linear(in_features=768, out_features=3072, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780737844,"data":"        (act): GELU(approximate='none')\n"}
+,{"stream_name":"stdout","time":4134.780740192,"data":"        (fc2): Linear(in_features=3072, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780742583,"data":"        (drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.780744955,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.780747255,"data":"    )\n"}
+,{"stream_name":"stdout","time":4134.780749564,"data":"    (1): Block(\n"}
+,{"stream_name":"stdout","time":4134.780751949,"data":"      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.78076737,"data":"      (attn): Attention(\n"}
+,{"stream_name":"stdout","time":4134.78076988,"data":"        (qkv): Linear(in_features=768, out_features=2304, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780772265,"data":"        (attn_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.780774663,"data":"        (proj): Linear(in_features=768, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780777065,"data":"        (proj_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.780779461,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.780781767,"data":"      (drop_path): Identity()\n"}
+,{"stream_name":"stdout","time":4134.780784177,"data":"      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.780786574,"data":"      (mlp): Mlp(\n"}
+,{"stream_name":"stdout","time":4134.780788879,"data":"        (fc1): Linear(in_features=768, out_features=3072, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780791332,"data":"        (act): GELU(approximate='none')\n"}
+,{"stream_name":"stdout","time":4134.780793657,"data":"        (fc2): Linear(in_features=3072, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.78079614,"data":"        (drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.780798527,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.780800801,"data":"    )\n"}
+,{"stream_name":"stdout","time":4134.78080309,"data":"    (2): Block(\n"}
+,{"stream_name":"stdout","time":4134.780805455,"data":"      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.780807867,"data":"      (attn): Attention(\n"}
+,{"stream_name":"stdout","time":4134.780810189,"data":"        (qkv): Linear(in_features=768, out_features=2304, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780812579,"data":"        (attn_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.780814931,"data":"        (proj): Linear(in_features=768, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780817513,"data":"        (proj_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.7808199,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.780822173,"data":"      (drop_path): Identity()\n"}
+,{"stream_name":"stdout","time":4134.780825788,"data":"      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.780828255,"data":"      (mlp): Mlp(\n"}
+,{"stream_name":"stdout","time":4134.780830579,"data":"        (fc1): Linear(in_features=768, out_features=3072, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780832968,"data":"        (act): GELU(approximate='none')\n"}
+,{"stream_name":"stdout","time":4134.780835301,"data":"        (fc2): Linear(in_features=3072, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780837677,"data":"        (drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.780840048,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.780842326,"data":"    )\n"}
+,{"stream_name":"stdout","time":4134.780844651,"data":"    (3): Block(\n"}
+,{"stream_name":"stdout","time":4134.780846924,"data":"      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.78084932,"data":"      (attn): Attention(\n"}
+,{"stream_name":"stdout","time":4134.780851643,"data":"        (qkv): Linear(in_features=768, out_features=2304, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780859997,"data":"        (attn_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.780862506,"data":"        (proj): Linear(in_features=768, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780865018,"data":"        (proj_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.780867405,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.780869788,"data":"      (drop_path): Identity()\n"}
+,{"stream_name":"stdout","time":4134.780872123,"data":"      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.780874611,"data":"      (mlp): Mlp(\n"}
+,{"stream_name":"stdout","time":4134.780876989,"data":"        (fc1): Linear(in_features=768, out_features=3072, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780879396,"data":"        (act): GELU(approximate='none')\n"}
+,{"stream_name":"stdout","time":4134.780881754,"data":"        (fc2): Linear(in_features=3072, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780884163,"data":"        (drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.780886539,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.780888839,"data":"    )\n"}
+,{"stream_name":"stdout","time":4134.780891159,"data":"    (4): Block(\n"}
+,{"stream_name":"stdout","time":4134.780893443,"data":"      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.780895855,"data":"      (attn): Attention(\n"}
+,{"stream_name":"stdout","time":4134.780898178,"data":"        (qkv): Linear(in_features=768, out_features=2304, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.78090059,"data":"        (attn_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.780902971,"data":"        (proj): Linear(in_features=768, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780905367,"data":"        (proj_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.780907757,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.780910057,"data":"      (drop_path): Identity()\n"}
+,{"stream_name":"stdout","time":4134.780912789,"data":"      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.780915233,"data":"      (mlp): Mlp(\n"}
+,{"stream_name":"stdout","time":4134.780917545,"data":"        (fc1): Linear(in_features=768, out_features=3072, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.78091996,"data":"        (act): GELU(approximate='none')\n"}
+,{"stream_name":"stdout","time":4134.780922297,"data":"        (fc2): Linear(in_features=3072, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780924704,"data":"        (drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.780927089,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.780929384,"data":"    )\n"}
+,{"stream_name":"stdout","time":4134.780931709,"data":"    (5): Block(\n"}
+,{"stream_name":"stdout","time":4134.780934003,"data":"      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.780936496,"data":"      (attn): Attention(\n"}
+,{"stream_name":"stdout","time":4134.780938823,"data":"        (qkv): Linear(in_features=768, out_features=2304, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780941223,"data":"        (attn_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.780943599,"data":"        (proj): Linear(in_features=768, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780948207,"data":"        (proj_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.780950735,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.780953052,"data":"      (drop_path): Identity()\n"}
+,{"stream_name":"stdout","time":4134.780955379,"data":"      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.780957803,"data":"      (mlp): Mlp(\n"}
+,{"stream_name":"stdout","time":4134.780960103,"data":"        (fc1): Linear(in_features=768, out_features=3072, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780962488,"data":"        (act): GELU(approximate='none')\n"}
+,{"stream_name":"stdout","time":4134.780964845,"data":"        (fc2): Linear(in_features=3072, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780967244,"data":"        (drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.780969619,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.780971889,"data":"    )\n"}
+,{"stream_name":"stdout","time":4134.780974326,"data":"    (6): Block(\n"}
+,{"stream_name":"stdout","time":4134.780976613,"data":"      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.780979043,"data":"      (attn): Attention(\n"}
+,{"stream_name":"stdout","time":4134.780981347,"data":"        (qkv): Linear(in_features=768, out_features=2304, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780983753,"data":"        (attn_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.780986124,"data":"        (proj): Linear(in_features=768, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.780988525,"data":"        (proj_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.780990963,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.780993243,"data":"      (drop_path): Identity()\n"}
+,{"stream_name":"stdout","time":4134.780995572,"data":"      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.780997987,"data":"      (mlp): Mlp(\n"}
+,{"stream_name":"stdout","time":4134.781000298,"data":"        (fc1): Linear(in_features=768, out_features=3072, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781002696,"data":"        (act): GELU(approximate='none')\n"}
+,{"stream_name":"stdout","time":4134.781005039,"data":"        (fc2): Linear(in_features=3072, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781007793,"data":"        (drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.781010173,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.781012456,"data":"    )\n"}
+,{"stream_name":"stdout","time":4134.781014763,"data":"    (7): Block(\n"}
+,{"stream_name":"stdout","time":4134.781017053,"data":"      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.781019467,"data":"      (attn): Attention(\n"}
+,{"stream_name":"stdout","time":4134.781021772,"data":"        (qkv): Linear(in_features=768, out_features=2304, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781024174,"data":"        (attn_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.78102653,"data":"        (proj): Linear(in_features=768, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781028929,"data":"        (proj_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.781031305,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.78103388,"data":"      (drop_path): Identity()\n"}
+,{"stream_name":"stdout","time":4134.78107573,"data":"      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.781080668,"data":"      (mlp): Mlp(\n"}
+,{"stream_name":"stdout","time":4134.781087975,"data":"        (fc1): Linear(in_features=768, out_features=3072, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781090786,"data":"        (act): GELU(approximate='none')\n"}
+,{"stream_name":"stdout","time":4134.781093208,"data":"        (fc2): Linear(in_features=3072, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781095687,"data":"        (drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.781098063,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.781100421,"data":"    )\n"}
+,{"stream_name":"stdout","time":4134.781102703,"data":"    (8): Block(\n"}
+,{"stream_name":"stdout","time":4134.781104983,"data":"      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.781107485,"data":"      (attn): Attention(\n"}
+,{"stream_name":"stdout","time":4134.781109792,"data":"        (qkv): Linear(in_features=768, out_features=2304, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781112283,"data":"        (attn_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.781115384,"data":"        (proj): Linear(in_features=768, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781117867,"data":"        (proj_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.781120242,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.781122535,"data":"      (drop_path): Identity()\n"}
+,{"stream_name":"stdout","time":4134.781124854,"data":"      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.781127322,"data":"      (mlp): Mlp(\n"}
+,{"stream_name":"stdout","time":4134.781129612,"data":"        (fc1): Linear(in_features=768, out_features=3072, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781131999,"data":"        (act): GELU(approximate='none')\n"}
+,{"stream_name":"stdout","time":4134.781134409,"data":"        (fc2): Linear(in_features=3072, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781136863,"data":"        (drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.781139231,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.781141507,"data":"    )\n"}
+,{"stream_name":"stdout","time":4134.781143865,"data":"    (9): Block(\n"}
+,{"stream_name":"stdout","time":4134.781146228,"data":"      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.781148629,"data":"      (attn): Attention(\n"}
+,{"stream_name":"stdout","time":4134.781151011,"data":"        (qkv): Linear(in_features=768, out_features=2304, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781153393,"data":"        (attn_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.781155891,"data":"        (proj): Linear(in_features=768, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781158593,"data":"        (proj_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.78116096,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.781163249,"data":"      (drop_path): Identity()\n"}
+,{"stream_name":"stdout","time":4134.781165559,"data":"      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.781167955,"data":"      (mlp): Mlp(\n"}
+,{"stream_name":"stdout","time":4134.781170277,"data":"        (fc1): Linear(in_features=768, out_features=3072, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781175658,"data":"        (act): GELU(approximate='none')\n"}
+,{"stream_name":"stdout","time":4134.781178137,"data":"        (fc2): Linear(in_features=3072, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781180527,"data":"        (drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.7811829,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.781185177,"data":"    )\n"}
+,{"stream_name":"stdout","time":4134.781187471,"data":"    (10): Block(\n"}
+,{"stream_name":"stdout","time":4134.781189783,"data":"      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.781192209,"data":"      (attn): Attention(\n"}
+,{"stream_name":"stdout","time":4134.78119451,"data":"        (qkv): Linear(in_features=768, out_features=2304, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781196897,"data":"        (attn_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.781199268,"data":"        (proj): Linear(in_features=768, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781201671,"data":"        (proj_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.781204045,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.781206324,"data":"      (drop_path): Identity()\n"}
+,{"stream_name":"stdout","time":4134.781208639,"data":"      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.781211024,"data":"      (mlp): Mlp(\n"}
+,{"stream_name":"stdout","time":4134.781213342,"data":"        (fc1): Linear(in_features=768, out_features=3072, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781215737,"data":"        (act): GELU(approximate='none')\n"}
+,{"stream_name":"stdout","time":4134.781218214,"data":"        (fc2): Linear(in_features=3072, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781220614,"data":"        (drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.78122298,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.781225256,"data":"    )\n"}
+,{"stream_name":"stdout","time":4134.78122915,"data":"    (11): Block(\n"}
+,{"stream_name":"stdout","time":4134.781231525,"data":"      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.781234002,"data":"      (attn): Attention(\n"}
+,{"stream_name":"stdout","time":4134.781236641,"data":"        (qkv): Linear(in_features=768, out_features=2304, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781239158,"data":"        (attn_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.781241535,"data":"        (proj): Linear(in_features=768, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781243953,"data":"        (proj_drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.781246416,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.781248761,"data":"      (drop_path): Identity()\n"}
+,{"stream_name":"stdout","time":4134.781251081,"data":"      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.781253684,"data":"      (mlp): Mlp(\n"}
+,{"stream_name":"stdout","time":4134.781255974,"data":"        (fc1): Linear(in_features=768, out_features=3072, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781258368,"data":"        (act): GELU(approximate='none')\n"}
+,{"stream_name":"stdout","time":4134.781260718,"data":"        (fc2): Linear(in_features=3072, out_features=768, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781265237,"data":"        (drop): Dropout(p=0.0, inplace=False)\n"}
+,{"stream_name":"stdout","time":4134.781267736,"data":"      )\n"}
+,{"stream_name":"stdout","time":4134.781270032,"data":"    )\n"}
+,{"stream_name":"stdout","time":4134.781272378,"data":"  )\n"}
+,{"stream_name":"stdout","time":4134.781274692,"data":"  (norm): LayerNorm((768,), eps=1e-06, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.781277086,"data":"  (pre_logits): Identity()\n"}
+,{"stream_name":"stdout","time":4134.781279431,"data":"  (head): Sequential(\n"}
+,{"stream_name":"stdout","time":4134.781281797,"data":"    (0): LayerNorm((768,), eps=1e-05, elementwise_affine=True)\n"}
+,{"stream_name":"stdout","time":4134.781284202,"data":"    (1): Linear(in_features=768, out_features=527, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.781286624,"data":"  )\n"}
+,{"stream_name":"stdout","time":4134.781288958,"data":"  (head_dist): Linear(in_features=768, out_features=527, bias=True)\n"}
+,{"stream_name":"stdout","time":4134.869559058,"data":")\n"}
+,{"stream_name":"stdout","time":4134.869606952,"data":"[probe_passt] Fitting 5 v1.1.2 fold probes...\n"}
+,{"stream_name":"stderr","time":4134.907533324,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4134.907563556,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4134.908599187,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4134.908610069,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stdout","time":4818.114001964,"data":"x torch.Size([64, 1, 128, 500])\n"}
+,{"stream_name":"stdout","time":4818.114090894,"data":"self.norm(x) torch.Size([64, 768, 12, 49])\n"}
+,{"stream_name":"stdout","time":4818.114104158,"data":" patch_embed :  torch.Size([64, 768, 12, 49])\n"}
+,{"stream_name":"stdout","time":4818.114107556,"data":" self.time_new_pos_embed.shape torch.Size([1, 768, 1, 99])\n"}
+,{"stream_name":"stdout","time":4818.114110744,"data":" CUT time_new_pos_embed.shape torch.Size([1, 768, 1, 49])\n"}
+,{"stream_name":"stdout","time":4818.114113777,"data":" self.freq_new_pos_embed.shape torch.Size([1, 768, 12, 1])\n"}
+,{"stream_name":"stdout","time":4818.114116811,"data":"X flattened torch.Size([64, 588, 768])\n"}
+,{"stream_name":"stdout","time":4818.114119763,"data":" self.new_pos_embed.shape torch.Size([1, 2, 768])\n"}
+,{"stream_name":"stdout","time":4818.114131634,"data":" self.cls_tokens.shape torch.Size([64, 1, 768])\n"}
+,{"stream_name":"stdout","time":4818.114135465,"data":" self.dist_token.shape torch.Size([64, 1, 768])\n"}
+,{"stream_name":"stdout","time":4818.11415205,"data":" final sequence x torch.Size([64, 590, 768])\n"}
+,{"stream_name":"stdout","time":4818.114157202,"data":" after 12 atten blocks x torch.Size([64, 590, 768])\n"}
+,{"stream_name":"stdout","time":4818.114162714,"data":"forward_features torch.Size([64, 768])\n"}
+,{"stream_name":"stdout","time":4818.114167935,"data":"head torch.Size([64, 527])\n"}
+,{"stream_name":"stdout","time":4818.114172377,"data":"[snr_stream] Off-site traffic background windows (5_AUDIO first 30 min): 341\n"}
+,{"stream_name":"stdout","time":4818.48026429,"data":"[snr_stream] Held-out v1 aircraft crops: 99\n"}
+,{"stream_name":"stdout","time":4818.480568556,"data":"[snr_stream] Disjoint Part-A split: 68 pos + 272 neg (prior=0.200, 0 bg overlap out of 341)\n"}
+,{"stream_name":"stderr","time":4923.913476735,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4923.913530301,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4923.993032174,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4923.993096899,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4924.073356264,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4924.073395632,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4924.152827034,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4924.152864791,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4924.232835949,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4924.232889734,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4924.305184422,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4924.305220446,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4924.389189372,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4924.389226444,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4924.468134575,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4924.468187793,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4924.548986903,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4924.54901947,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4924.628535658,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4924.628588542,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4924.708769628,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4924.708839748,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4924.778794868,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4924.778853931,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4924.852131796,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4924.852167051,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4924.931413986,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4924.931462955,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4925.011297032,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4925.011334699,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4925.092301794,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4925.092336772,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4925.171943684,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4925.171981866,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4925.241572221,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4925.241611349,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4925.316703437,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4925.316741978,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4925.396662587,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4925.396698548,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4925.476846636,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4925.47688363,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4925.557333462,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4925.557383279,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4925.636987566,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4925.637022089,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4925.706186342,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4925.706240467,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4925.780242358,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4925.780276421,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4925.858838304,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4925.858873393,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4925.938846842,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4925.938882255,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4926.019419716,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4926.019452083,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4926.100293732,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4926.100341184,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4926.170430447,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4926.170465372,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4926.245937242,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4926.24597586,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4926.246464598,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4926.246474372,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4928.619130598,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4928.619175302,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4928.61966398,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4928.619679842,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4930.9887514,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4930.988826489,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4930.98937317,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4930.989390608,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4933.361896038,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4933.361938722,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4933.362498603,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4933.362522698,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4935.742826541,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4935.742863045,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4935.743469129,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4935.743491173,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4938.121450085,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4938.121493661,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4938.121974335,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4938.121991919,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4938.908412062,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4938.908451264,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4938.908942764,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4938.908959526,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4941.303368914,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4941.303435604,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4941.303888956,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4941.303895295,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4943.703589325,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4943.70363466,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4943.704084771,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4943.704094385,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4946.108812858,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4946.108850211,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4946.109374764,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4946.109384735,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4948.517860692,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4948.517902224,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4948.51848353,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4948.518505162,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4950.919768631,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4950.919806431,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4950.920348246,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4950.920373709,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4951.712055352,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4951.712093016,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4951.712652022,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4951.712680327,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4954.128314521,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4954.128349933,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4954.128874375,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4954.128880861,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4956.545200398,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4956.54525567,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4956.545826483,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4956.545838648,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4958.957206605,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4958.957246093,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4958.957759013,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4958.957782397,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4961.371292982,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4961.371331769,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4961.371874162,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4961.371900911,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4963.767160718,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4963.767197916,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4963.767629559,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4963.76763939,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4964.559919265,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4964.55995932,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4964.560472534,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4964.560496337,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4966.964862338,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4966.964902168,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4966.965452688,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4966.965475695,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4969.365369766,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4969.365417849,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4969.365990855,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4969.366008078,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4971.761133635,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4971.76117322,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4971.761578308,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4971.761585102,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4974.152654498,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4974.152691244,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4974.153228877,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4974.153239942,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4976.5385488,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4976.538602868,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4976.539058607,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4976.539070018,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4977.328608334,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4977.328646182,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4977.329379361,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4977.329404234,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4979.715957924,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4979.715991929,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4979.716494879,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4979.716517568,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4982.096157132,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4982.096193142,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4982.096665813,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4982.096672224,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4984.474376201,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4984.474415449,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4984.475242576,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4984.475269703,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4986.848201778,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4986.848262844,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4986.848711272,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4986.848718974,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":4989.205760879,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":4989.205804561,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":4989.206242345,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":4989.206253179,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stdout","time":4989.980123717,"data":"## Controlled Low-SNR Mixing Curve (Disjoint Held-out Aircraft + Off-Site Traffic, n=340, 20% Prior)\n"}
+,{"stream_name":"stdout","time":4989.980178661,"data":"\n"}
+,{"stream_name":"stdout","time":4989.980185298,"data":"| Model | SNR (dB) | AP % | ROC-AUC % | FNR@5%FPR % | Raw ECE % | EM ECE % | EM |err| pp | F1@EM % |\n"}
+,{"stream_name":"stdout","time":4989.980191324,"data":"|---|---:|---:|---:|---:|---:|---:|---:|---:|\n"}
+,{"stream_name":"stdout","time":4989.980196862,"data":"| cnn_16k_ckpt | +10 | 78.30 | 90.89 | 28.5 | 48.57 | 80.00 | 80.0 | 33.3 |\n"}
+,{"stream_name":"stdout","time":4989.980202385,"data":"| cnn_16k_ckpt | +5 | 68.13 | 87.99 | 41.5 | 47.72 | 80.00 | 80.0 | 33.3 |\n"}
+,{"stream_name":"stdout","time":4989.980207918,"data":"| cnn_16k_ckpt | +0 | 50.99 | 82.19 | 70.3 | 46.52 | 80.00 | 80.0 | 33.3 |\n"}
+,{"stream_name":"stdout","time":4989.980214138,"data":"| cnn_16k_ckpt | -5 | 35.99 | 73.64 | 85.3 | 45.61 | 80.00 | 80.0 | 33.3 |\n"}
+,{"stream_name":"stdout","time":4989.980218817,"data":"| cnn_16k_ckpt | -10 | 29.10 | 66.60 | 90.9 | 44.99 | 80.00 | 80.0 | 33.3 |\n"}
+,{"stream_name":"stdout","time":4989.980240493,"data":"| ast_ckpt | +10 | 95.95 | 97.94 | 7.1 | 8.90 | 5.19 | 3.8 | 88.1 |\n"}
+,{"stream_name":"stdout","time":4989.980246769,"data":"| ast_ckpt | +5 | 93.37 | 96.21 | 11.5 | 8.80 | 5.24 | 3.6 | 85.9 |\n"}
+,{"stream_name":"stdout","time":4989.980252296,"data":"| ast_ckpt | +0 | 86.39 | 92.35 | 21.5 | 8.08 | 6.84 | 6.0 | 74.8 |\n"}
+,{"stream_name":"stdout","time":4989.980258328,"data":"| ast_ckpt | -5 | 64.82 | 83.49 | 54.4 | 10.02 | 13.86 | 12.8 | 35.2 |\n"}
+,{"stream_name":"stdout","time":4989.980263628,"data":"| ast_ckpt | -10 | 38.58 | 67.68 | 79.1 | 14.29 | 18.16 | 16.0 | 10.6 |\n"}
+,{"stream_name":"stdout","time":4989.980268854,"data":"| probe_ast | +10 | 96.28 | 97.71 | 6.2 | 15.14 | 7.70 | 7.3 | 88.1 |\n"}
+,{"stream_name":"stdout","time":4989.980274137,"data":"| probe_ast | +5 | 93.85 | 95.71 | 10.9 | 14.81 | 7.35 | 6.0 | 85.8 |\n"}
+,{"stream_name":"stdout","time":4989.980280143,"data":"| probe_ast | +0 | 87.79 | 92.18 | 18.8 | 13.71 | 7.20 | 4.0 | 77.6 |\n"}
+,{"stream_name":"stdout","time":4989.980285043,"data":"| probe_ast | -5 | 64.41 | 82.83 | 57.4 | 10.40 | 13.78 | 11.6 | 27.8 |\n"}
+,{"stream_name":"stdout","time":4989.980290929,"data":"| probe_ast | -10 | 38.10 | 67.39 | 80.9 | 12.07 | 18.45 | 16.1 | 8.0 |\n"}
+,{"stream_name":"stdout","time":4989.980296597,"data":"| probe_efficientat | +10 | 91.12 | 95.67 | 12.9 | 14.60 | 9.42 | 8.2 | 80.0 |\n"}
+,{"stream_name":"stdout","time":4989.980318572,"data":"| probe_efficientat | +5 | 87.57 | 93.10 | 16.5 | 14.73 | 9.38 | 7.0 | 78.3 |\n"}
+,{"stream_name":"stdout","time":4989.980323322,"data":"| probe_efficientat | +0 | 77.47 | 89.66 | 29.7 | 14.18 | 7.16 | 3.6 | 72.9 |\n"}
+,{"stream_name":"stdout","time":4989.980329043,"data":"| probe_efficientat | -5 | 53.45 | 80.67 | 73.2 | 12.61 | 12.25 | 6.6 | 36.6 |\n"}
+,{"stream_name":"stdout","time":4989.980332863,"data":"| probe_efficientat | -10 | 33.58 | 66.15 | 87.9 | 15.47 | 17.52 | 12.4 | 14.7 |\n"}
+,{"stream_name":"stdout","time":4989.980337622,"data":"| probe_passt | +10 | 94.45 | 97.69 | 7.9 | 11.17 | 4.54 | 3.9 | 90.2 |\n"}
+,{"stream_name":"stdout","time":4989.980342322,"data":"| probe_passt | +5 | 90.83 | 95.38 | 10.9 | 10.70 | 4.25 | 2.2 | 88.3 |\n"}
+,{"stream_name":"stdout","time":4989.980346531,"data":"| probe_passt | +0 | 82.44 | 92.27 | 24.1 | 8.66 | 5.33 | 3.5 | 73.3 |\n"}
+,{"stream_name":"stdout","time":4989.980350613,"data":"| probe_passt | -5 | 58.52 | 81.61 | 60.3 | 7.01 | 15.12 | 14.5 | 22.0 |\n"}
+,{"stream_name":"stdout","time":4989.980357929,"data":"| probe_passt | -10 | 35.12 | 64.89 | 80.6 | 10.82 | 18.50 | 18.5 | 3.8 |\n"}
+,{"stream_name":"stdout","time":4992.314707753,"data":"[snr_stream] Unseen 3K (mic2/loc3-5) flyover events for additive semi-synthetic streams: 500\n"}
+,{"stream_name":"stderr","time":5260.209416838,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5260.209474658,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5260.289627018,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5260.289665428,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5260.370689286,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5260.370727218,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5260.45106721,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5260.451120277,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5260.532094271,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5260.532129586,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5260.613531577,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5260.613569884,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5260.695456268,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5260.695491856,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5260.776468803,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5260.776527559,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5260.857822489,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5260.857860078,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5260.938915695,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5260.938952281,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5261.021537211,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5261.021561433,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5261.092801969,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5261.092834855,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5261.269547604,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5261.269582002,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5261.348950601,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5261.348985334,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5261.429230918,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5261.429263955,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5261.508733401,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5261.508767359,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5261.588870574,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5261.588902339,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5261.669871688,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5261.669905017,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5261.750731601,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5261.750782493,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5261.831845171,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5261.831894175,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5261.912940233,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5261.912986632,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5261.993560059,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5261.993593918,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5262.07403164,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5262.074083575,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5262.143762347,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5262.14379786,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5262.290004579,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5262.290049181,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5262.369385598,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5262.36942042,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5262.44986657,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5262.449902116,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5262.530500902,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5262.530534865,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5262.610458522,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5262.61049612,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5262.690655939,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5262.690695286,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5262.770996094,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5262.771033535,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5262.851651793,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5262.851690121,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5262.931839405,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5262.931876747,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5263.011480903,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5263.011518035,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5263.091484669,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5263.091522705,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5263.160725511,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5263.160762514,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5263.307074822,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5263.307114919,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5263.387179808,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5263.387217458,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5263.468105455,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5263.468140644,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5263.547808772,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5263.54784732,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5263.62846622,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5263.628500043,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5263.708263162,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5263.708313987,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5263.788148496,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5263.788199662,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5263.868239112,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5263.868274549,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5263.948698282,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5263.948742901,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5264.029545207,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5264.029579819,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5264.109690412,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5264.109723958,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5264.178413967,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5264.178448598,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5264.325030793,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5264.32507874,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5264.405057395,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5264.405094102,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5264.487823989,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5264.487859197,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5264.568629636,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5264.568665089,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5264.650250949,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5264.650284218,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5264.731264905,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5264.731298537,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5264.812468971,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5264.812521423,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5264.893677361,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5264.893714863,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5264.974343358,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5264.974377459,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5265.054842382,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5265.054878177,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5265.135476059,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5265.135512588,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5265.204990015,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5265.205023633,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5265.35232869,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5265.352381241,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5265.432020619,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5265.432071399,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5265.512603146,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5265.512636389,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5265.592938274,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5265.592972279,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5265.671911218,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5265.671945459,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5265.751577457,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5265.751632857,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5265.831103777,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5265.831139429,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5265.910596619,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5265.910630958,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5265.989985812,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5265.990020973,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5266.070500058,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5266.070537401,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5266.149910511,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5266.149944039,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5266.21851134,"data":"/tmp/EfficientAT/models/preprocess.py:56: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5266.218541937,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5266.358171128,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5266.358207465,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5266.358704404,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5266.358720965,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5268.761195641,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5268.761230271,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5268.761643184,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5268.761649356,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5271.161716759,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5271.161789546,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5271.162237289,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5271.162260124,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5273.563028647,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5273.563081818,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5273.563612731,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5273.563638548,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5275.970489454,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5275.970534974,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5275.971029631,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5275.97107896,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5278.365684367,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5278.36572103,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5278.366260707,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5278.366272874,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5280.755736036,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5280.75576854,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5280.756249299,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5280.756260016,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5283.15533825,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5283.155373311,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5283.155871699,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5283.155897697,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5285.554813488,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5285.554851819,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5285.555387758,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5285.555399091,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5287.950400122,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5287.950440335,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5287.950903492,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5287.950910286,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5290.347834112,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5290.347877921,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5290.348429569,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5290.348453555,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5292.723992049,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5292.724045465,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5292.724435254,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5292.724445067,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5293.445153599,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5293.445191706,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5293.445709831,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5293.44572107,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5295.834128466,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5295.834162744,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5295.834570611,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5295.834577902,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5298.219755167,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5298.219883734,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5298.220466471,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5298.220507194,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5300.595103166,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5300.595140964,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5300.595604744,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5300.595618681,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5302.973855806,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5302.973891295,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5302.97443267,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5302.97446998,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5305.350775173,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5305.350815252,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5305.35142115,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5305.35144581,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5307.724791105,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5307.724839937,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5307.724843667,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5307.724847042,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5310.098853956,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5310.098894969,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5310.099411444,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5310.099433444,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5312.467701621,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5312.467744903,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5312.468324953,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5312.468348832,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5314.837924737,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5314.83796377,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5314.838523986,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5314.838546382,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5317.208125243,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5317.208161566,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5317.208596471,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5317.208602479,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5319.570941423,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5319.570982896,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5319.571485373,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5319.571509266,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5320.286863941,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5320.286902555,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5320.287495114,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5320.287519146,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5322.666373787,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5322.666418062,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5322.666879199,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5322.666897613,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5325.040520678,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5325.040578513,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5325.041094764,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5325.041118115,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5327.41957468,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5327.41963302,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5327.420110134,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5327.420135309,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5329.799321672,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5329.799361501,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5329.799940104,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5329.799981711,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5332.184223779,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5332.184269284,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5332.184787128,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5332.184803882,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5334.564182677,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5334.564220029,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5334.564743385,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5334.564760509,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5336.95117982,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5336.95121743,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5336.951723192,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5336.951740127,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5339.341069814,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5339.341114368,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5339.341669832,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5339.341687902,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5341.729204242,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5341.729243905,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5341.729701337,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5341.729718628,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5344.118935768,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5344.118971765,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5344.119485364,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5344.11949629,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5346.497437748,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5346.497481748,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5346.497912178,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5346.497928083,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5347.213922071,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5347.213956659,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5347.214423739,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5347.214435056,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5349.611870227,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5349.611907304,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5349.612401918,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5349.612411665,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5352.001506409,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5352.001558981,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5352.002107533,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5352.002139912,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5354.391138096,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5354.391196216,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5354.391646599,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5354.39167121,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5356.781456891,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5356.781496234,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5356.78192782,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5356.781936059,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5359.171146884,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5359.171193642,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5359.171734463,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5359.17177094,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5361.567642285,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5361.567677318,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5361.568100804,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5361.568112605,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5363.969839298,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5363.969880754,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5363.970496082,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5363.970521616,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5366.366613674,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5366.366657603,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5366.36716993,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5366.367193381,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5368.759331272,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5368.7593712,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5368.759909884,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5368.759925784,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5371.154412975,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5371.15444718,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5371.154910919,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5371.154926642,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5373.530435847,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5373.53047563,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5373.530873119,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5373.530880132,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5374.25013938,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5374.250176301,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5374.25065276,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5374.250670646,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5376.650656101,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5376.650713435,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5376.651148456,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5376.651185097,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5379.037125837,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5379.037167078,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5379.03771632,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5379.03772627,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5381.428346143,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5381.428386462,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5381.428881427,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5381.428888852,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5383.81302458,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5383.813084844,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5383.813586745,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5383.813602089,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5386.199431211,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5386.199467899,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5386.199891049,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5386.199906112,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5388.586336137,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5388.586379446,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5388.586889967,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5388.586899597,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5390.96129926,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5390.961333361,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5390.961771236,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5390.96177892,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5393.346498776,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5393.346538436,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5393.347161897,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5393.347920493,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5395.733311273,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5395.733347168,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5395.73387854,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5395.733887277,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5398.117321483,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5398.117360257,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5398.117837625,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5398.117859043,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5400.48756557,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5400.487610153,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5400.488100964,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5400.488125413,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5401.204833222,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5401.204896231,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5401.205340143,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5401.205353329,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5403.5824628,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5403.582500966,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5403.582982056,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5403.582989432,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5405.964349417,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5405.964392952,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5405.965022863,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5405.965053202,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5408.349067841,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5408.349111895,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5408.349616521,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5408.349624242,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5410.738958147,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5410.738997836,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5410.739542765,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5410.739553861,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5413.124789663,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5413.124827601,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5413.125347789,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5413.125371017,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5415.504134279,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5415.504173117,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5415.504634318,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5415.504651694,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5417.882960058,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5417.883000432,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5417.883610952,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5417.883653182,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5420.264251427,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5420.264292677,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5420.264745344,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5420.26475469,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5422.649134181,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5422.649172367,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5422.64942909,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5422.649439232,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5425.033936973,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5425.03397809,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5425.034579099,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5425.034621239,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stderr","time":5427.399108427,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.\n"}
+,{"stream_name":"stderr","time":5427.399148416,"data":"  with torch.cuda.amp.autocast(enabled=False):\n"}
+,{"stream_name":"stderr","time":5427.399697693,"data":"/usr/local/lib/python3.13/dist-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*500) doesn't match model (128*998).\n"}
+,{"stream_name":"stderr","time":5427.39971615,"data":"  warnings.warn(f\"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).\")\n"}
+,{"stream_name":"stdout","time":5428.113490131,"data":"## Semi-Synthetic Continuous 1-h Streams (Unseen 3K PDM mic 2 / loc 3–5 Flyovers Overlaid +6 dB Peak on Uninterrupted Traffic)\n"}
+,{"stream_name":"stdout","time":5428.113551335,"data":"\n"}
+,{"stream_name":"stdout","time":5428.113556148,"data":"| Model | Prior | Raw AP % | HMM-6 AP % | Raw ECE % | EM |err| pp | FA/h (0.5 → EM → HMM) | F1 (0.5 / EM / HMM) % |\n"}
+,{"stream_name":"stdout","time":5428.113560371,"data":"|---|---|---:|---:|---:|---:|---|---|\n"}
+,{"stream_name":"stdout","time":5428.113564107,"data":"| cnn_16k_ckpt | prior10 | 13.37 | 12.61 | 54.21 | 90.2 | 582.1 → 649.7 → 649.7 | 15.6 / 17.8 / 17.8 |\n"}
+,{"stream_name":"stdout","time":5428.113568041,"data":"| cnn_16k_ckpt | prior20 | 19.20 | 18.89 | 45.46 | 79.8 | 520.0 → 574.3 → 574.3 | 28.2 / 33.7 / 33.7 |\n"}
+,{"stream_name":"stdout","time":5428.113572069,"data":"| ast_ckpt | prior10 | 59.83 | 72.48 | 10.83 | 5.2 | 64.5 → 19.3 → 21.4 | 48.7 / 49.8 / 61.4 |\n"}
+,{"stream_name":"stdout","time":5428.113579607,"data":"| ast_ckpt | prior20 | 63.02 | 73.50 | 11.67 | 9.9 | 58.9 → 22.0 → 22.1 | 54.1 / 46.6 / 57.7 |\n"}
+,{"stream_name":"stdout","time":5428.113582459,"data":"| probe_ast | prior10 | 60.42 | 74.67 | 16.66 | 4.5 | 78.5 → 19.2 → 16.2 | 46.4 / 49.6 / 64.6 |\n"}
+,{"stream_name":"stdout","time":5428.113585002,"data":"| probe_ast | prior20 | 61.51 | 75.06 | 13.00 | 8.6 | 71.4 → 21.7 → 19.0 | 53.9 / 43.9 / 60.9 |\n"}
+,{"stream_name":"stdout","time":5428.113587878,"data":"| probe_efficientat | prior10 | 45.96 | 58.40 | 16.51 | 2.6 | 90.8 → 36.9 → 39.2 | 40.4 / 42.9 / 52.9 |\n"}
+,{"stream_name":"stdout","time":5428.113590409,"data":"| probe_efficientat | prior20 | 50.47 | 60.67 | 15.12 | 5.9 | 82.2 → 38.3 → 39.1 | 47.4 / 41.4 / 50.6 |\n"}
+,{"stream_name":"stdout","time":5428.113592999,"data":"| probe_passt | prior10 | 55.58 | 74.59 | 11.31 | 4.0 | 45.6 → 7.3 → 5.1 | 51.2 / 48.6 / 65.0 |\n"}
+,{"stream_name":"stdout","time":5428.113595568,"data":"| probe_passt | prior20 | 62.11 | 78.73 | 7.63 | 11.1 | 40.9 → 9.1 → 6.5 | 56.8 / 41.5 / 58.9 |\n"}
+,{"stream_name":"stdout","time":5430.526929014,"data":"\n"}
+,{"stream_name":"stdout","time":5430.526970185,"data":"[BLOCK A COMPLETE] cnn_16k_fair_v2 + q1_snr_v2 finished cleanly!\n"}
+,{"stream_name":"stderr","time":5432.929817927,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":5432.929851773,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":5433.209966671,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":5433.209997911,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":5434.067964173,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":5435.175511608,"data":"[NbConvertApp] Writing 285622 bytes to __results__.html\n"}
+]

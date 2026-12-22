@@ -1,0 +1,37 @@
+{
+  "name": "q1_snr_v2",
+  "run_id": "2026-12-22_1258_q1_snr_v2",
+  "note": "Plan v4 controlled disjoint low-SNR curve (+10..-10 dB) and additive +6 dB semi-synthetic streams via Kaggle maruf99khan/metaast-q1-block-a",
+  "command": "",
+  "started_utc": "2026-12-22T12:58:24+00:00",
+  "env": {
+    "commit": "253b87e",
+    "branch": "paper/plan-b-confirmatory",
+    "dirty_files": [
+      "paper/main.tex",
+      "docs/CHATGPT_PROJECT_BRIEF.md",
+      "paper_journal/"
+    ],
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_count": 8,
+    "kaggle": false,
+    "torch": "2.15.0+cpu",
+    "cuda": false,
+    "gpus": [],
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.10.0",
+      "librosa": "1.0.1",
+      "torchaudio": "2.11.1",
+      "transformers": "5.27.1",
+      "scipy": "1.18.1"
+    }
+  },
+  "collected": {
+    "github": 4,
+    "already_kept": 0,
+    "kaggle_output_only": 0
+  }
+}
