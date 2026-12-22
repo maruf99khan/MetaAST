@@ -2,6 +2,31 @@
 
 Update every week: what ran, what is next, open problems.
 
+## 2026-12-22 (latest): Zero-tolerance pre-flight gate PASSED (`VERDICT: pass`, 53/53 tests) — ready for modular final Kaggle blocks
+Branch `paper/plan-b-confirmatory` (keeping `main` `1d9f4a0` untouched for course submission).
+
+Completed & verified:
+- **Notebook 2 (15/15 jobs pushed, `95afdf7`; weights saved as `metaast-planb-weights`):**
+  - Closed **Audit F-06** (1,000-perm shuffle on AST-512 fold 1): `real_auc = 0.9401`, `perm_mean = 0.4946 ± 0.1985`, `47.8% > 0.5`, **`p = 0.001`**.
+  - Closed **Audit F-08 + CNN `st_prior=0.5`** (`85d958c`, 5 folds): CNN Stage-3 `87.38% -> 86.72%` (`-0.66 pp`, 2/5 folds), `last_epoch` CNN `92.67%` (vs AST `96.15%`).
+  - **AeroSonicDB 3K confirmatory (7,573 post-v1 clips, pretrained models valid):** Fine-tuned AST keeps `99.82%` Clip AP on unseen PDM `mic 2` (`n=1,541`) yet drifts to `8.06 ± 5.00%` Raw ECE (`11.8 pp` EM err, `24.3%` EM FPR), whereas frozen PaSST (`2.61%` ECE, `3.0 pp`, `99.66%` AP) and 5M EfficientAT (`5.32%` ECE, `5.1 pp`, `98.78%` AP) hold calibration.
+- **Valid Notebook 3A & 3B results already pushed (`1ac307f`, `f8f2159`, `6e4cb02`, `05bcb07`):**
+  - `q1_3a_bench` (`1ac307f`): EfficientAT `mn10_as` (4.88M, 19.5 MB) = **`32.9 ms` CPU 1-thread (`RTF 0.0066`, 32× faster than AST, 43× faster than PaSST)**, `8.7 ms` GPU; AST FP16 max prob delta `0.00041`.
+  - `q1_3a_cnn_sr_check` (`f8f2159`): Q8 control proved `22.05->16->22.05 kHz` drops 22.05 kHz CNN AP `-10.51 pp` (`87.38% -> 76.87%`) -> superseded on 16 kHz suites by `cnn_16k_fair`.
+  - `q1_3a_external_v2` (`6e4cb02`): ESC-50 & UrbanSound8K establish an honest **boundary condition** (v1 airport models get 32–43% US8K FPR and 28–31% ESC-50 raw ECE; AudioSet zero-shot heads dominate global ESC-50 at `0.46–0.81%` Raw ECE).
+  - `q1_3b_temp_scale_ast` (`05bcb07`): Balanced-NLL source Temp Scaling (`T=1.539`) worsens `mic 2` (`8.06 -> 10.66%` Raw ECE, `11.8 -> 16.0 pp` EM err).
+- **Zero-Tolerance Pre-Flight Hardening (Decision 29):**
+  - Fixed ALL 5 Critical + 1 High + 6 Medium + Low bugs across `scripts/record.py`, `scripts/eval_q1_3a.py`, `scripts/train_q1_3b.py` (LP-FT checkpoint lock & BN freeze, PaSST FP32-mel/FP16-ViT + 1-fold GPU swap + 5-s patchout scaling, EfficientAT clean `freqm=0, timem=0` + `bs=16, ep=25`, `cnn_16k_fair` 5-s crop framing + `last_epoch`, DC-removed linear+log audible PSD, disjoint SNR split + uniform-scaled additive `+6 dB` streams, zero-shot EM guard, strict regex fold parsing, FP32 BN/norm checkpoint preservation, `record.py` push exit propagation, and 60-s real-GPU `--smoke_test` at production batch sizes).
+  - **Verification:** **53/53** CPU pytest tests passed + independent adversarial `reviewer` (`pro`) returned **`VERDICT: pass`** (0 Critical / 0 High / 0 Medium).
+
+Next step (4 small modular Kaggle blocks, ~2.5 h total on T4 x2):
+1. Cell 0 (~90 s): Setup + 60-s real-GPU `--smoke_test` pre-flight gate.
+2. Block A (~20 min): `q1_psd_v2` + `q1_3b_cnn_16k_fair_v2` + `q1_snr_v2`.
+3. Block B (~35 min): `q1_3b_ft_efficientat_v2` + `q1_3b_ft_efficientat_mictilt_v2`.
+4. Block C (~45 min): `q1_3b_ft_ast_mictilt_v2`.
+5. Block D (~45 min): `q1_3b_ft_passt_v2`.
+6. Final manuscript update (`paper_journal/`), vector figure regeneration, final `reviewer` + `qa` gate, Overleaf PDF compile, tag `applied-acoustics-v1`, rotate GitHub PAT.
+
 ## 2026-12-22: Plan B publication upgrade kickoff (DECISIONS 26)
 Branch `paper/plan-b-confirmatory` (from `main` `1d9f4a0`, after merging PR #54).
 

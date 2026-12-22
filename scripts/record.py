@@ -114,7 +114,7 @@ def environment() -> dict:
         env["gpus"] = [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())]
     except Exception:
         env["torch"], env["cuda"], env["gpus"] = None, False, []
-    for pkg in ("numpy", "pandas", "scikit-learn", "librosa", "torchaudio", "transformers", "scipy"):
+    for pkg in ("numpy", "pandas", "scikit-learn", "librosa", "torchaudio", "transformers", "scipy", "hear21passt"):
         try:
             from importlib.metadata import version
             env.setdefault("packages", {})[pkg] = version(pkg)
@@ -236,7 +236,9 @@ def cmd_run(a) -> int:
                 ended_utc=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))
     finish(run_id, d, meta, a.collect, a.max_mb)
     if a.push:
-        cmd_push(a)
+        push_rc = cmd_push(a)
+        if code == 0 and push_rc != 0:
+            return push_rc
     return code
 
 
@@ -248,7 +250,7 @@ def cmd_collect(a) -> int:
         shutil.copy2(a.log, d / "log.txt")
     finish(run_id, d, meta, a.collect, a.max_mb)
     if a.push:
-        cmd_push(a)
+        return cmd_push(a)
     return 0
 
 

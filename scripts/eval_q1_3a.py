@@ -21,6 +21,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import sys
 import time
 import urllib.request
@@ -84,41 +85,95 @@ def mix_at_snr(signal: np.ndarray, noise: np.ndarray, snr_db: float) -> np.ndarr
     return mixed.astype(np.float32)
 
 
+def parse_fold_checkpoints(pattern: str) -> list[tuple[int, str]]:
+    """Resolve a 5-fold checkpoint glob strictly by unique fold token `_f1_`..`_f5_` (never lexicographic sort)."""
+    if not pattern:
+        raise ValueError("Checkpoint glob pattern must be non-empty")
+    paths = sorted(glob.glob(pattern))
+    if len(paths) != 5:
+        raise AssertionError(f"Expected 5 checkpoints matching {pattern!r}, got {len(paths)}")
+    by_fold: dict[int, str] = {}
+    for p in paths:
+        matches = re.findall(r"(?:^|[_-])f([1-5])(?=[_.-]|$)", Path(p).name)
+        if len(matches) != 1:
+            raise ValueError(f"Expected exactly one fold token (f1..f5) in filename, got {matches!r}: {p}")
+        fi = int(matches[0])
+        if fi in by_fold:
+            raise ValueError(f"Duplicate checkpoint for fold {fi}: {by_fold[fi]} and {p}")
+        by_fold[fi] = p
+    if set(by_fold.keys()) != {1, 2, 3, 4, 5}:
+        raise ValueError(f"Incomplete fold set {sorted(by_fold.keys())} for pattern {pattern!r}")
+    return [(fi, by_fold[fi]) for fi in range(1, 6)]
+
+
+def welch_psd_audible(arr: np.ndarray, sr: int = SR, nperseg: int = 1024,
+                      f_low: float = 60.0, f_high: float = 7500.0) -> tuple[np.ndarray, np.ndarray, dict]:
+    """Return (freqs_hz, psd_db_audible_norm, clip_stats) with DC removed and power normalized over [f_low, f_high].
+
+    Each clip's Welch PSD is divided by its integrated power in [60, 7500] Hz so that the linear audible-band
+    power sums strictly to 1.0 per clip (removing both gain and DC/sub-60 Hz electrical rumble bias).
+    """
+    x = np.asarray(arr, dtype=np.float64).reshape(-1)
+    dc_abs = float(abs(np.mean(x))) if len(x) else 0.0
+    x_ac = x - (float(np.mean(x)) if len(x) else 0.0)
+    f, pxx = welch(x_ac, fs=sr, nperseg=min(nperseg, max(16, len(x_ac))), detrend="constant")
+    aud_mask = (f >= f_low) & (f <= f_high)
+    ac_mask = f > 0.0
+    sub_mask = (f > 0.0) & (f < f_low)
+    tot_ac = float(np.sum(pxx[ac_mask])) + 1e-30
+    tot_aud = float(np.sum(pxx[aud_mask])) + 1e-30
+    pxx_norm = pxx / tot_aud
+    psd_db = 10.0 * np.log10(np.maximum(pxx_norm, 1e-15))
+    b_low = float(np.sum(pxx_norm[(f >= f_low) & (f < 500.0)]))
+    b_mid = float(np.sum(pxx_norm[(f >= 500.0) & (f < 2000.0)]))
+    b_high = float(np.sum(pxx_norm[(f >= 2000.0) & (f <= f_high)]))
+    clip_stats = {
+        "band_60_500hz": b_low,
+        "band_500_2000hz": b_mid,
+        "band_2000_7500hz": b_high,
+        "sub60_ac_share": float(np.sum(pxx[sub_mask]) / tot_ac),
+        "dc_offset_abs": dc_abs,
+    }
+    return f, psd_db, clip_stats
+
+
 def welch_psd_db(arr: np.ndarray, sr: int = SR, nperseg: int = 1024) -> tuple[np.ndarray, np.ndarray]:
-    """Return (freqs_hz, psd_db) with unit-RMS normalization so spectral shape/tilt is isolated from gain."""
-    x = np.asarray(arr, dtype=np.float64)
-    rms = float(np.sqrt(np.mean(x ** 2)))
-    if rms > 1e-9:
-        x = x / rms
-    f, pxx = welch(x, fs=sr, nperseg=min(nperseg, len(x)))
-    return f, 10.0 * np.log10(np.maximum(pxx, 1e-15))
+    """Return (freqs_hz, psd_db) with DC removed and power normalized over the audible 60-7500 Hz band."""
+    f, psd_db, _ = welch_psd_audible(arr, sr=sr, nperseg=nperseg)
+    return f, psd_db
 
 
-def spectral_shape_stats(freqs: np.ndarray, psd_db_mean: np.ndarray) -> dict:
-    """Compute band-energy shares (linear power) and spectral tilt (dB/octave across 125-4000 Hz)."""
+def spectral_shape_stats(freqs: np.ndarray, psd_db_mean: np.ndarray,
+                         f_low: float = 60.0, f_high: float = 7500.0) -> dict:
+    """Compute audible-band energy shares (linear power, 60-7500 Hz) and spectral tilt (dB/octave, 125-4000 Hz)."""
     p_lin = 10.0 ** (psd_db_mean / 10.0)
-    tot = float(np.sum(p_lin)) + 1e-15
-    b_low = float(np.sum(p_lin[freqs < 500.0]) / tot)
+    aud = (freqs >= f_low) & (freqs <= f_high)
+    tot = float(np.sum(p_lin[aud])) + 1e-15
+    b_low = float(np.sum(p_lin[(freqs >= f_low) & (freqs < 500.0)]) / tot)
     b_mid = float(np.sum(p_lin[(freqs >= 500.0) & (freqs < 2000.0)]) / tot)
-    b_high = float(np.sum(p_lin[freqs >= 2000.0]) / tot)
+    b_high = float(np.sum(p_lin[(freqs >= 2000.0) & (freqs <= f_high)]) / tot)
     mask = (freqs >= 125.0) & (freqs <= 4000.0)
     octaves = np.log2(freqs[mask] / 125.0)
     slope = float(np.polyfit(octaves, psd_db_mean[mask], 1)[0]) if mask.sum() >= 2 else float("nan")
     return {
+        "band_60_500hz": b_low,
         "band_lt500hz": b_low,
         "band_500_2000hz": b_mid,
+        "band_2000_7500hz": b_high,
         "band_ge2000hz": b_high,
         "tilt_db_per_octave_125_4000hz": slope,
     }
 
 
 def binary_eval_metrics(y: np.ndarray, p: np.ndarray, categories: np.ndarray | None = None,
-                        prior_src: float = adapt.SOURCE_PRIOR) -> dict:
-    """Compute discrimination, calibration, and frozen Stage-1 EM metrics on binary 5-s windows."""
+                        prior_src: float = adapt.SOURCE_PRIOR, is_zeroshot: bool = False) -> dict:
+    """Compute discrimination, calibration, and (for source-trained models) frozen Stage-1 EM metrics.
+
+    When ``is_zeroshot=True``, Stage-1 EM with ``prior_src=0.5`` is skipped because pretrained AudioSet
+    heads reflect the AudioSet class prior (~1%), not a 50/50 balanced binary source prior.
+    """
     y = np.asarray(y, dtype=int)
     p = np.clip(np.asarray(p, dtype=float), 1e-6, 1.0 - 1e-6)
-    thr_em, pi_em = adapt.em_prior(p, prior_src=prior_src)
-    p_em = calibration.shift_prior(p, prior_src, pi_em)
     true_share = float(y.mean())
 
     def op(thr: float):
@@ -136,31 +191,57 @@ def binary_eval_metrics(y: np.ndarray, p: np.ndarray, categories: np.ndarray | N
         "n": int(len(y)),
         "n_pos": int(y.sum()),
         "true_share": true_share,
+        "is_zeroshot": bool(is_zeroshot),
         "ap": float(average_precision_score(y, p)),
         "roc_auc": float(roc_auc_score(y, p)),
         "fnr_at_5fpr": float(metrics.fnr_at_fpr(y, p, 0.05)),
         "raw_ece": calibration.ece(y, p),
-        "em_ece": calibration.ece(y, p_em),
         "raw_brier": calibration.brier(y, p),
-        "em_brier": calibration.brier(y, p_em),
-        "em_share_est": float(pi_em),
-        "em_share_abs_err": abs(float(pi_em) - true_share),
-        "em_thr": float(thr_em),
         "op_05": op(0.5),
-        "op_em": op(thr_em),
     }
+    if is_zeroshot:
+        res.update({
+            "em_ece": None,
+            "em_brier": None,
+            "em_share_est": None,
+            "em_share_abs_err": None,
+            "em_thr": None,
+            "op_em": None,
+            "em_skipped_reason": "zeroshot_audioset_prior_not_05",
+        })
+        thr_em = None
+    else:
+        thr_em, pi_em = adapt.em_prior(p, prior_src=prior_src)
+        p_em = calibration.shift_prior(p, prior_src, pi_em)
+        res.update({
+            "em_ece": calibration.ece(y, p_em),
+            "em_brier": calibration.brier(y, p_em),
+            "em_share_est": float(pi_em),
+            "em_share_abs_err": abs(float(pi_em) - true_share),
+            "em_thr": float(thr_em),
+            "op_em": op(thr_em),
+        })
+
     if categories is not None:
         cats = np.asarray(categories)
         neg_mask = y == 0
-        df_c = pd.DataFrame({"cat": cats[neg_mask], "p": p[neg_mask],
-                             "fa_05": (p[neg_mask] >= 0.5).astype(float),
-                             "fa_em": (p[neg_mask] >= thr_em).astype(float)})
-        top = (df_c.groupby("cat")[["fa_05", "fa_em", "p"]].mean()
-               .sort_values("fa_05", ascending=False).head(8))
-        res["top_distractors"] = {
-            str(k): {"fpr_05": float(v["fa_05"]), "fpr_em": float(v["fa_em"]), "mean_p": float(v["p"])}
-            for k, v in top.iterrows()
+        df_c = pd.DataFrame({
+            "cat": cats[neg_mask],
+            "p": p[neg_mask],
+            "fa_05": (p[neg_mask] >= 0.5).astype(float),
+            "fa_em": (p[neg_mask] >= thr_em).astype(float) if thr_em is not None else np.nan,
+        })
+        grouped = df_c.groupby("cat")[["fa_05", "fa_em", "p"]].mean().sort_values("fa_05", ascending=False)
+        all_d = {
+            str(k): {
+                "fpr_05": float(v["fa_05"]),
+                "fpr_em": (None if thr_em is None else float(v["fa_em"])),
+                "mean_p": float(v["p"]),
+            }
+            for k, v in grouped.iterrows()
         }
+        res["all_distractors"] = all_d
+        res["top_distractors"] = dict(list(all_d.items())[:8])
     return res
 
 
@@ -192,9 +273,35 @@ def negative_only_metrics(p: np.ndarray, categories: np.ndarray) -> dict:
     }
 
 
+def split_disjoint_bg_for_snr(n_bg: int, n_pos: int, neg_per_pos: int = 4,
+                              seed: int = 42) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Deterministically partition background windows with ZERO replacement and ZERO overlap.
+
+    Returns (pos_clip_idx, pos_noise_bg_idx, neg_bg_idx) such that:
+      - pos_noise_bg_idx and neg_bg_idx are strictly disjoint sets of unique background indices,
+      - len(neg_bg_idx) == neg_per_pos * len(pos_clip_idx) (exact 1/(1+neg_per_pos) prior, e.g. 20%).
+    """
+    max_pos = min(int(n_pos), int(n_bg) // (1 + int(neg_per_pos)))
+    if max_pos < 1:
+        raise ValueError(f"Insufficient background windows ({n_bg}) for disjoint 1:{neg_per_pos} split")
+    rng = np.random.default_rng(seed)
+    pos_clip_idx = rng.permutation(n_pos)[:max_pos]
+    bg_perm = rng.permutation(n_bg)
+    pos_noise_idx = bg_perm[:max_pos]
+    neg_bg_idx = bg_perm[max_pos:max_pos * (1 + neg_per_pos)]
+    return pos_clip_idx, pos_noise_idx, neg_bg_idx
+
+
 def build_semisynth_stream(bg_windows: list[np.ndarray], ac_events: list[list[np.ndarray]],
-                           target_prior: float, n_windows: int = 720, seed: int = 0) -> tuple[list[np.ndarray], np.ndarray]:
-    """Build a deterministic 1-h (720 x 5-s) semi-synthetic stream by splicing contiguous aircraft flyover events."""
+                           target_prior: float, n_windows: int = 720, seed: int = 0,
+                           additive_snr_db: float | None = 6.0) -> tuple[list[np.ndarray], np.ndarray]:
+    """Build a deterministic 1-h (720 x 5-s) semi-synthetic stream with contiguous aircraft flyover events.
+
+    When ``additive_snr_db`` is not None (default +6.0 dB peak event SNR), the continuous off-site traffic
+    background bed runs uninterrupted underneath every flyover and each flyover event is scaled uniformly
+    by its peak-window RMS and added onto the local traffic windows (eliminating sudden noise-floor drops
+    at event boundaries while preserving the natural flyover rise-and-fall envelope).
+    """
     rng = np.random.default_rng(seed)
     n_target_pos = int(round(target_prior * n_windows))
     # Draw contiguous events until we reach ~n_target_pos positive windows
@@ -226,9 +333,28 @@ def build_semisynth_stream(bg_windows: list[np.ndarray], ac_events: list[list[np
             labels.append(0)
             bg_ptr += 1
         if ei < len(events):
-            for w in events[ei]:
-                waves.append(w)
-                labels.append(1)
+            ev = events[ei]
+            if additive_snr_db is None:
+                for w in ev:
+                    waves.append(w)
+                    labels.append(1)
+            else:
+                # Preserve event envelope: scale entire flyover uniformly by its peak-window RMS,
+                # using pooled background RMS, and apply any peak headroom scaling uniformly across the whole event.
+                ev_peak_rms = max(float(np.sqrt(np.mean(np.asarray(w, dtype=np.float64) ** 2))) for w in ev) + 1e-12
+                bg_slice = [bg_windows[(bg_ptr + k) % len(bg_windows)] for k in range(len(ev))]
+                bg_ptr += len(ev)
+                bg_rms = float(np.sqrt(np.mean([np.mean(np.asarray(b, dtype=np.float64) ** 2) for b in bg_slice]))) + 1e-12
+                scale = (bg_rms * (10.0 ** (float(additive_snr_db) / 20.0))) / ev_peak_rms
+                mixed_ev = [np.asarray(b, dtype=np.float64) + np.asarray(w, dtype=np.float64) * scale
+                            for w, b in zip(ev, bg_slice)]
+                ev_peak = max(float(np.max(np.abs(m))) for m in mixed_ev)
+                if ev_peak > 0.99:
+                    att = 0.99 / ev_peak
+                    mixed_ev = [m * att for m in mixed_ev]
+                for m in mixed_ev:
+                    waves.append(m.astype(np.float32))
+                    labels.append(1)
     return waves[:n_windows], np.asarray(labels[:n_windows], dtype=int)
 
 
@@ -280,10 +406,9 @@ def build_model_bundles(args, dev) -> list[ModelBundle]:
     bundles: list[ModelBundle] = []
 
     if "cnn_ckpt" in wanted:
-        ckpts = sorted(glob.glob(args.cnn_glob))
-        assert len(ckpts) == 5, f"Expected 5 CNN checkpoints, got {len(ckpts)}: {args.cnn_glob}"
+        ckpts = parse_fold_checkpoints(args.cnn_glob)
         cnn_models = []
-        for cp in ckpts:
+        for _, cp in ckpts:
             m = CNNMFCC()
             m.load_state_dict(torch.load(cp, map_location="cpu", weights_only=True), strict=True)
             cnn_models.append(m.to(dev).eval())
@@ -308,11 +433,42 @@ def build_model_bundles(args, dev) -> list[ModelBundle]:
 
         bundles.append(ModelBundle("cnn_ckpt", score_cnn))
 
+    if "cnn_16k_ckpt" in wanted:
+        import librosa
+        ckpts = parse_fold_checkpoints(args.cnn_16k_glob)
+        n_frames_16k = 157
+        cnn16_models = []
+        for _, cp in ckpts:
+            m = CNNMFCC(n_frames=n_frames_16k, n_mfcc=13)
+            sd = torch.load(cp, map_location="cpu", weights_only=True)
+            # Support checkpoints saved either directly from CNNMFCC or wrapped inside CNN16kWrapper ("net.*")
+            if any(k.startswith("net.") for k in sd):
+                sd = {k[4:]: v for k, v in sd.items() if k.startswith("net.")}
+            m.load_state_dict(sd, strict=True)
+            cnn16_models.append(m.to(dev).eval())
+
+        def score_cnn16(waves: list[np.ndarray], _models=cnn16_models, _nf=n_frames_16k) -> np.ndarray:
+            feats = []
+            for w in waves:
+                m_f = librosa.feature.mfcc(y=np.asarray(w, dtype=np.float32), sr=SR, n_mfcc=13, n_fft=2048, hop_length=512).T
+                if m_f.shape[0] < _nf:
+                    m_f = np.pad(m_f, ((0, _nf - m_f.shape[0]), (0, 0)))
+                feats.append(m_f[:_nf].astype(np.float32))
+            arr = np.stack(feats, axis=0)
+            out = np.zeros((len(_models), len(waves)), dtype=np.float32)
+            with torch.no_grad():
+                for mi, mdl in enumerate(_models):
+                    for i in range(0, len(arr), 256):
+                        xb = torch.as_tensor(arr[i:i + 256], dtype=torch.float32, device=dev)
+                        out[mi, i:i + len(xb)] = torch.sigmoid(mdl(xb)).cpu().numpy()
+            return out
+
+        bundles.append(ModelBundle("cnn_16k_ckpt", score_cnn16))
+
     if "ast_ckpt" in wanted:
-        ckpts = sorted(glob.glob(args.ast_glob))
-        assert len(ckpts) == 5, f"Expected 5 AST checkpoints, got {len(ckpts)}: {args.ast_glob}"
+        ckpts = parse_fold_checkpoints(args.ast_glob)
         ast_models = []
-        for cp in ckpts:
+        for _, cp in ckpts:
             m = MetaAST(build_ast(pretrained=None, max_length=512))
             sd = torch.load(cp, map_location="cpu", weights_only=True)
             sd = {k: (v.float() if v.is_floating_point() else v) for k, v in sd.items()}
@@ -394,61 +550,91 @@ def cmd_psd(args) -> int:
         ("1", 0): [], ("1", 1): [],
         ("2", 0): [], ("2", 1): [],
     }
+    clip_stats_by_group = {k: [] for k in groups}
     freqs = None
     for k, (_, row, arr) in enumerate(e3k.iter_tar_wavs(args.tar_dir, meta3k)):
         key = (str(row["mic"]), int(row["label"]))
         if key not in groups:
             continue
-        f, pdb = welch_psd_db(arr, sr=SR, nperseg=1024)
+        f, pdb, cstat = welch_psd_audible(arr, sr=SR, nperseg=1024)
         if freqs is None:
             freqs = f
         groups[key].append(pdb.astype(np.float32))
+        clip_stats_by_group[key].append(cstat)
         if (k + 1) % 1500 == 0:
             print(f"  PSD processed {k + 1}/{len(meta3k)} clips", flush=True)
 
     csv_dict = {"freq_hz": freqs}
-    summary = {}
+    summary = {"normalization": "dc_removed_audible_band_60_7500hz"}
+    aud = (freqs >= 60.0) & (freqs <= 7500.0)
     for (mic, lab), arrs in groups.items():
         tag = f"mic{mic}_{'ac' if lab == 1 else 'bg'}"
         mat = np.stack(arrs, axis=0)
+        # Log-domain (geometric) mean + IQR, AND linear-power mean (exact audible sum == 1.0, zero Jensen offset)
         mean_db = mat.mean(axis=0)
         q25_db = np.percentile(mat, 25, axis=0)
         q75_db = np.percentile(mat, 75, axis=0)
+        mean_lin = np.mean(10.0 ** (mat.astype(np.float64) / 10.0), axis=0)
+        mean_lin_db = (10.0 * np.log10(np.maximum(mean_lin, 1e-15))).astype(np.float32)
         csv_dict[f"{tag}_mean_db"] = mean_db
+        csv_dict[f"{tag}_mean_lin_db"] = mean_lin_db
         csv_dict[f"{tag}_q25_db"] = q25_db
         csv_dict[f"{tag}_q75_db"] = q75_db
-        st = spectral_shape_stats(freqs, mean_db)
-        st["n_clips"] = int(len(arrs))
+        cstats = clip_stats_by_group[(mic, lab)]
+        st_shape_log = spectral_shape_stats(freqs, mean_db)
+        st_shape_lin = spectral_shape_stats(freqs, mean_lin_db)
+        # Mean of per-clip linear audible band shares (strictly sums to 1.0, matches mean_lin[aud].sum() == 1.0)
+        st = {
+            "n_clips": int(len(arrs)),
+            "audible_lin_power_sum": float(np.sum(mean_lin[aud])),
+            "band_60_500hz": float(np.mean([c["band_60_500hz"] for c in cstats])),
+            "band_500_2000hz": float(np.mean([c["band_500_2000hz"] for c in cstats])),
+            "band_2000_7500hz": float(np.mean([c["band_2000_7500hz"] for c in cstats])),
+            "sub60_ac_share": float(np.mean([c["sub60_ac_share"] for c in cstats])),
+            "dc_offset_abs_mean": float(np.mean([c["dc_offset_abs"] for c in cstats])),
+            "tilt_db_per_octave_125_4000hz": st_shape_log["tilt_db_per_octave_125_4000hz"],
+            "tilt_lin_db_per_octave_125_4000hz": st_shape_lin["tilt_db_per_octave_125_4000hz"],
+        }
         summary[tag] = st
 
-    # Difference spectra (mic2 - mic1) in dB
+    # Difference spectra (mic2 - mic1) in dB: both linear-power mean (exact audible energy conservation) and log-mean
     for kind in ("bg", "ac"):
-        diff = csv_dict[f"mic2_{kind}_mean_db"] - csv_dict[f"mic1_{kind}_mean_db"]
-        csv_dict[f"diff_mic2_minus_mic1_{kind}_db"] = diff
+        diff_lin = csv_dict[f"mic2_{kind}_mean_lin_db"] - csv_dict[f"mic1_{kind}_mean_lin_db"]
+        diff_log = csv_dict[f"mic2_{kind}_mean_db"] - csv_dict[f"mic1_{kind}_mean_db"]
+        csv_dict[f"diff_mic2_minus_mic1_{kind}_lin_db"] = diff_lin
+        csv_dict[f"diff_mic2_minus_mic1_{kind}_db"] = diff_log
         summary[f"delta_mic2_minus_mic1_{kind}"] = {
-            "mean_db_lt500hz": float(diff[freqs < 500.0].mean()),
-            "mean_db_500_2000hz": float(diff[(freqs >= 500.0) & (freqs < 2000.0)].mean()),
-            "mean_db_ge2000hz": float(diff[freqs >= 2000.0].mean()),
-            "max_abs_diff_db": float(np.max(np.abs(diff))),
+            "lin_mean_db_sub60hz": float(diff_lin[(freqs > 0.0) & (freqs < 60.0)].mean()),
+            "lin_mean_db_60_500hz": float(diff_lin[(freqs >= 60.0) & (freqs < 500.0)].mean()),
+            "lin_mean_db_500_2000hz": float(diff_lin[(freqs >= 500.0) & (freqs < 2000.0)].mean()),
+            "lin_mean_db_2000_7500hz": float(diff_lin[(freqs >= 2000.0) & (freqs <= 7500.0)].mean()),
+            "log_mean_db_sub60hz": float(diff_log[(freqs > 0.0) & (freqs < 60.0)].mean()),
+            "log_mean_db_60_500hz": float(diff_log[(freqs >= 60.0) & (freqs < 500.0)].mean()),
+            "log_mean_db_500_2000hz": float(diff_log[(freqs >= 500.0) & (freqs < 2000.0)].mean()),
+            "log_mean_db_2000_7500hz": float(diff_log[(freqs >= 2000.0) & (freqs <= 7500.0)].mean()),
+            "max_abs_diff_audible_lin_db": float(np.max(np.abs(diff_lin[aud]))),
         }
 
     pd.DataFrame(csv_dict).to_csv(out / "psd_mic1_vs_mic2.csv", index=False)
     (out / "psd_summary.json").write_text(json.dumps(summary, indent=2))
     md = [
-        "## Physical Acoustic PSD Analysis: AeroSonicDB 3K mic 1 vs. embedded PDM mic 2",
+        "## Physical Acoustic PSD Analysis: AeroSonicDB 3K mic 1 vs. embedded PDM mic 2 (DC-removed, 60–7500 Hz normalized)",
         "",
-        "| Group | Clips | <500 Hz (%) | 500–2000 Hz (%) | >=2000 Hz (%) | Tilt (dB/oct, 125–4000 Hz) |",
-        "|---|---:|---:|---:|---:|---:|",
+        "| Group | Clips | 60–500 Hz (%) | 500–2000 Hz (%) | 2000–7500 Hz (%) | Sub-60 Hz AC (%) | Tilt log/lin (dB/oct) |",
+        "|---|---:|---:|---:|---:|---:|---:|",
     ]
     for tag in ("mic1_bg", "mic2_bg", "mic1_ac", "mic2_ac"):
         s = summary[tag]
-        md.append(f"| {tag} | {s['n_clips']} | {100*s['band_lt500hz']:.1f} | {100*s['band_500_2000hz']:.1f} | "
-                  f"{100*s['band_ge2000hz']:.1f} | {s['tilt_db_per_octave_125_4000hz']:+.2f} |")
-    md.extend(["", "### Mean spectral difference (mic 2 minus mic 1, dB, unit-RMS normalised)", ""])
+        md.append(f"| {tag} | {s['n_clips']} | {100*s['band_60_500hz']:.1f} | {100*s['band_500_2000hz']:.1f} | "
+                  f"{100*s['band_2000_7500hz']:.1f} | {100*s['sub60_ac_share']:.1f} | "
+                  f"{s['tilt_db_per_octave_125_4000hz']:+.2f} / {s['tilt_lin_db_per_octave_125_4000hz']:+.2f} |")
+    md.extend(["", "### Mean spectral difference (mic 2 minus mic 1, dB, linear-power mean / log-mean)", ""])
     for kind in ("bg", "ac"):
         d = summary[f"delta_mic2_minus_mic1_{kind}"]
-        md.append(f"- **{kind}**: <500 Hz `{d['mean_db_lt500hz']:+.2f} dB`, 500–2000 Hz `{d['mean_db_500_2000hz']:+.2f} dB`, "
-                  f">=2000 Hz `{d['mean_db_ge2000hz']:+.2f} dB`")
+        md.append(f"- **{kind} (lin)**: sub-60 Hz `{d['lin_mean_db_sub60hz']:+.2f} dB`, 60–500 Hz `{d['lin_mean_db_60_500hz']:+.2f} dB`, "
+                  f"500–2000 Hz `{d['lin_mean_db_500_2000hz']:+.2f} dB`, 2000–7500 Hz `{d['lin_mean_db_2000_7500hz']:+.2f} dB`")
+        md.append(f"- **{kind} (log)**: sub-60 Hz `{d['log_mean_db_sub60hz']:+.2f} dB`, 60–500 Hz `{d['log_mean_db_60_500hz']:+.2f} dB`, "
+                  f"500–2000 Hz `{d['log_mean_db_500_2000hz']:+.2f} dB`, 2000–7500 Hz `{d['log_mean_db_2000_7500hz']:+.2f} dB`")
     (out / "psd_summary.md").write_text("\n".join(md) + "\n")
     print("\n".join(md), flush=True)
     return 0
@@ -489,21 +675,32 @@ def _agg_fold_dicts(fold_dicts: list[dict]) -> dict:
            "true_share": fold_dicts[0]["true_share"]}
     for k in ("ap", "roc_auc", "fnr_at_5fpr", "raw_ece", "em_ece", "raw_brier", "em_brier",
               "em_share_est", "em_share_abs_err"):
-        arr = np.array([d[k] for d in fold_dicts], dtype=float)
-        out[k] = {"mean": float(arr.mean()), "sd": float(arr.std(ddof=0))}
+        vals = [d[k] for d in fold_dicts if d.get(k) is not None]
+        if vals:
+            arr = np.array(vals, dtype=float)
+            out[k] = {"mean": float(arr.mean()), "sd": float(arr.std(ddof=0))}
+        else:
+            out[k] = None
     for opk in ("op_05", "op_em"):
+        if all(d.get(opk) is None for d in fold_dicts):
+            out[opk] = None
+            continue
         out[opk] = {}
         for mk in ("fpr", "fnr", "f1", "fa_per_h"):
-            arr = np.array([d[opk][mk] for d in fold_dicts], dtype=float)
+            arr = np.array([d[opk][mk] for d in fold_dicts if d.get(opk) is not None], dtype=float)
             out[opk][mk] = {"mean": float(arr.mean()), "sd": float(arr.std(ddof=0))}
-    # Average top distractors across folds
-    if "top_distractors" in fold_dicts[0]:
-        all_cats = sorted({c for d in fold_dicts for c in d["top_distractors"]})
+    # Average over ALL negative categories across folds before taking top-6 (prevents zero-imputation bias)
+    src_key = "all_distractors" if "all_distractors" in fold_dicts[0] else "top_distractors"
+    if src_key in fold_dicts[0]:
+        all_cats = sorted({c for d in fold_dicts for c in d[src_key]})
         d_agg = {}
         for c in all_cats:
-            f05 = np.mean([d["top_distractors"].get(c, {}).get("fpr_05", 0.0) for d in fold_dicts])
-            fem = np.mean([d["top_distractors"].get(c, {}).get("fpr_em", 0.0) for d in fold_dicts])
-            d_agg[c] = {"fpr_05": float(f05), "fpr_em": float(fem)}
+            f05_vals = [d[src_key][c]["fpr_05"] for d in fold_dicts if c in d[src_key]]
+            fem_vals = [d[src_key][c]["fpr_em"] for d in fold_dicts if c in d[src_key] and d[src_key][c]["fpr_em"] is not None]
+            d_agg[c] = {
+                "fpr_05": float(np.mean(f05_vals)),
+                "fpr_em": (float(np.mean(fem_vals)) if fem_vals else None),
+            }
         out["top_distractors"] = dict(sorted(d_agg.items(), key=lambda kv: -kv[1]["fpr_05"])[:6])
     return out
 
@@ -532,9 +729,13 @@ def cmd_external(args) -> int:
             "airplane_heli_4pct": _agg_fold_dicts([binary_eval_metrics(y_air_heli, probs[fi], esc_cats) for fi in range(len(probs))]),
         }
         if zs_p is not None:
+            zs_air = binary_eval_metrics(y_air, zs_p, esc_cats, is_zeroshot=True)
+            zs_ah = binary_eval_metrics(y_air_heli, zs_p, esc_cats, is_zeroshot=True)
+            zs_air.pop("all_distractors", None)
+            zs_ah.pop("all_distractors", None)
             esc_results[f"{b.name}_zeroshot"] = {
-                "airplane_2pct": binary_eval_metrics(y_air, zs_p, esc_cats),
-                "airplane_heli_4pct": binary_eval_metrics(y_air_heli, zs_p, esc_cats),
+                "airplane_2pct": zs_air,
+                "airplane_heli_4pct": zs_ah,
             }
     (out / "esc50_summary.json").write_text(json.dumps(esc_results, indent=2))
 
@@ -549,8 +750,8 @@ def cmd_external(args) -> int:
         if name.endswith("_zeroshot"):
             r = res["airplane_2pct"]
             md.append(f"| {name} | {100*r['ap']:.2f} | {100*r['roc_auc']:.2f} | {100*r['fnr_at_5fpr']:.1f} | "
-                      f"{100*r['raw_ece']:.2f} | {100*r['em_ece']:.2f} | {100*r['em_share_est']:.1f} ({100*r['em_share_abs_err']:.1f}) | "
-                      f"{100*r['op_05']['f1']:.1f} / {100*r['op_em']['f1']:.1f} | {100*r['op_05']['fpr']:.1f} / {100*r['op_em']['fpr']:.1f} |")
+                      f"{100*r['raw_ece']:.2f} | -- | -- | "
+                      f"{100*r['op_05']['f1']:.1f} / -- | {100*r['op_05']['fpr']:.1f} / -- |")
         else:
             r = res["airplane_2pct"]
             md.append(f"| {name} | {100*r['ap']['mean']:.2f} ± {100*r['ap']['sd']:.2f} | "
@@ -582,17 +783,23 @@ def cmd_external(args) -> int:
             us_df = pd.read_csv(csvs[0])
             wav_map = {p.name: p for p in us_root.rglob("*.wav")}
             us_waves, us_cats = [], []
+            n_missing, n_unreadable = 0, 0
             for _, row in us_df.iterrows():
                 wp = wav_map.get(str(row["slice_file_name"]))
                 if wp is None:
+                    n_missing += 1
                     continue
                 try:
                     us_waves.append(pad_or_crop_5s(load_wav_16k(wp)))
                     us_cats.append(str(row["class"]))
                 except Exception:
+                    n_unreadable += 1
                     continue
             us_cats_arr = np.asarray(us_cats)
-            print(f"[us8k] Loaded {len(us_waves)} NYC clips across {len(set(us_cats))} classes.", flush=True)
+            print(f"[us8k] Loaded {len(us_waves)} NYC clips across {len(set(us_cats))} classes "
+                  f"(missing={n_missing}, unreadable={n_unreadable}).", flush=True)
+            if not us_waves:
+                raise RuntimeError(f"UrbanSound8K CSV found at {csvs[0]} but 0 WAV files were loaded!")
             us_res = {}
             for b in bundles:
                 print(f"[us8k] Scoring {b.name}...", flush=True)
@@ -600,6 +807,8 @@ def cmd_external(args) -> int:
                 fold_m = [negative_only_metrics(probs[fi], us_cats_arr) for fi in range(len(probs))]
                 agg = {
                     "n_windows": fold_m[0]["n_windows"],
+                    "n_missing": int(n_missing),
+                    "n_unreadable": int(n_unreadable),
                     "mean_p": float(np.mean([m["mean_p"] for m in fold_m])),
                     "fpr_05_mean": float(np.mean([m["fpr_05"] for m in fold_m])),
                     "fpr_05_sd": float(np.std([m["fpr_05"] for m in fold_m], ddof=0)),
@@ -654,21 +863,33 @@ def cmd_snr_stream(args) -> int:
     ac_crops = [pad_or_crop_5s(store.load(fn), peak_center=True) for fn in held_ac[F.FILENAME].astype(str)]
     print(f"[snr_stream] Held-out v1 aircraft crops: {len(ac_crops)}", flush=True)
 
-    # Part A: Controlled RMS SNR curve (+10, +5, 0, -5, -10 dB) at 20% aircraft prior (99 pos + 396 neg = 495 windows)
-    rng = np.random.default_rng(42)
+    # Part A: Controlled RMS SNR curve (+10, +5, 0, -5, -10 dB) at exact 20% prior with strictly DISJOINT background windows
     snr_levels = [10, 5, 0, -5, -10]
-    n_neg = min(len(offsite_bg) * 2, len(ac_crops) * 4)
-    neg_idx = rng.integers(0, len(offsite_bg), size=n_neg)
+    pos_clip_idx, pos_noise_idx, neg_idx = split_disjoint_bg_for_snr(
+        n_bg=len(offsite_bg), n_pos=len(ac_crops), neg_per_pos=4, seed=42,
+    )
+    assert set(pos_noise_idx.tolist()).isdisjoint(set(neg_idx.tolist())), "SNR bg split must be strictly disjoint"
+    assert len(set(pos_noise_idx.tolist())) == len(pos_noise_idx), "Duplicate positive-noise bg window"
+    assert len(set(neg_idx.tolist())) == len(neg_idx), "Duplicate negative bg window"
+    sel_ac_crops = [ac_crops[int(i)] for i in pos_clip_idx]
     neg_waves = [offsite_bg[int(i)] for i in neg_idx]
-    pos_noise_idx = rng.integers(0, len(offsite_bg), size=len(ac_crops))
+    print(f"[snr_stream] Disjoint Part-A split: {len(sel_ac_crops)} pos + {len(neg_waves)} neg "
+          f"(prior={len(sel_ac_crops)/(len(sel_ac_crops)+len(neg_waves)):.3f}, 0 bg overlap out of {len(offsite_bg)})", flush=True)
 
     snr_waves_by_db = {}
-    y_snr = np.concatenate([np.ones(len(ac_crops), dtype=int), np.zeros(len(neg_waves), dtype=int)])
+    y_snr = np.concatenate([np.ones(len(sel_ac_crops), dtype=int), np.zeros(len(neg_waves), dtype=int)])
     for db in snr_levels:
-        mixed = [mix_at_snr(ac_crops[i], offsite_bg[int(pos_noise_idx[i])], float(db)) for i in range(len(ac_crops))]
+        mixed = [mix_at_snr(sel_ac_crops[i], offsite_bg[int(pos_noise_idx[i])], float(db)) for i in range(len(sel_ac_crops))]
         snr_waves_by_db[db] = mixed + neg_waves
 
-    snr_results = {}
+    snr_results = {
+        "_meta": {
+            "n_bg_available": int(len(offsite_bg)),
+            "n_pos_used": int(len(sel_ac_crops)),
+            "n_neg_used": int(len(neg_waves)),
+            "disjoint_verified": True,
+        }
+    }
     for b in bundles:
         snr_results[b.name] = {}
         for db in snr_levels:
@@ -677,12 +898,14 @@ def cmd_snr_stream(args) -> int:
     (out / "snr_curve.json").write_text(json.dumps(snr_results, indent=2))
 
     smd = [
-        "## Controlled Low-SNR Mixing Curve (Held-out Aircraft + Off-Site Recording-5 Traffic, 20% Prior)",
+        f"## Controlled Low-SNR Mixing Curve (Disjoint Held-out Aircraft + Off-Site Traffic, n={len(y_snr)}, 20% Prior)",
         "",
         "| Model | SNR (dB) | AP % | ROC-AUC % | FNR@5%FPR % | Raw ECE % | EM ECE % | EM |err| pp | F1@EM % |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for name, by_db in snr_results.items():
+        if name == "_meta":
+            continue
         for db in snr_levels:
             r = by_db[str(db)]
             smd.append(f"| {name} | {db:+d} | {100*r['ap']['mean']:.2f} | {100*r['roc_auc']['mean']:.2f} | "
@@ -692,7 +915,7 @@ def cmd_snr_stream(args) -> int:
     (out / "snr_curve.md").write_text("\n".join(smd) + "\n")
     print("\n".join(smd), flush=True)
 
-    # Part B: Semi-synthetic 1-h continuous multi-site soundscapes (unseen 3K mic 2 & loc 3-5 flyovers)
+    # Part B: Semi-synthetic 1-h continuous multi-site soundscapes (additive +6 dB peak SNR overlay on uninterrupted 5_AUDIO bed)
     meta3k = e3k.load_postv1_meta(args.meta3k)
     sub_meta = meta3k[(meta3k["label"] == 1) & ((meta3k["mic"] == "2") | (meta3k["location"].isin(["3", "4", "5"])))].reset_index(drop=True)
     ac_events = []
@@ -700,15 +923,16 @@ def cmd_snr_stream(args) -> int:
         st = window_starts(len(arr), seg_len=SEG_SAMPLES, hop=SEG_SAMPLES)  # non-overlapping 5-s segments
         if 2 <= len(st) <= 12:
             ac_events.append([arr[s:s + SEG_SAMPLES] for s in st])
-    print(f"[snr_stream] Unseen 3K (mic2/loc3-5) flyover events for semi-synthetic streams: {len(ac_events)}", flush=True)
+    print(f"[snr_stream] Unseen 3K (mic2/loc3-5) flyover events for additive semi-synthetic streams: {len(ac_events)}", flush=True)
+    assert len(ac_events) > 0, "No unseen 3K (mic2/loc3-5) flyover events found for semi-synthetic streams"
 
-    # Build 6 deterministic 1-h streams (3 at 10% prior, 3 at 20% prior)
+    # Build 6 deterministic 1-h streams (3 at 10% prior, 3 at 20% prior) with continuous traffic bed (+6 dB peak flyover)
     stream_specs = [("prior10_s0", 0.10, 100), ("prior10_s1", 0.10, 101), ("prior10_s2", 0.10, 102),
                     ("prior20_s0", 0.20, 200), ("prior20_s1", 0.20, 201), ("prior20_s2", 0.20, 202)]
-    streams = {sname: build_semisynth_stream(offsite_bg, ac_events, pr, n_windows=720, seed=sd)
+    streams = {sname: build_semisynth_stream(offsite_bg, ac_events, pr, n_windows=720, seed=sd, additive_snr_db=6.0)
                for sname, pr, sd in stream_specs}
 
-    stream_res = {}
+    stream_res = {"_meta": {"stream_mix_mode": "additive_peak_6db_uninterrupted_bg", "n_events_pool": len(ac_events)}}
     for b in bundles:
         per_prior = {"prior10": [], "prior20": []}
         for sname, (swaves, sy) in streams.items():
@@ -735,12 +959,14 @@ def cmd_snr_stream(args) -> int:
     (out / "semisynth_streams.json").write_text(json.dumps(stream_res, indent=2))
 
     stmd = [
-        "## Semi-Synthetic Continuous 1-h Streams (Unseen 3K PDM mic 2 / loc 3–5 Flyovers + Off-Site Traffic)",
+        "## Semi-Synthetic Continuous 1-h Streams (Unseen 3K PDM mic 2 / loc 3–5 Flyovers Overlaid +6 dB Peak on Uninterrupted Traffic)",
         "",
         "| Model | Prior | Raw AP % | HMM-6 AP % | Raw ECE % | EM |err| pp | FA/h (0.5 → EM → HMM) | F1 (0.5 / EM / HMM) % |",
         "|---|---|---:|---:|---:|---:|---|---|",
     ]
     for name, by_p in stream_res.items():
+        if name == "_meta":
+            continue
         for pkey in ("prior10", "prior20"):
             r = by_p[pkey]
             stmd.append(f"| {name} | {pkey} | {100*r['raw_ap']:.2f} | {100*r['hmm6_ap']:.2f} | {100*r['raw_ece']:.2f} | "
@@ -897,10 +1123,9 @@ def cmd_cnn_sr_check(args) -> int:
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    ckpts = sorted(glob.glob(args.cnn_glob))
-    assert len(ckpts) == 5, f"Expected 5 CNN checkpoints, got {len(ckpts)}: {args.cnn_glob}"
+    ckpts = parse_fold_checkpoints(args.cnn_glob)
     models = []
-    for cp in ckpts:
+    for _, cp in ckpts:
         m = CNNMFCC()
         m.load_state_dict(torch.load(cp, map_location="cpu", weights_only=True), strict=True)
         models.append(m.to(dev).eval())
@@ -971,8 +1196,9 @@ def main(argv=None) -> int:
     for name in ("external", "snr_stream"):
         p = sub.add_parser(name)
         p.add_argument("--models", default="cnn_ckpt,ast_ckpt,probe_ast,probe_efficientat,probe_passt")
-        p.add_argument("--cnn_glob", required=True)
-        p.add_argument("--ast_glob", required=True)
+        p.add_argument("--cnn_glob", default="")
+        p.add_argument("--cnn_16k_glob", default="")
+        p.add_argument("--ast_glob", default="")
         p.add_argument("--v1_meta", required=True)
         p.add_argument("--v1_wav_dir", required=True)
         p.add_argument("--efficientat_repo", default="/tmp/EfficientAT")

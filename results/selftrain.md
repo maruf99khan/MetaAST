@@ -21,6 +21,11 @@ Environmental AP in points; every window scored by a model that never saw it. Pa
 | CNN-MFCC | raw score, seed-averaged folds (df 4) | 88.33 | 89.25 | +0.92 | 4/5 | 0.5782 | [-2.33, +4.17] |
 | CNN-MFCC | + HMM, seed-averaged folds (df 4) | 82.41 | 86.54 | +4.12 | 4/5 | 0.3095 | [-3.43, +11.68] |
 <!-- CNN-MFCC: 15 runs -->
+| CNN-MFCC (pseudo-label prior 0.5) | raw score | 87.38 | 86.72 | -0.66 | 2/5 | 0.8368 | [-7.07, +5.75] |
+| CNN-MFCC (pseudo-label prior 0.5) | + HMM | 81.20 | 84.52 | +3.32 | 3/5 | 0.6058 | [-9.32, +15.96] |
+| CNN-MFCC (pseudo-label prior 0.5) | raw score, seed-averaged folds (df 4) | 87.38 | 86.72 | -0.66 | 2/5 | 0.8368 | [-7.07, +5.75] |
+| CNN-MFCC (pseudo-label prior 0.5) | + HMM, seed-averaged folds (df 4) | 81.20 | 84.52 | +3.32 | 3/5 | 0.6058 | [-9.32, +15.96] |
+<!-- CNN-MFCC (pseudo-label prior 0.5): 5 runs -->
 
 ## Per recording and per direction (raw scores, mean over runs)
 
@@ -52,6 +57,14 @@ Recording 5 contains the dataset's only off-site audio (its first 30 min, locati
 | CNN-MFCC | 6_AUDIO.wav | 93.89 | 94.24 | +0.35 | 6/15 |
 | CNN-MFCC | env_st_AtoB | 91.91 | 92.09 | +0.19 | 8/15 |
 | CNN-MFCC | env_st_BtoA | 85.84 | 88.08 | +2.24 | 11/15 |
+| CNN-MFCC (pseudo-label prior 0.5) | 1_AUDIO.wav | 92.36 | 90.51 | -1.85 | 2/5 |
+| CNN-MFCC (pseudo-label prior 0.5) | 2_AUDIO.wav | 96.62 | 95.31 | -1.31 | 1/5 |
+| CNN-MFCC (pseudo-label prior 0.5) | 3_AUDIO.wav | 93.56 | 94.46 | +0.90 | 4/5 |
+| CNN-MFCC (pseudo-label prior 0.5) | 4_AUDIO.wav | 92.99 | 91.04 | -1.95 | 1/5 |
+| CNN-MFCC (pseudo-label prior 0.5) | 5_AUDIO.wav | 74.15 | 69.91 | -4.24 | 2/5 |
+| CNN-MFCC (pseudo-label prior 0.5) | 6_AUDIO.wav | 92.18 | 92.16 | -0.02 | 2/5 |
+| CNN-MFCC (pseudo-label prior 0.5) | env_st_AtoB | 90.22 | 88.62 | -1.60 | 2/5 |
+| CNN-MFCC (pseudo-label prior 0.5) | env_st_BtoA | 85.40 | 86.41 | +1.01 | 3/5 |
 
 ## Per seed (mean over 5 folds)
 
@@ -66,3 +79,4 @@ Recording 5 contains the dataset's only off-site audio (its first 30 min, locati
 | CNN-MFCC | 0 | 88.12 | 89.77 | 82.59 | 86.71 |
 | CNN-MFCC | 1 | 87.71 | 89.20 | 75.89 | 84.75 |
 | CNN-MFCC | 2 | 89.16 | 88.78 | 88.76 | 88.14 |
+| CNN-MFCC (pseudo-label prior 0.5) | 0 | 87.38 | 86.72 | 81.20 | 84.52 |

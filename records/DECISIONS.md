@@ -142,3 +142,25 @@ Each entry: date (Dhaka) — decision — why — evidence.
     (4) Controlled RMS SNR curve (+10 to -10 dB mixing held-out aircraft with off-site traffic) + explicitly labeled semi-synthetic 1-h continuous multi-site HMM stress test (unseen 3K mic 2 / loc 3-5 flyovers spliced into off-site/NYC background at 10% and 20% priors);
     (5) Edge deployment latency/RTF/RAM/FP16 benchmark across CNN-MFCC (40k), EfficientAT (5M), AST (86M), and PaSST (86M).
     Execution: Notebook 3A (`scripts/eval_q1_3a.py`, zero-retraining: #1, #2a PSD, #4, #5) and Notebook 3B (training: #2b, #3).
+28. **2026-12-22 — Locked Q1 *Applied Acoustics* Manuscript Architecture (Grilling Rounds 1–2, Q1–Q10).**
+    All 10 structural/methodological decisions locked before finalizing the manuscript:
+    (Q1) Single sharp spine: Calibration Under Deployment and Hardware Shift (~75% of paper); tightened title removing metadata over-emphasis; ADS-B metadata fusion compressed into one ~1-page subsection (ablations moved to Supplementary Material).
+    (Q2) Proposed deployment method is a clean 2-stage zero-weight-update pipeline (Stage 1 Prior-Shift EM -> Stage 2 HMM-6); Stage-3 self-training removed from `fig_method.tex` and kept strictly as a 1-paragraph negative check.
+    (Q3) Pre-empt AeroSonicDB 3K 60% model-assisted background curation caveat with 3-part defense (v1 CNN still collapses to 81.7%; paired with 100% human-labeled ESC-50 & UrbanSound8K; disclosed explicitly in Limitations).
+    (Q4) Main paper strictly budgeted to 12–14 pages (6 tables, 6–7 pure-vector figures); secondary tables/ablations/audit register moved to `paper_journal/supplementary.tex`.
+    (Q5) Solo author for now (`Maruf Khan`); target *Applied Acoustics* (Elsevier, Q1, $0) first, pre-committed fallback *Acoustics Australia* / *SIVP* (Springer, Q2/Q3, $0).
+    (Q6) Outcome-neutral rule locked for Notebook 3B: zero post-hoc tuning on 3K; report Branch A (fix works: >=2 pp mic-2 ECE drop with <=0.5 pp v1 AP cost) or Branch B (frozen multi-domain probes still beat augmented fine-tuning) honestly.
+    (Q7) Semi-synthetic 1-h streams strictly bounded as a controlled EM/HMM stress test with explicit splice-boundary disclosure.
+    (Q8) Added 2-min 16 kHz-vs-22.05 kHz CNN-MFCC resampling sanity control (`cnn_sr_check`) to verify 3K CNN collapse is not a resampling artifact.
+    (Q9) Bridge acoustics engineering and ML vocabulary throughout (operational FA/h, FNR@5%FPR, Hz, dB/octave, RTF alongside AP/ECE).
+    (Q10) Keep `main` branch untouched for university course submission; publish clean journal release `applied-acoustics-v1` with pure-vector TikZ Graphical Abstract (`paper_journal/fig_graphical_abstract.tex`).
+29. **2026-12-22 — Three-layer zero-tolerance pre-flight verification gate and modular clean rerun plan (`q1_*_v2`).**
+    Why: Independent adversarial code review caught 5 Critical + 1 High + 6 Medium bugs in the initial 3A/3B scripts before full completion:
+    (1) LP-FT checkpoint-lock bug (`train_q1_3b.py`: LP warmup epochs hitting 99.8–100% AP locked out FT epochs + active backbone Dropout/BN during LP);
+    (2) `ft_passt` FP32-locked forward & 5-fold GPU retention causing OOM/~9.5 h runtime + unscaled 10-s `s_patchout_t=40` on 5-s clips;
+    (3) `ft_efficientat*` default 10-s `AugmentMelSTFT` SpecAugment/freq-warping corrupting MobileNetV3 BatchNorm2d stats + under-converged Fold 5 (`bs=32, ep=18`);
+    (4) Q8 `cnn_sr_check` (`f8f2159`) proved 16 kHz→22.05 kHz resampling drops 22.05 kHz CNN AP by `-10.51 pp`, requiring matched 16 kHz `cnn_16k_fair` with identical 5-s waveform-crop framing + `last_epoch` diagnostic;
+    (5) Physical PSD (`79259b9`) normalized by raw RMS before DC removal (dragging all 3 bands negative on PDM mic 2) and averaged log-dB without linear-mean conservation;
+    (6) `record.py --push` silently discarded non-zero push exit codes; SNR Part-A sampled `offsite_bg` with replacement; Part-B spliced raw clips without uniform event scaling; zero-shot AudioSet heads ran invalid `prior_src=0.5` EM; `parse_fold_checkpoints` used lexicographic sort; checkpoint saving cast BN stats to FP16.
+    Enforcement: Every patch is now gated by (Layer 1) 53/53 mathematical & invariant unit tests, (Layer 2) independent adversarial `reviewer` audit (`VERDICT: pass`, 0 Critical / 0 High / 0 Medium across all 6 axes), and (Layer 3) a 60-second real-GPU `--smoke_test` gate testing all 5 architectures at production batch sizes (`bs_ast=16, bs_eff=16, bs_passt=12`) before running 4 small modular Kaggle blocks (Block A ~20m, B ~35m, C ~45m, D ~45m).
+    Evidence: `scripts/record.py`, `scripts/eval_q1_3a.py`, `scripts/train_q1_3b.py`, `tests/test_eval_q1_3a.py`, `tests/test_train_q1_3b.py`.
