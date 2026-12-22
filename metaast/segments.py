@@ -33,3 +33,12 @@ def window_starts(n_samples: int, seg_len: int = SEG_LEN, hop: int = HOP_LEN) ->
     if starts[-1] != last:
         starts.append(last)
     return starts
+
+
+def non_overlapping_starts(n_samples: int, seg_len: int = SEG_LEN) -> list[int]:
+    """Strict complete non-overlapping blocks (no tail overlap, e.g. 12 s -> [0, 5 s]; <5 s -> [])."""
+    if seg_len <= 0:
+        raise ValueError(f"seg_len must be positive, got {seg_len!r}")
+    if n_samples < seg_len:
+        return []
+    return list(range(0, n_samples - seg_len + 1, seg_len))

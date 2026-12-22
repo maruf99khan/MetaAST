@@ -38,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from metaast import adapt, envset, metrics  # noqa: E402
 from metaast import features as fx  # noqa: E402
-from metaast.segments import SR, window_starts  # noqa: E402
+from metaast.segments import SR, non_overlapping_starts, window_starts  # noqa: E402
 import calibration  # noqa: E402
 import eval_asdb3k as e3k  # noqa: E402
 
@@ -187,6 +187,8 @@ def binary_eval_metrics(y: np.ndarray, p: np.ndarray, categories: np.ndarray | N
             "fa_per_h": float((hat & neg).sum() / max(1, len(y)) * 720.0),
         }
 
+    from metaast import scorer as sc_mod
+
     res = {
         "n": int(len(y)),
         "n_pos": int(y.sum()),
@@ -195,7 +197,7 @@ def binary_eval_metrics(y: np.ndarray, p: np.ndarray, categories: np.ndarray | N
         "ap": float(average_precision_score(y, p)),
         "roc_auc": float(roc_auc_score(y, p)),
         "fnr_at_5fpr": float(metrics.fnr_at_fpr(y, p, 0.05)),
-        "raw_ece": calibration.ece(y, p),
+        "raw_ece": sc_mod.ece_equal_mass(y, p, n_bins=15),
         "raw_brier": calibration.brier(y, p),
         "op_05": op(0.5),
     }
@@ -214,7 +216,7 @@ def binary_eval_metrics(y: np.ndarray, p: np.ndarray, categories: np.ndarray | N
         thr_em, pi_em = adapt.em_prior(p, prior_src=prior_src)
         p_em = calibration.shift_prior(p, prior_src, pi_em)
         res.update({
-            "em_ece": calibration.ece(y, p_em),
+            "em_ece": sc_mod.ece_equal_mass(y, p_em, n_bins=15),
             "em_brier": calibration.brier(y, p_em),
             "em_share_est": float(pi_em),
             "em_share_abs_err": abs(float(pi_em) - true_share),
@@ -929,7 +931,7 @@ def cmd_snr_stream(args) -> int:
     sub_meta = meta3k[(meta3k["label"] == 1) & ((meta3k["mic"] == "2") | (meta3k["location"].isin(["3", "4", "5"])))].reset_index(drop=True)
     ac_events = []
     for _, _, arr in e3k.iter_tar_wavs(args.tar_dir, sub_meta):
-        st = window_starts(len(arr), seg_len=SEG_SAMPLES, hop=SEG_SAMPLES)  # non-overlapping 5-s segments
+        st = non_overlapping_starts(len(arr), seg_len=SEG_SAMPLES)  # strictly non-overlapping complete 5-s blocks
         if 2 <= len(st) <= 12:
             ac_events.append([arr[s:s + SEG_SAMPLES] for s in st])
     print(f"[snr_stream] Unseen 3K (mic2/loc3-5) flyover events for additive semi-synthetic streams: {len(ac_events)}", flush=True)

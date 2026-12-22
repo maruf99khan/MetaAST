@@ -476,12 +476,15 @@ def train_one_fold(mode: str, fold: int, seed: int, v1_meta: pd.DataFrame, store
     use_ast = mode.startswith("ft_ast")
     use_eff = mode.startswith("ft_efficientat")
     use_passt = (not use_ast and not use_eff)
+    # Matched LP-FT AST pair (ft_ast_plain vs ft_ast_mictilt): identical lp_ep=2, identical head LR scale (0.2),
+    # identical batch size, optimizer, cosine schedule, and isolated crop_rng so ONLY mic-tilt augmentation toggles!
+    matched_lpft = mode in ("ft_ast_plain", "ft_ast_mictilt", "ft_efficientat_mictilt")
     if use_ast:
         model = build_ft_ast(dev)
-        lr_bb, lr_hd, max_ep, lp_ep, bs = 1e-5, 1e-3, args.epochs_ast, (2 if use_mictilt else 0), args.bs_ast
+        lr_bb, lr_hd, max_ep, lp_ep, bs = 1e-5, 1e-3, args.epochs_ast, 2, args.bs_ast
     elif use_eff:
         model = build_ft_efficientat(args.efficientat_repo, dev)
-        lr_bb, lr_hd, max_ep, lp_ep, bs = 1e-4, 1e-3, args.epochs_eff, (2 if use_mictilt else 0), args.bs_eff
+        lr_bb, lr_hd, max_ep, lp_ep, bs = 1e-4, 1e-3, args.epochs_eff, (2 if matched_lpft else 0), args.bs_eff
     else:
         model = build_ft_passt(dev)
         lr_bb, lr_hd, max_ep, lp_ep, bs = 1e-5, 1e-3, args.epochs_passt, 0, args.bs_passt
@@ -515,8 +518,11 @@ def train_one_fold(mode: str, fold: int, seed: int, v1_meta: pd.DataFrame, store
     ], weight_decay=0.01)
 
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp_train)
-    rng = np.random.default_rng(seed * 1000 + fold)
-    tracker = LPFTCheckpointTracker(lp_epochs=lp_ep, patience=args.patience)
+    # Strictly isolate crop/order RNG from augmentation RNG so matched plain vs tilt arms see identical crops & batches!
+    crop_rng = np.random.default_rng(seed * 1000 + fold)
+    aug_rng = np.random.default_rng(seed * 10000 + fold + 77)
+    eff_patience = (max_ep + 1) if getattr(args, "fixed_epochs", False) else args.patience
+    tracker = LPFTCheckpointTracker(lp_epochs=lp_ep, patience=eff_patience)
 
     for ep in range(max_ep):
         # LP-FT: keep backbone frozen AND in eval() during initial lp_ep warmup epochs
@@ -524,7 +530,7 @@ def train_one_fold(mode: str, fold: int, seed: int, v1_meta: pd.DataFrame, store
         for p in model.backbone_params():
             p.requires_grad = not freeze_bb
 
-        # Cosine LR schedule after LP warmup
+        # Cosine LR schedule after LP warmup (identical between matched plain and tilt arms)
         if freeze_bb:
             cur_bb, cur_hd = 0.0, lr_hd
         else:
@@ -533,12 +539,12 @@ def train_one_fold(mode: str, fold: int, seed: int, v1_meta: pd.DataFrame, store
             warm = min(2, ft_tot)
             scale = (ft_ep + 1) / warm if ft_ep < warm else 0.5 * (1.0 + math.cos(math.pi * (ft_ep - warm) / max(1, ft_tot - warm)))
             cur_bb = lr_bb * scale
-            cur_hd = (lr_hd * 0.2 if use_mictilt else lr_hd) * scale
+            cur_hd = (lr_hd * 0.2 if matched_lpft else lr_hd) * scale
         opt.param_groups[0]["lr"] = cur_bb
         opt.param_groups[1]["lr"] = cur_hd
 
         model.set_train_mode(freeze_bb=freeze_bb)
-        order = rng.permutation(len(tr_wavs))
+        order = crop_rng.permutation(len(tr_wavs))
         tot_loss, n_steps = 0.0, 0
         for i in range(0, len(order), bs):
             idx = order[i:i + bs]
@@ -546,12 +552,12 @@ def train_one_fold(mode: str, fold: int, seed: int, v1_meta: pd.DataFrame, store
             for j in idx:
                 w = tr_wavs[int(j)]
                 if len(w) > SEG_SAMPLES:
-                    s0 = int(rng.integers(0, len(w) - SEG_SAMPLES + 1))
+                    s0 = int(crop_rng.integers(0, len(w) - SEG_SAMPLES + 1))
                     c = w[s0:s0 + SEG_SAMPLES]
                 else:
                     c = q3a.pad_or_crop_5s(w)
                 if use_mictilt:
-                    c = apply_mic_tilt_aug(c, rng)
+                    c = apply_mic_tilt_aug(c, aug_rng)
                 crops.append(c)
             yb = torch.as_tensor(tr_labels[idx], dtype=torch.float32, device=dev)
             opt.zero_grad(set_to_none=True)
@@ -607,19 +613,21 @@ def train_one_fold(mode: str, fold: int, seed: int, v1_meta: pd.DataFrame, store
 
 # =============================================================================================== Unified Evaluator
 def score_waves_5fold(models, temps: list[float], waves_16k: list[np.ndarray],
-                      use_ast: bool, dev, bs: int = 64) -> tuple[np.ndarray, np.ndarray]:
-    """Return (raw_probs (5, N), ts_probs (5, N)) loading strictly ONE fold model onto GPU at a time."""
+                      use_ast: bool, dev, bs: int = 64,
+                      return_logits: bool = False) -> tuple[np.ndarray, ...]:
+    """Return (raw_probs (M, N), ts_probs (M, N)) [and raw_logits (M, N) if return_logits=True] in float64."""
     import torch
     from metaast.fbank import logmel
 
     n_m, n_w = len(models), len(waves_16k)
-    raw = np.zeros((n_m, n_w), dtype=np.float32)
-    ts = np.zeros((n_m, n_w), dtype=np.float32)
+    raw = np.zeros((n_m, n_w), dtype=np.float64)
+    ts = np.zeros((n_m, n_w), dtype=np.float64)
+    logits_out = np.zeros((n_m, n_w), dtype=np.float64)
     if n_w == 0:
-        return raw, ts
+        return (raw, ts, logits_out) if return_logits else (raw, ts)
     use_mfcc = hasattr(models[0], "forward_mfcc")
 
-    # Precompute CPU features ONCE per chunk so they are shared across all 5 fold models
+    # Precompute CPU features ONCE per chunk so they are shared across all fold models
     feat_cpu = None
     if use_ast:
         feat_cpu = torch.stack([logmel(w) for w in waves_16k])
@@ -644,14 +652,15 @@ def score_waves_5fold(models, temps: list[float], waves_16k: list[np.ndarray],
                             lg = m.forward_mfcc(xb)
                         else:
                             lg = m(xb)
-                    lg = lg.float().cpu().numpy()
-                    raw[mi, i:i + len(lg)] = expit(lg)
-                    ts[mi, i:i + len(lg)] = expit(lg / temps[mi])
+                    lg64 = lg.float().cpu().numpy().astype(np.float64)
+                    logits_out[mi, i:i + len(lg64)] = lg64
+                    raw[mi, i:i + len(lg64)] = expit(lg64)
+                    ts[mi, i:i + len(lg64)] = expit(lg64 / float(temps[mi]))
             finally:
                 if dev.type == "cuda":
                     m.cpu()
                     torch.cuda.empty_cache()
-    return raw, ts
+    return (raw, ts, logits_out) if return_logits else (raw, ts)
 
 
 def evaluate_all_suites(mode: str, models, temps: list[float], use_ast: bool, args, dev, out_dir: Path) -> dict:
@@ -665,17 +674,37 @@ def evaluate_all_suites(mode: str, models, temps: list[float], use_ast: bool, ar
 
     summary = {"mode": mode, "temps": [float(t) for t in temps]}
 
-    # 1. v1.1.2 continuous soundscapes
-    print(f"[{mode}] Evaluating v1.1.2 6-h continuous soundscapes...", flush=True)
-    env_fnames, env_starts, env_y, env_waves = [], [], [], []
-    for fn, s_idx, lab, w in envset.iter_env_segments(args.v1_data_dir, sr=SR):
+    # 1. v1.1.2 continuous soundscapes — FULL CHRONOLOGICAL GRID (4,320 nominal windows; infer first, mask last!)
+    from metaast import scorer as sc_mod
+
+    fold_ids = [int(x) for x in getattr(args, "folds_list", list(range(1, len(models) + 1)))]
+    print(f"[{mode}] Evaluating v1.1.2 6-h continuous soundscapes (full chronological grid, infer-first mask-last)...", flush=True)
+    env_fnames, env_starts, env_y, env_y_raw, env_waves = [], [], [], [], []
+    for fn, s_idx, lab, w in envset.iter_env_segments(args.v1_data_dir, sr=SR, keep_ignore=True):
         env_fnames.append(fn)
         env_starts.append(float(s_idx * envset.SEGMENT_SECONDS))
-        env_y.append(int(lab))
+        env_y.append(-1 if lab == "ignore" else int(lab))
+        env_y_raw.append(str(lab))
         env_waves.append(w.astype(np.float32))
-    env_raw, env_ts = score_waves_5fold(models, temps, env_waves, use_ast, dev, bs=args.eval_bs)
+    env_raw, env_ts, env_lg = score_waves_5fold(models, temps, env_waves, use_ast, dev, bs=args.eval_bs, return_logits=True)
     env_y_arr = np.asarray(env_y, dtype=int)
-    env_fn_arr = np.asarray(env_fnames)
+    env_scored_mask = env_y_arr >= 0
+
+    # Save lossless keyed full-grid v1 predictions (including float64 raw logits for offline Platt/Temp replay)
+    v1_pred_rows = []
+    for fi, fid in enumerate(fold_ids):
+        v1_pred_rows.append(pd.DataFrame({
+            "filename": env_fnames,
+            "window_start": env_starts,
+            "label": env_y_arr,
+            "label_raw": env_y_raw,
+            "fold": fid,
+            "seed": int(args.seed),
+            "logit": env_lg[fi],
+            "score": env_raw[fi],
+            "score_ts": env_ts[fi],
+        }))
+    sc_mod.save_keyed_predictions(pd.concat(v1_pred_rows, ignore_index=True), out_dir / f"q1_3b_{mode}_v1_fullgrid_preds.csv")
 
     # Audit F-08 diagnostic: if models carry last_state_cpu (cnn_16k_fair), also score last-epoch v1 env AP
     if all(hasattr(m, "last_state_cpu") for m in models):
@@ -684,8 +713,8 @@ def evaluate_all_suites(mode: str, models, temps: list[float], use_ast: bool, ar
             for m in models:
                 m.load_state_dict(m.last_state_cpu, strict=True)
             last_raw, _ = score_waves_5fold(models, temps, env_waves, use_ast, dev, bs=args.eval_bs)
-            last_aps = [float(average_precision_score(env_y_arr, last_raw[fi])) for fi in range(len(models))]
-            last_eces = [calibration.ece(env_y_arr, last_raw[fi]) for fi in range(len(models))]
+            last_aps = [float(average_precision_score(env_y_arr[env_scored_mask], last_raw[fi][env_scored_mask])) for fi in range(len(models))]
+            last_eces = [sc_mod.ece_equal_mass(env_y_arr[env_scored_mask], last_raw[fi][env_scored_mask], n_bins=15) for fi in range(len(models))]
             summary["v1_env_last_epoch"] = {
                 "env_ap": {"mean": float(np.mean(last_aps)), "sd": float(np.std(last_aps, ddof=0)), "per_fold": last_aps},
                 "env_ece": {"mean": float(np.mean(last_eces)), "sd": float(np.std(last_eces, ddof=0)), "per_fold": last_eces},
@@ -698,29 +727,29 @@ def evaluate_all_suites(mode: str, models, temps: list[float], use_ast: bool, ar
     for tag, mat in (("raw", env_raw), ("temp_scaled", env_ts)):
         fold_stats = []
         for fi in range(len(models)):
-            p = mat[fi]
-            # Per-recording EM + HMM-6 exactly like deploy_threshold.py
-            per_rec_err, per_rec_fa_05, per_rec_fa_em, per_rec_f1_em = [], [], [], []
-            hmm_posts = np.zeros_like(p)
-            for rec in sorted(set(env_fnames)):
-                m = env_fn_arr == rec
-                yr, pr = env_y_arr[m], p[m]
-                thr_em, pi_em = adapt.em_prior(pr, prior_src=adapt.SOURCE_PRIOR)
-                per_rec_err.append(abs(float(pi_em) - float(yr.mean())))
-                neg = yr == 0
-                per_rec_fa_05.append(float(((pr >= 0.5) & neg).sum()) * (720.0 / len(yr)))
-                per_rec_fa_em.append(float(((pr >= thr_em) & neg).sum()) * (720.0 / len(yr)))
-                from sklearn.metrics import f1_score
-                per_rec_f1_em.append(float(f1_score(yr, pr >= thr_em, zero_division=0)))
-                hmm_posts[m], _ = adapt.hmm_posterior(pr, prior_src=adapt.SOURCE_PRIOR, event_windows=6.0)
+            df_fg = pd.DataFrame({
+                "filename": env_fnames,
+                "window_start": env_starts,
+                "label": env_y_arr,
+                "score": mat[fi].astype(np.float64),
+            })
+            ev = envset.evaluate_env_adaptation(df_fg, prior_src=adapt.SOURCE_PRIOR, event_windows=6.0)
+            p_sc = mat[fi][env_scored_mask]
+            y_sc = env_y_arr[env_scored_mask]
+            per_rec_err = [abs(r["em_prior_full_grid"] - r["true_share_scored"]) for r in ev["per_recording"].values()]
             fold_stats.append({
-                "env_ap": float(average_precision_score(env_y_arr, p)),
-                "hmm6_ap": float(average_precision_score(env_y_arr, hmm_posts)),
-                "env_ece": calibration.ece(env_y_arr, p),
+                "env_ap": ev["pooled"]["raw_05"]["ap"],
+                "hmm6_ap": ev["pooled"]["hmm_offline"]["ap"],
+                "hmm6_causal_ap": ev["pooled"]["hmm_causal"]["ap"],
+                "env_ece": sc_mod.ece_equal_mass(y_sc, p_sc, n_bins=15),
                 "em_share_err": float(np.mean(per_rec_err)),
-                "fa_h_05": float(np.mean(per_rec_fa_05)),
-                "fa_h_em": float(np.mean(per_rec_fa_em)),
-                "f1_em": float(np.mean(per_rec_f1_em)),
+                "fa_h_05": ev["pooled"]["raw_05"]["fp_win_per_scored_h_rec_mean"],
+                "fa_h_em": ev["pooled"]["em"]["fp_win_per_scored_h_rec_mean"],
+                "fnr_05": ev["pooled"]["raw_05"]["fnr_rec_mean"],
+                "fnr_em": ev["pooled"]["em"]["fnr_rec_mean"],
+                "f1_em": float(np.mean([r["em"]["f1"] for r in ev["per_recording"].values()])),
+                "hmm_clamped": float(ev["hmm_clamped_count"]),
+                "hmm_saturated": float(ev["hmm_saturated_count"]),
             })
         summary[f"v1_env_{tag}"] = {
             k: {"mean": float(np.mean([d[k] for d in fold_stats])), "sd": float(np.std([d[k] for d in fold_stats], ddof=0))}
@@ -737,15 +766,17 @@ def evaluate_all_suites(mode: str, models, temps: list[float], use_ast: bool, ar
     fnames, starts_all, labels_all = [], [], []
     raw_by_fold = [[] for _ in range(len(models))]
     ts_by_fold = [[] for _ in range(len(models))]
+    lg_by_fold = [[] for _ in range(len(models))]
     buf_w, buf_info = [], []
 
     def flush_3k():
         if not buf_w:
             return
-        r_b, t_b = score_waves_5fold(models, temps, buf_w, use_ast, dev, bs=args.eval_bs)
+        r_b, t_b, l_b = score_waves_5fold(models, temps, buf_w, use_ast, dev, bs=args.eval_bs, return_logits=True)
         for fi in range(len(models)):
             raw_by_fold[fi].append(r_b[fi])
             ts_by_fold[fi].append(t_b[fi])
+            lg_by_fold[fi].append(l_b[fi])
         for fn, st_s, lb in buf_info:
             fnames.append(fn); starts_all.append(st_s); labels_all.append(lb)
         buf_w.clear(); buf_info.clear()
@@ -761,13 +792,37 @@ def evaluate_all_suites(mode: str, models, temps: list[float], use_ast: bool, ar
             print(f"  [{mode}] 3K scored {k + 1}/{len(meta3k)} clips", flush=True)
     flush_3k()
 
+    # Save lossless gzipped window-level raw logits + scores for exact offline Platt/Temp/EM/equal-duration replay
+    win_pred_parts = []
+    for fi, fid in enumerate(fold_ids):
+        win_pred_parts.append(pd.DataFrame({
+            "filename": fnames,
+            "window_start": starts_all,
+            "label": labels_all,
+            "fold": fid,
+            "seed": int(args.seed),
+            "logit": np.concatenate(lg_by_fold[fi]).astype(np.float64),
+            "score": np.concatenate(raw_by_fold[fi]).astype(np.float64),
+        }))
+    win_df_all = pd.concat(win_pred_parts, ignore_index=True)
+    win_df_all.sort_values(["filename", "window_start", "fold", "seed"], kind="mergesort").to_csv(
+        out_dir / f"q1_3b_{mode}_3k_win_preds.csv.gz", index=False, float_format="%.17g", compression="gzip"
+    )
+    del win_pred_parts, win_df_all
+
     for tag, fold_parts in (("raw", raw_by_fold), ("temp_scaled", ts_by_fold)):
         fold_res = []
+        clip_pred_parts = []
         for fi in range(len(models)):
             wdf = pd.DataFrame({"filename": fnames, "window_start": starts_all, "label": labels_all,
-                                "score": np.concatenate(fold_parts[fi])})
+                                "score": np.concatenate(fold_parts[fi]).astype(np.float64)})
             fold_res.append(e3k.evaluate_slices(wdf, meta3k, v1_hex))
+            cdf = wdf.groupby("filename", as_index=False).agg(label=("label", "first"), score=("score", "mean"))
+            cdf["fold"] = fold_ids[fi]
+            cdf["seed"] = int(args.seed)
+            clip_pred_parts.append(cdf)
         summary[f"asdb3k_{tag}"] = e3k.aggregate_folds(fold_res)
+        sc_mod.save_keyed_predictions(pd.concat(clip_pred_parts, ignore_index=True), out_dir / f"q1_3b_{mode}_3k_{tag}_clip_preds.csv")
 
     # 3. ESC-50 (strictly opt-in; offline fail-fast if explicitly requested)
     if args.esc50_dir:
@@ -886,6 +941,7 @@ def run_smoke_test(args) -> int:
         ("cnn_16k_fair", lambda: build_cnn_16k(dev), False, True, False, 32),
         ("ft_efficientat", lambda: build_ft_efficientat(args.efficientat_repo, dev), False, False, False, args.bs_eff),
         ("ft_efficientat_mictilt", lambda: build_ft_efficientat(args.efficientat_repo, dev), False, False, True, args.bs_eff),
+        ("ft_ast_plain", lambda: build_ft_ast(dev), True, False, True, args.bs_ast),
         ("ft_ast_mictilt", lambda: build_ft_ast(dev), True, False, True, args.bs_ast),
         ("ft_passt", lambda: build_ft_passt(dev), False, False, False, args.bs_passt),
     ]
@@ -969,16 +1025,14 @@ def run_smoke_test(args) -> int:
                 lg = model(xb)
                 loss = Fn.binary_cross_entropy_with_logits(lg, yb_step)
         assert torch.isfinite(loss), f"{mname} FT loss non-finite!"
+        # Verify finite gradients BEFORE optimizer step, then step and verify weights update
         if use_amp:
             scaler.scale(loss).backward()
             scaler.unscale_(opt)
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            scaler.step(opt)
-            scaler.update()
         else:
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            opt.step()
         bad_head = [(i, p.grad is None, None if p.grad is None else bool(torch.isfinite(p.grad).all()))
                     for i, p in enumerate(model.head_params())
                     if p.grad is None or not torch.isfinite(p.grad).all()]
@@ -990,23 +1044,35 @@ def run_smoke_test(args) -> int:
         )
         assert all(torch.isfinite(p.grad).all() for p in bb_with_grad), f"{mname} non-finite backbone grad"
         assert any(float(p.grad.abs().sum()) > 0.0 for p in bb_with_grad), f"{mname} all-zero backbone grads"
+        head_before = [p.detach().cpu().clone() for p in model.head_params()]
+        if use_amp:
+            scaler.step(opt)
+            scaler.update()
+        else:
+            opt.step()
+        assert any(not torch.equal(h0, p.detach().cpu()) for h0, p in zip(head_before, model.head_params())), (
+            f"{mname} head weights did not update after optimizer step!"
+        )
         ft_ep = 1 if use_lpft else 0
         tracker.update(ft_ep, 0.85, lambda: {"ok": 1}, np.zeros(4))
         assert tracker.best_ep == ft_ep and tracker.best_state is not None
 
-        # Eval swap test: move 2 copies to CPU, run score_waves_5fold 1-at-a-time on GPU (FP16 no_grad)
+        # Eval swap test: move 2 independent copies to CPU, run score_waves_5fold 1-at-a-time on GPU
+        import copy
         model.cpu().eval()
-        raw_p, ts_p = score_waves_5fold([model, model], [1.0, 1.5], synth_waves, use_ast, dev, bs=4)
+        m_copy = copy.deepcopy(model).cpu().eval()
+        raw_p, ts_p = score_waves_5fold([model, m_copy], [1.0, 1.5], synth_waves, use_ast, dev, bs=4)
         assert raw_p.shape == (2, 4) and ts_p.shape == (2, 4)
         assert np.all(np.isfinite(raw_p)) and np.all((raw_p >= 0.0) & (raw_p <= 1.0))
         if dev.type == "cuda":
             assert next(model.parameters()).device.type == "cpu", f"{mname} stayed on GPU after score_waves_5fold!"
-        del model, opt, scaler
+        del model, m_copy, opt, scaler
         if dev.type == "cuda":
             torch.cuda.empty_cache()
         print(f"[smoke_test]   {mname} PASSED", flush=True)
 
-    print(f"[smoke_test] ALL {total_checks}/{total_checks} PRE-FLIGHT SMOKE TESTS PASSED — SAFE TO LAUNCH FULL RUNS!", flush=True)
+    tested_names = [m[0] for m in modes_to_test]
+    print(f"[smoke_test] PASSED ({len(tested_names)} mode(s) verified: {tested_names})", flush=True)
     return 0
 
 
@@ -1017,8 +1083,11 @@ def main(argv=None) -> int:
     ap.add_argument("--smoke_mode", default="all",
                     help="Restrict --smoke_test to a single mode (e.g. ft_passt) or 'all'")
     ap.add_argument("--mode", default="",
-                    choices=["", "temp_scale_ast", "ft_efficientat", "ft_passt", "ft_ast_mictilt",
+                    choices=["", "temp_scale_ast", "ft_efficientat", "ft_passt", "ft_ast_plain", "ft_ast_mictilt",
                              "ft_efficientat_mictilt", "cnn_16k_fair"])
+    ap.add_argument("--folds", default="1,2,3,4,5", help="Comma-separated fold IDs (1..5), e.g. '1' for single-fold job")
+    ap.add_argument("--fixed_epochs", action="store_true",
+                    help="Disable early stopping so matched plain vs tilt arms receive identical update budgets")
     ap.add_argument("--v1_meta", default="")
     ap.add_argument("--v1_wav_dir", default="")
     ap.add_argument("--v1_data_dir", default="")
@@ -1050,6 +1119,16 @@ def main(argv=None) -> int:
         if not getattr(args, req):
             ap.error(f"--{req} is required unless --smoke_test is set")
 
+    try:
+        folds_list = [int(x.strip()) for x in args.folds.split(",") if x.strip()]
+    except ValueError:
+        ap.error(f"Invalid --folds {args.folds!r}; expected comma-separated integers in 1..5")
+    if not folds_list or any(f not in (1, 2, 3, 4, 5) for f in folds_list) or len(set(folds_list)) != len(folds_list):
+        ap.error(f"Invalid --folds {args.folds!r}; expected unique subset of 1..5")
+    # Canonical ascending order ensures exact alignment with sorted checkpoint loaders and exported fold IDs
+    folds_list = sorted(folds_list)
+    args.folds_list = folds_list
+
     if args.eval_bs <= 0:
         args.eval_bs = 32 if args.mode == "ft_passt" else 64
 
@@ -1073,11 +1152,15 @@ def main(argv=None) -> int:
     store = AudioStore(args.v1_wav_dir)
 
     models, temps, fold_infos = [], [], []
-    use_ast = args.mode in ("temp_scale_ast", "ft_ast_mictilt")
+    use_ast = args.mode in ("temp_scale_ast", "ft_ast_plain", "ft_ast_mictilt")
 
     if args.mode == "temp_scale_ast":
-        ckpts = q3a.parse_fold_checkpoints(args.ast_glob)
-        for fi, cp in ckpts:
+        ckpt_map = dict(q3a.parse_fold_checkpoints(args.ast_glob))
+        missing_f = [fi for fi in folds_list if fi not in ckpt_map]
+        if missing_f:
+            raise FileNotFoundError(f"Missing checkpoints for fold(s) {missing_f} matching {args.ast_glob!r}")
+        for fi in folds_list:
+            cp = ckpt_map[fi]
             core = MetaAST(build_ast(pretrained=None, max_length=512))
             sd = torch.load(cp, map_location="cpu", weights_only=True)
             sd = {k: (v.float() if v.is_floating_point() else v) for k, v in sd.items()}
@@ -1111,7 +1194,7 @@ def main(argv=None) -> int:
                 torch.cuda.empty_cache()
             models.append(m); temps.append(T); fold_infos.append({"fold": fi, "ckpt": Path(cp).name, "temp_T": T})
     elif args.mode == "cnn_16k_fair":
-        for fi in range(1, 6):
+        for fi in folds_list:
             m, T, info = train_cnn_16k_fold(fi, args.seed, v1_meta, store, dev)
             if args.save_weights_dir:
                 wdir = Path(args.save_weights_dir)
@@ -1122,7 +1205,7 @@ def main(argv=None) -> int:
                 torch.cuda.empty_cache()
             models.append(m); temps.append(T); fold_infos.append(info)
     else:
-        for fi in range(1, 6):
+        for fi in folds_list:
             m, T, info = train_one_fold(args.mode, fi, args.seed, v1_meta, store, args, dev)
             if args.save_weights_dir:
                 wdir = Path(args.save_weights_dir)
@@ -1144,6 +1227,34 @@ def main(argv=None) -> int:
                 m.cpu()
                 torch.cuda.empty_cache()
             models.append(m); temps.append(T); fold_infos.append(info)
+
+    # Fit strictly disjoint source-only Temperature + Platt calibrators on held-out CV fold te_df
+    # (strictly disjoint from BOTH train sessions tr_df AND model-selection sessions va_df) for external targets.
+    from metaast import calibration_fit as cal_mod
+
+    disjoint_calibrators = {}
+    grp_col = F.SESSION if F.SESSION in v1_meta.columns else F.FILENAME
+    for m_obj, fid in zip(models, folds_list):
+        tr_df_f, va_df_f, te_df_f = fold_split(v1_meta, fid)
+        te_wins, te_y, te_grps = [], [], []
+        for fn, yv, gv in zip(te_df_f[F.FILENAME].astype(str), te_df_f["y"].astype(int), te_df_f[grp_col].astype(str)):
+            w = store.load(fn)
+            for s in window_starts(len(w), seg_len=SEG_SAMPLES, hop=int(2.5 * SR)):
+                te_wins.append(w[s:s + SEG_SAMPLES].astype(np.float32))
+                te_y.append(int(yv))
+                te_grps.append(gv)
+        _, _, te_lg = score_waves_5fold([m_obj], [1.0], te_wins, use_ast, dev, bs=args.eval_bs, return_logits=True)
+        cal_params = cal_mod.fit_source_calibrators(
+            te_lg[0],
+            np.asarray(te_y, dtype=int),
+            te_grps,
+            train_groups=set(tr_df_f[grp_col].astype(str)),
+            selection_groups=set(va_df_f[grp_col].astype(str)),
+        )
+        cal_params["fold"] = int(fid)
+        cal_params["calibration_split"] = "heldout_source_cv_fold"
+        disjoint_calibrators[f"fold_{fid}"] = cal_params
+    cal_mod.save_calibrator(disjoint_calibrators, out_dir / f"q1_3b_{args.mode}_calibrators.json")
 
     (out_dir / f"q1_3b_{args.mode}_folds.json").write_text(json.dumps(fold_infos, indent=2))
     evaluate_all_suites(args.mode, models, temps, use_ast, args, dev, out_dir)

@@ -118,56 +118,56 @@ def iter_tar_wavs(tar_dir: str | Path, meta: pd.DataFrame):
 
 def slice_metrics(y_win: np.ndarray, p_win: np.ndarray, clip_ids: np.ndarray,
                   y_clip: np.ndarray, p_clip: np.ndarray,
-                  prior_src: float = adapt.SOURCE_PRIOR) -> dict:
-    """Compute discrimination, calibration, and frozen Stage-1 EM metrics on one evaluation slice."""
+                  prior_src: float = adapt.SOURCE_PRIOR,
+                  is_zeroshot: bool = False) -> dict:
+    """Compute discrimination, matched-unit clip+window calibration, and eligible Stage-1 EM metrics on one slice."""
+    from metaast import scorer as sc_mod
+
     y_win = np.asarray(y_win, dtype=int)
-    p_win = np.clip(np.asarray(p_win, dtype=float), 1e-6, 1.0 - 1e-6)
+    p_win = np.asarray(p_win, dtype=np.float64)
     y_clip = np.asarray(y_clip, dtype=int)
-    p_clip = np.clip(np.asarray(p_clip, dtype=float), 1e-6, 1.0 - 1e-6)
+    p_clip = np.asarray(p_clip, dtype=np.float64)
     if len(y_win) == 0 or len(np.unique(y_win)) < 2 or len(np.unique(y_clip)) < 2:
         return {"n_clips": int(len(y_clip)), "n_windows": int(len(y_win)), "valid": False}
 
-    thr_em, pi_em = adapt.em_prior(p_win, prior_src=prior_src)
-    p_win_em = calibration.shift_prior(p_win, prior_src, pi_em)
-    true_win_share = float(y_win.mean())
-    cc_share = float((p_win >= 0.5).mean())
-
-    def op(thr: float):
-        hat = p_win >= thr
-        pos = y_win == 1
-        neg = y_win == 0
-        fpr = float((hat & neg).sum() / max(1, neg.sum()))
-        fnr = float((~hat & pos).sum() / max(1, pos.sum()))
-        f1 = float(f1_score(y_win, hat, zero_division=0))
-        return {"fpr": fpr, "fnr": fnr, "f1": f1}
+    w_u = sc_mod.score_binary_unit(y_win, p_win, prior_src=prior_src, is_zeroshot=is_zeroshot)
+    c_u = sc_mod.score_binary_unit(y_clip, p_clip, prior_src=prior_src, is_zeroshot=is_zeroshot)
 
     return {
         "valid": True,
+        "is_zeroshot": bool(is_zeroshot),
         "n_clips": int(len(y_clip)),
         "n_pos_clips": int(y_clip.sum()),
         "n_windows": int(len(y_win)),
-        "true_win_share": true_win_share,
-        "win_ap": float(average_precision_score(y_win, p_win)),
-        "clip_ap": float(average_precision_score(y_clip, p_clip)),
-        "win_roc_auc": float(roc_auc_score(y_win, p_win)),
-        "clip_roc_auc": float(roc_auc_score(y_clip, p_clip)),
+        "true_win_share": w_u["true_share"],
+        "true_clip_share": c_u["true_share"],
+        "win_ap": w_u["ap"],
+        "clip_ap": c_u["ap"],
+        "win_roc_auc": w_u["roc_auc"],
+        "clip_roc_auc": c_u["roc_auc"],
         "win_fnr_at_5fpr": float(metrics.fnr_at_fpr(y_win, p_win, 0.05)),
-        "raw_win_ece": calibration.ece(y_win, p_win),
-        "em_win_ece": calibration.ece(y_win, p_win_em),
-        "raw_win_brier": calibration.brier(y_win, p_win),
-        "em_win_brier": calibration.brier(y_win, p_win_em),
-        "raw_win_nll": calibration.nll(y_win, p_win),
-        "em_share_est": float(pi_em),
-        "em_share_abs_err": abs(float(pi_em) - true_win_share),
-        "cc_share_abs_err": abs(cc_share - true_win_share),
-        "em_thr": float(thr_em),
-        "op_05": op(0.5),
-        "op_em": op(thr_em),
+        "raw_win_ece": w_u["ece"],
+        "raw_clip_ece": c_u["ece"],
+        "raw_clip_ece_by_bins": c_u["ece_by_bins"],
+        "em_win_ece": w_u["em_ece"],
+        "raw_win_brier": w_u["brier"],
+        "raw_clip_brier": c_u["brier"],
+        "em_win_brier": w_u["em_brier"],
+        "raw_win_nll": w_u["nll"],
+        "raw_clip_nll": c_u["nll"],
+        "em_share_est": w_u["em_share_est"],
+        "em_share_abs_err": w_u["em_share_abs_err"],
+        "cc_share_abs_err": w_u["cc_share_abs_err"],
+        "em_thr": w_u["em_thr"],
+        "op_05": w_u["op_05"],
+        "op_em": w_u["op_em"],
+        "clip_op_05": c_u["op_05"],
     }
 
 
 def evaluate_slices(win_df: pd.DataFrame, meta: pd.DataFrame,
-                    v1_hex_ids: set[str] | None = None) -> dict[str, dict]:
+                    v1_hex_ids: set[str] | None = None,
+                    is_zeroshot: bool = False) -> dict[str, dict]:
     """Evaluate all predefined confirmatory slices for one fold's window predictions."""
     m = win_df.merge(meta[["filename", "label", "location", "mic"] + (["hex_id"] if "hex_id" in meta.columns else [])],
                      on="filename", how="left", suffixes=("", "_m"))
@@ -207,6 +207,7 @@ def evaluate_slices(win_df: pd.DataFrame, meta: pd.DataFrame,
         out[sname] = slice_metrics(
             sub_w["label"].to_numpy(), sub_w["score"].to_numpy(), sub_w["filename"].to_numpy(),
             sub_c["label"].to_numpy(), sub_c["score"].to_numpy(),
+            is_zeroshot=is_zeroshot,
         )
     return out
 
@@ -224,21 +225,36 @@ def aggregate_folds(fold_results: list[dict[str, dict]]) -> dict[str, dict]:
                "n_pos_clips": vals[0]["n_pos_clips"], "n_windows": vals[0]["n_windows"],
                "true_win_share": vals[0]["true_win_share"]}
         for k in ("win_ap", "clip_ap", "win_roc_auc", "clip_roc_auc", "win_fnr_at_5fpr",
-                  "raw_win_ece", "em_win_ece", "raw_win_brier", "em_win_brier",
-                  "raw_win_nll", "em_share_est", "em_share_abs_err", "cc_share_abs_err"):
-            arr = np.array([v[k] for v in vals], dtype=float)
-            rec[k] = {"mean": float(arr.mean()), "sd": float(arr.std(ddof=0))}
-        for opk in ("op_05", "op_em"):
-            rec[opk] = {}
-            for mk in ("fpr", "fnr", "f1"):
-                arr = np.array([v[opk][mk] for v in vals], dtype=float)
-                rec[opk][mk] = {"mean": float(arr.mean()), "sd": float(arr.std(ddof=0))}
+                  "raw_win_ece", "raw_clip_ece", "em_win_ece", "raw_win_brier", "raw_clip_brier",
+                  "em_win_brier", "raw_win_nll", "raw_clip_nll",
+                  "em_share_est", "em_share_abs_err", "cc_share_abs_err"):
+            raw_vals = [v.get(k) for v in vals]
+            if any(x is None for x in raw_vals):
+                rec[k] = None
+            else:
+                arr = np.array(raw_vals, dtype=float)
+                rec[k] = {"mean": float(arr.mean()), "sd": float(arr.std(ddof=0))}
+        for opk in ("op_05", "op_em", "clip_op_05"):
+            if any(v.get(opk) is None for v in vals):
+                rec[opk] = None
+            else:
+                rec[opk] = {}
+                for mk in ("fpr", "fnr", "f1"):
+                    arr = np.array([v[opk][mk] for v in vals], dtype=float)
+                    rec[opk][mk] = {"mean": float(arr.mean()), "sd": float(arr.std(ddof=0))}
+        if all(isinstance(v.get("raw_clip_ece_by_bins"), dict) for v in vals):
+            rec["raw_clip_ece_by_bins"] = {}
+            for bk in vals[0]["raw_clip_ece_by_bins"]:
+                arr = np.array([v["raw_clip_ece_by_bins"][bk] for v in vals], dtype=float)
+                rec["raw_clip_ece_by_bins"][bk] = {"mean": float(arr.mean()), "sd": float(arr.std(ddof=0))}
         agg[s] = rec
     return agg
 
 
 def format_markdown(model_name: str, agg: dict[str, dict]) -> str:
     def ms(d, k=100.0, dec=2):
+        if d is None:
+            return "N/A"
         return f"{k * d['mean']:.{dec}f} ± {k * d['sd']:.{dec}f}"
 
     lines = [
@@ -250,11 +266,13 @@ def format_markdown(model_name: str, agg: dict[str, dict]) -> str:
     for s, r in agg.items():
         if not r.get("valid"):
             continue
+        em_f1 = "N/A" if r.get("op_em") is None else f"{100*r['op_em']['f1']['mean']:.1f}"
+        em_fpr = "N/A" if r.get("op_em") is None else f"{100*r['op_em']['fpr']['mean']:.1f}"
         lines.append(
             f"| {s} | {r['n_clips']} ({r['n_pos_clips']}) | {ms(r['win_ap'])} | {ms(r['clip_ap'])} | "
             f"{ms(r['raw_win_ece'])} | {ms(r['em_win_ece'])} | {ms(r['em_share_abs_err'], 100, 1)} | "
-            f"{100*r['op_05']['f1']['mean']:.1f} / {100*r['op_em']['f1']['mean']:.1f} | "
-            f"{100*r['op_05']['fpr']['mean']:.1f} / {100*r['op_em']['fpr']['mean']:.1f} |"
+            f"{100*r['op_05']['f1']['mean']:.1f} / {em_f1} | "
+            f"{100*r['op_05']['fpr']['mean']:.1f} / {em_fpr} |"
         )
     return "\n".join(lines) + "\n"
 
@@ -289,13 +307,13 @@ def _score_windows_ast(models, waves_16k: list[np.ndarray], dev, bs: int = 64) -
     from metaast.fbank import logmel
 
     feats = torch.stack([logmel(w) for w in waves_16k])
-    out = np.zeros((len(models), len(waves_16k)), dtype=np.float32)
+    out = np.zeros((len(models), len(waves_16k)), dtype=np.float64)
     with torch.no_grad():
         for i in range(0, len(feats), bs):
             xb = feats[i:i + bs].to(dev)
             with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
                 for m_idx, m in enumerate(models):
-                    p = torch.sigmoid(m(xb)["logit"].float()).cpu().numpy()
+                    p = torch.sigmoid(m(xb)["logit"].double()).cpu().numpy()
                     out[m_idx, i:i + len(p)] = p
     return out
 
@@ -308,13 +326,13 @@ def _score_windows_cnn(models, arr_16k: np.ndarray, dev, bs: int = 512) -> tuple
     y22 = resample_poly(arr_16k, fx.SAMPLE_RATE // g, SR // g).astype(np.float32)
     m = fx.mfcc(y22)
     wins, starts = fx.frame_windows(m, hop_seconds=2.5)
-    out = np.zeros((len(models), len(wins)), dtype=np.float32)
+    out = np.zeros((len(models), len(wins)), dtype=np.float64)
     with torch.no_grad():
         for m_idx, model in enumerate(models):
             probs = []
             for i in range(0, len(wins), bs):
                 xb = torch.as_tensor(wins[i:i + bs], dtype=torch.float32, device=dev)
-                probs.append(torch.sigmoid(model(xb)).cpu().numpy())
+                probs.append(torch.sigmoid(model(xb).double()).cpu().numpy())
             out[m_idx] = np.concatenate(probs)
     return out, starts
 
@@ -457,9 +475,9 @@ def main(argv=None) -> int:
             if not batch_w:
                 return
             sc, emb = scorer(batch_w)
-            zs_scores.append(sc["zs_max"])
+            zs_scores.append(np.asarray(sc["zs_max"], dtype=np.float64))
             for fi, clf in enumerate(probes):
-                scores_by_fold[fi].append(clf.predict_proba(emb)[:, 1].astype(np.float32))
+                scores_by_fold[fi].append(clf.predict_proba(emb)[:, 1].astype(np.float64))
             for fn, st_s, lb in batch_info:
                 fnames.append(fn); starts_all.append(st_s); labels_all.append(lb)
             batch_w.clear(); batch_info.clear()
@@ -476,7 +494,7 @@ def main(argv=None) -> int:
         scores_by_fold = [np.concatenate(x) for x in scores_by_fold]
         zs_all = np.concatenate(zs_scores)
         zs_wdf = pd.DataFrame({"filename": fnames, "window_start": starts_all, "label": labels_all, "score": zs_all})
-        zs_res = evaluate_slices(zs_wdf, meta3k, v1_hex)
+        zs_res = evaluate_slices(zs_wdf, meta3k, v1_hex, is_zeroshot=True)
         (out_dir / f"{a.mode}_zeroshot_3k.json").write_text(json.dumps(zs_res, indent=2))
 
     # Aggregate 5 folds
@@ -494,7 +512,8 @@ def main(argv=None) -> int:
     md = format_markdown(a.mode, agg)
     (out_dir / f"{a.mode}_3k_summary.json").write_text(json.dumps({"mode": a.mode, "folds": fold_results, "aggregate": agg}, indent=2))
     (out_dir / f"{a.mode}_3k_summary.md").write_text(md)
-    pd.concat(clip_pred_parts, ignore_index=True).to_csv(out_dir / f"{a.mode}_3k_clip_preds.csv", index=False)
+    from metaast import scorer as sc_mod
+    sc_mod.save_keyed_predictions(pd.concat(clip_pred_parts, ignore_index=True), out_dir / f"{a.mode}_3k_clip_preds.csv")
     print(md, flush=True)
     return 0
 

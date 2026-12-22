@@ -13,9 +13,9 @@ Completed valid records: Notebook 2 (`95afdf7`), `q1_psd_v2` (`4275aa4`). Quaran
 |---|---|---|---|
 | **M01** | Scope & evidence freeze | `PASS` | Decision 30 locked (`records/DECISIONS.md`), baseline inventory captured, full pytest baseline run |
 | **M02** | Local reproducibility repairs | `PASS` | `record.py` Windows fixes, 7 runs quarantined, `metaast/registry.py`, pinned `paper_figs_q1.py`, offline ESC-50 guard; **92/92 full pytest green** |
-| **M03** | Measurement & training repairs | `IN_PROGRESS` | Full-grid v1 inference, HMM saturation + BBSE, clip+window scorer, grouped source calibration, matched `ft_ast_plain` vs `ft_ast_mictilt` |
-| **M04** | Independent code review | `PENDING` | Regression + negative + restart fixtures; independent `reviewer` + `qa` pass (0 Crit/High/Med) |
-| **M05** | Data & existing-run audit | `PENDING` | Manifests, 56 dates, 0 shared mic dates, duplicates, PSD v2 + Block A/B verification |
+| **M03** | Measurement & training repairs | `PASS` | Full-grid v1 inference, zero-lookahead causal HMM + saturation + BBSE, tie-invariant clip+window scorer (`float64`), disjoint source calibration (`Temp`+`Platt`), matched `ft_ast_plain` vs `ft_ast_mictilt` (`crop_rng`/`aug_rng` isolated, `--fixed_epochs`, `--folds`) |
+| **M04** | Independent code review | `PASS` | Independent `reviewer` (`pro`, 1 High + 5 Med + 6 Low found, fixed, re-verified `VERDICT: pass`) + independent `qa` (`QA VERDICT: PASS`, CPU smoke ok); **102/102 full pytest green** |
+| **M05** | Data & existing-run audit | `IN_PROGRESS` | Manifests, 56 dates, 0 shared mic dates, duplicates, PSD v2 + Block A/B verification (`metaast-q1-block-b` complete; `block-a` running) |
 | **M06** | 100-clip blinded label audit | `PENDING` | 35/35/15/15 opaque listening kit for author + weighted estimates & analytical sensitivity bounds |
 | **M07** | GPU smoke & corrected replay | `PENDING` | Real CUDA smoke + full-grid v1 (4,320 win) & keyed 3K prediction export |
 | **M08** | Reliability & instability analysis | `PENDING` | Clip AP/Brier/NLL/ECE, reliability plots, 97.6% bg & 28.4% variance decompositions, 5-fit ensemble |
