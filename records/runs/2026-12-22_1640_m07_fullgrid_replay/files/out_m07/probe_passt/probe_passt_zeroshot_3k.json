@@ -1,0 +1,254 @@
+{
+  "all_postv1": {
+    "valid": true,
+    "is_zeroshot": true,
+    "n_clips": 7573,
+    "n_pos_clips": 2433,
+    "n_windows": 75811,
+    "true_win_share": 0.5253986888446268,
+    "true_clip_share": 0.3212729433513799,
+    "win_ap": 0.9486596949015085,
+    "clip_ap": 0.973365791049059,
+    "win_roc_auc": 0.934103880794634,
+    "clip_roc_auc": 0.9845072855244282,
+    "win_fnr_at_5fpr": 0.24837438176294846,
+    "raw_win_ece": 0.4751398085884557,
+    "raw_clip_ece": 0.2920957422367345,
+    "raw_clip_ece_by_bins": {
+      "10": 0.2919628793202268,
+      "15": 0.2920957422367345,
+      "20": 0.29227553486430313
+    },
+    "em_win_ece": null,
+    "raw_win_brier": 0.44065752569141836,
+    "raw_clip_brier": 0.2700697114716543,
+    "em_win_brier": null,
+    "raw_win_nll": 1.897036283864886,
+    "raw_clip_nll": 0.9676671622300039,
+    "em_share_est": null,
+    "em_share_abs_err": null,
+    "cc_share_abs_err": 0.5161520096028281,
+    "em_thr": null,
+    "op_05": {
+      "fpr": 0.0,
+      "fnr": 0.9824006427154729,
+      "f1": 0.03458995361689529
+    },
+    "op_em": null,
+    "clip_op_05": {
+      "fpr": 0.0,
+      "fnr": 1.0,
+      "f1": 0.0
+    }
+  },
+  "mic1_temporal": {
+    "valid": true,
+    "is_zeroshot": true,
+    "n_clips": 6032,
+    "n_pos_clips": 1954,
+    "n_windows": 59322,
+    "true_win_share": 0.5187957250261286,
+    "true_clip_share": 0.3239389920424403,
+    "win_ap": 0.948357382182837,
+    "clip_ap": 0.9736769348927792,
+    "win_roc_auc": 0.9349881594937924,
+    "clip_roc_auc": 0.9851252671172123,
+    "win_fnr_at_5fpr": 0.24551598648297374,
+    "raw_win_ece": 0.4715879128460109,
+    "raw_clip_ece": 0.29636352906883257,
+    "raw_clip_ece_by_bins": {
+      "10": 0.29606413747105786,
+      "15": 0.29636352906883257,
+      "20": 0.2963797972629453
+    },
+    "em_win_ece": null,
+    "raw_win_brier": 0.43925681957053064,
+    "raw_clip_brier": 0.2750143156758479,
+    "em_win_brier": null,
+    "raw_win_nll": 1.9451766623616642,
+    "raw_clip_nll": 1.010151397527987,
+    "em_share_est": null,
+    "em_share_abs_err": null,
+    "cc_share_abs_err": 0.5094400053942888,
+    "em_thr": null,
+    "op_05": {
+      "fpr": 0.0,
+      "fnr": 0.981966467377177,
+      "f1": 0.03542817018288596
+    },
+    "op_em": null,
+    "clip_op_05": {
+      "fpr": 0.0,
+      "fnr": 1.0,
+      "f1": 0.0
+    }
+  },
+  "mic2_pdm_hardware": {
+    "valid": true,
+    "is_zeroshot": true,
+    "n_clips": 1541,
+    "n_pos_clips": 479,
+    "n_windows": 16489,
+    "true_win_share": 0.5491539814421735,
+    "true_clip_share": 0.3108371187540558,
+    "win_ap": 0.964565056862376,
+    "clip_ap": 0.9869165223300468,
+    "win_roc_auc": 0.9526410657853162,
+    "clip_roc_auc": 0.9930961002402211,
+    "win_fnr_at_5fpr": 0.2014356709000552,
+    "raw_win_ece": 0.4879183615166688,
+    "raw_clip_ece": 0.2769522059859976,
+    "raw_clip_ece_by_bins": {
+      "10": 0.2769489962580089,
+      "15": 0.2769522059859976,
+      "20": 0.27694899625800895
+    },
+    "em_win_ece": null,
+    "raw_win_brier": 0.44569680572679343,
+    "raw_clip_brier": 0.25071484284109286,
+    "em_win_brier": null,
+    "raw_win_nll": 1.7238430318067934,
+    "raw_clip_nll": 0.8013693638410132,
+    "em_share_est": null,
+    "em_share_abs_err": null,
+    "cc_share_abs_err": 0.5402995936685062,
+    "em_thr": null,
+    "op_05": {
+      "fpr": 0.0,
+      "fnr": 0.9838763114301491,
+      "f1": 0.03173568090424954
+    },
+    "op_em": null,
+    "clip_op_05": {
+      "fpr": 0.0,
+      "fnr": 1.0,
+      "f1": 0.0
+    }
+  },
+  "loc0_seen_site": {
+    "valid": true,
+    "is_zeroshot": true,
+    "n_clips": 7430,
+    "n_pos_clips": 2391,
+    "n_windows": 74420,
+    "true_win_share": 0.5260279494759473,
+    "true_clip_share": 0.3218034993270525,
+    "win_ap": 0.9502683970691208,
+    "clip_ap": 0.9749697686558496,
+    "win_roc_auc": 0.9356867167222661,
+    "clip_roc_auc": 0.9852763667151966,
+    "win_fnr_at_5fpr": 0.24050374230464658,
+    "raw_win_ece": 0.47524297576977714,
+    "raw_clip_ece": 0.2923453106742799,
+    "raw_clip_ece_by_bins": {
+      "10": 0.29221267335547585,
+      "15": 0.2923453106742799,
+      "20": 0.29252433560826796
+    },
+    "em_win_ece": null,
+    "raw_win_brier": 0.440370420018602,
+    "raw_clip_brier": 0.2700307139531618,
+    "em_win_brier": null,
+    "raw_win_nll": 1.8925604899059432,
+    "raw_clip_nll": 0.9645124597699815,
+    "em_share_est": null,
+    "em_share_abs_err": null,
+    "cc_share_abs_err": 0.5166487503359312,
+    "em_thr": null,
+    "op_05": {
+      "fpr": 0.0,
+      "fnr": 0.9821697703527729,
+      "f1": 0.03503576358388756
+    },
+    "op_em": null,
+    "clip_op_05": {
+      "fpr": 0.0,
+      "fnr": 1.0,
+      "f1": 0.0
+    }
+  },
+  "loc345_unseen_sites": {
+    "valid": true,
+    "is_zeroshot": true,
+    "n_clips": 143,
+    "n_pos_clips": 42,
+    "n_windows": 1391,
+    "true_win_share": 0.49173256649892166,
+    "true_clip_share": 0.2937062937062937,
+    "win_ap": 0.8241674362072315,
+    "clip_ap": 0.8014413365545209,
+    "win_roc_auc": 0.8277872900071963,
+    "clip_roc_auc": 0.9031117397454032,
+    "win_fnr_at_5fpr": 0.6491228070175439,
+    "raw_win_ece": 0.4696202531363077,
+    "raw_clip_ece": 0.2796338184830034,
+    "raw_clip_ece_by_bins": {
+      "10": 0.2795247518930205,
+      "15": 0.2796338184830034,
+      "20": 0.2797495198776931
+    },
+    "em_win_ece": null,
+    "raw_win_brier": 0.4560179887906192,
+    "raw_clip_brier": 0.2720959461737479,
+    "em_win_brier": null,
+    "raw_win_nll": 2.1364960871894985,
+    "raw_clip_nll": 1.1315793250129902,
+    "em_share_est": null,
+    "em_share_abs_err": null,
+    "cc_share_abs_err": 0.48957584471603166,
+    "em_thr": null,
+    "op_05": {
+      "fpr": 0.0,
+      "fnr": 0.9956140350877193,
+      "f1": 0.008733624454148471
+    },
+    "op_em": null,
+    "clip_op_05": {
+      "fpr": 0.0,
+      "fnr": 1.0,
+      "f1": 0.0
+    }
+  },
+  "unseen_airframes": {
+    "valid": true,
+    "is_zeroshot": true,
+    "n_clips": 6133,
+    "n_pos_clips": 993,
+    "n_windows": 52243,
+    "true_win_share": 0.3112952931493214,
+    "true_clip_share": 0.1619109734224686,
+    "win_ap": 0.900232941663889,
+    "clip_ap": 0.9458630209489891,
+    "win_roc_auc": 0.9336284613221042,
+    "clip_roc_auc": 0.9837171484437757,
+    "win_fnr_at_5fpr": 0.2513681362602226,
+    "raw_win_ece": 0.27965993551537244,
+    "raw_clip_ece": 0.14618865446196236,
+    "raw_clip_ece_by_bins": {
+      "10": 0.14602970124107062,
+      "15": 0.14618865446196236,
+      "20": 0.14624966855839291
+    },
+    "em_win_ece": null,
+    "raw_win_brier": 0.25974299113156746,
+    "raw_clip_brier": 0.1352064860441262,
+    "em_win_brier": null,
+    "raw_win_nll": 1.1224298697920247,
+    "raw_clip_nll": 0.48475750630506076,
+    "em_share_est": null,
+    "em_share_abs_err": null,
+    "cc_share_abs_err": 0.3047298202630017,
+    "em_thr": null,
+    "op_05": {
+      "fpr": 0.0,
+      "fnr": 0.9789091803480293,
+      "f1": 0.041310369745874986
+    },
+    "op_em": null,
+    "clip_op_05": {
+      "fpr": 0.0,
+      "fnr": 1.0,
+      "f1": 0.0
+    }
+  }
+}

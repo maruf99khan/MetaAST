@@ -1,0 +1,49 @@
+# Milestone M10 — Controlled Prior-Shift & Background-Shift Experiments (CC vs Mean-P vs EM vs BBSE vs Oracle)
+
+| System | Regime | True pi | CC |err| pp | Mean-P |err| pp | EM |err| pp | BBSE |err| pp (infeas %) | Oracle ECE % | EM ECE % |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `q1_3b_temp_scale_ast` | `prevalence_only_mic1` | 5% | 0.88 | 4.81 | 3.16 | 0.26 (0%) | 2.46 | 3.31 |
+| `q1_3b_temp_scale_ast` | `prevalence_only_mic1` | 20% | 0.56 | 2.71 | 4.00 | 0.34 (0%) | 4.53 | 5.06 |
+| `q1_3b_temp_scale_ast` | `prevalence_only_mic1` | 35% | 0.15 | 0.57 | 3.19 | 0.26 (0%) | 4.53 | 4.96 |
+| `q1_3b_temp_scale_ast` | `background_shift_mic2_bg` | 5% | 4.71 | 17.31 | 1.76 | 4.00 (0%) | 3.07 | 3.13 |
+| `q1_3b_temp_scale_ast` | `background_shift_mic2_bg` | 20% | 3.51 | 13.21 | 1.21 | 3.07 (0%) | 7.43 | 7.57 |
+| `q1_3b_temp_scale_ast` | `background_shift_mic2_bg` | 35% | 2.62 | 9.16 | 5.16 | 2.45 (0%) | 9.43 | 10.36 |
+| `q1_3b_temp_scale_ast` | `combined_mic2_full` | 5% | 4.91 | 17.49 | 1.01 | 4.20 (0%) | 2.95 | 2.97 |
+| `q1_3b_temp_scale_ast` | `combined_mic2_full` | 20% | 3.95 | 13.90 | 3.37 | 3.52 (0%) | 6.98 | 7.51 |
+| `q1_3b_temp_scale_ast` | `combined_mic2_full` | 35% | 3.19 | 10.32 | 7.45 | 3.04 (0%) | 8.87 | 10.51 |
+| `cnn_ckpt` | `prevalence_only_mic1` | 5% | 13.84 | 40.14 | 5.00 | 1.94 (0%) | 6.14 | 5.00 |
+| `cnn_ckpt` | `prevalence_only_mic1` | 20% | 10.53 | 27.91 | 6.68 | 2.14 (0%) | 19.81 | 18.80 |
+| `cnn_ckpt` | `prevalence_only_mic1` | 35% | 7.29 | 15.67 | 27.06 | 2.27 (0%) | 27.04 | 34.55 |
+| `cnn_ckpt` | `background_shift_mic2_bg` | 5% | 0.90 | 33.89 | 5.00 | 5.00 (100%) | 6.93 | 5.00 |
+| `cnn_ckpt` | `background_shift_mic2_bg` | 20% | 0.60 | 22.61 | 20.00 | 12.21 (0%) | 21.87 | 20.00 |
+| `cnn_ckpt` | `background_shift_mic2_bg` | 35% | 1.70 | 11.42 | 21.29 | 9.39 (0%) | 30.20 | 30.87 |
+| `cnn_ckpt` | `combined_mic2_full` | 5% | 0.93 | 33.45 | 5.00 | 5.00 (100%) | 6.18 | 5.00 |
+| `cnn_ckpt` | `combined_mic2_full` | 20% | 7.76 | 20.92 | 20.00 | 20.00 (100%) | 20.63 | 20.00 |
+| `cnn_ckpt` | `combined_mic2_full` | 35% | 14.35 | 8.43 | 35.00 | 25.78 (0%) | 29.73 | 35.00 |
+| `probe_ast` | `prevalence_only_mic1` | 5% | 2.12 | 9.29 | 2.99 | 0.82 (0%) | 2.75 | 3.36 |
+| `probe_ast` | `prevalence_only_mic1` | 20% | 1.58 | 6.35 | 2.89 | 0.72 (0%) | 5.53 | 5.70 |
+| `probe_ast` | `prevalence_only_mic1` | 35% | 0.83 | 3.28 | 1.34 | 0.40 (0%) | 6.13 | 6.11 |
+| `probe_ast` | `background_shift_mic2_bg` | 5% | 3.73 | 14.30 | 2.32 | 2.45 (0%) | 2.92 | 3.19 |
+| `probe_ast` | `background_shift_mic2_bg` | 20% | 2.69 | 10.56 | 0.82 | 1.79 (0%) | 6.88 | 6.85 |
+| `probe_ast` | `background_shift_mic2_bg` | 35% | 1.89 | 6.82 | 2.18 | 1.37 (0%) | 8.21 | 8.46 |
+| `probe_ast` | `combined_mic2_full` | 5% | 3.80 | 14.25 | 2.78 | 2.52 (0%) | 3.17 | 3.54 |
+| `probe_ast` | `combined_mic2_full` | 20% | 3.14 | 10.62 | 0.84 | 2.25 (0%) | 7.13 | 7.11 |
+| `probe_ast` | `combined_mic2_full` | 35% | 2.35 | 6.98 | 2.38 | 1.84 (0%) | 8.47 | 8.74 |
+| `probe_efficientat` | `prevalence_only_mic1` | 5% | 3.62 | 9.69 | 3.24 | 1.01 (0%) | 2.81 | 3.53 |
+| `probe_efficientat` | `prevalence_only_mic1` | 20% | 2.61 | 6.42 | 3.37 | 0.86 (0%) | 5.87 | 6.08 |
+| `probe_efficientat` | `prevalence_only_mic1` | 35% | 1.45 | 3.23 | 1.74 | 0.42 (0%) | 6.76 | 6.76 |
+| `probe_efficientat` | `background_shift_mic2_bg` | 5% | 2.82 | 9.49 | 3.09 | 0.39 (0%) | 2.70 | 3.40 |
+| `probe_efficientat` | `background_shift_mic2_bg` | 20% | 1.88 | 6.27 | 3.57 | 0.41 (0%) | 5.58 | 5.93 |
+| `probe_efficientat` | `background_shift_mic2_bg` | 35% | 1.23 | 3.21 | 1.78 | 0.47 (0%) | 6.43 | 6.49 |
+| `probe_efficientat` | `combined_mic2_full` | 5% | 2.85 | 9.43 | 3.44 | 0.42 (0%) | 2.87 | 3.72 |
+| `probe_efficientat` | `combined_mic2_full` | 20% | 2.20 | 6.51 | 3.40 | 0.54 (0%) | 5.99 | 6.27 |
+| `probe_efficientat` | `combined_mic2_full` | 35% | 1.34 | 3.40 | 1.51 | 0.48 (0%) | 6.85 | 6.85 |
+| `probe_passt` | `prevalence_only_mic1` | 5% | 1.54 | 7.16 | 3.08 | 0.89 (0%) | 2.56 | 3.33 |
+| `probe_passt` | `prevalence_only_mic1` | 20% | 0.99 | 4.60 | 3.47 | 0.71 (0%) | 4.99 | 5.35 |
+| `probe_passt` | `prevalence_only_mic1` | 35% | 0.37 | 1.98 | 2.31 | 0.40 (0%) | 5.17 | 5.30 |
+| `probe_passt` | `background_shift_mic2_bg` | 5% | 2.46 | 7.20 | 2.98 | 1.83 (0%) | 2.53 | 3.22 |
+| `probe_passt` | `background_shift_mic2_bg` | 20% | 1.55 | 4.55 | 3.43 | 1.26 (0%) | 4.90 | 5.22 |
+| `probe_passt` | `background_shift_mic2_bg` | 35% | 0.97 | 2.06 | 2.08 | 1.02 (0%) | 5.35 | 5.37 |
+| `probe_passt` | `combined_mic2_full` | 5% | 2.52 | 7.22 | 2.48 | 1.90 (0%) | 2.34 | 2.83 |
+| `probe_passt` | `combined_mic2_full` | 20% | 1.83 | 4.88 | 2.48 | 1.55 (0%) | 4.61 | 4.75 |
+| `probe_passt` | `combined_mic2_full` | 35% | 1.27 | 2.59 | 1.08 | 1.33 (0%) | 5.15 | 5.14 |

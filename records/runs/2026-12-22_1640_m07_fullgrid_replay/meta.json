@@ -1,0 +1,37 @@
+{
+  "name": "m07_fullgrid_replay",
+  "run_id": "2026-12-22_1640_m07_fullgrid_replay",
+  "note": "Plan v4 M07: full-grid 4,320-win v1, lossless float64 3K, and disjoint calibrators for AST, CNN-22k, and 3 frozen probes + zero-shot heads via Kaggle maruf99khan/metaast-m07-replay",
+  "command": "",
+  "started_utc": "2026-12-22T16:40:02+00:00",
+  "env": {
+    "commit": "000a423",
+    "branch": "paper/plan-b-confirmatory",
+    "dirty_files": [
+      "paper/main.tex",
+      "docs/CHATGPT_PROJECT_BRIEF.md",
+      "paper_journal/"
+    ],
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_count": 8,
+    "kaggle": false,
+    "torch": "2.15.0+cpu",
+    "cuda": false,
+    "gpus": [],
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.10.0",
+      "librosa": "1.0.1",
+      "torchaudio": "2.11.1",
+      "transformers": "5.27.1",
+      "scipy": "1.18.1"
+    }
+  },
+  "collected": {
+    "github": 32,
+    "already_kept": 0,
+    "kaggle_output_only": 5
+  }
+}

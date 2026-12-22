@@ -1,0 +1,117 @@
+{
+  "fold_1": {
+    "n_samples": 2561,
+    "n_pos": 2036,
+    "n_neg": 525,
+    "n_groups": 2,
+    "effective_prior": 0.5,
+    "temperature": {
+      "T": 1.9985570155555747,
+      "cal_loss": 0.30556821102137866,
+      "converged": true,
+      "fallback_used": false
+    },
+    "platt": {
+      "a": 0.737190018483385,
+      "b": 1.9027478693598487,
+      "cal_loss": 0.23116933712723547,
+      "converged": true,
+      "fallback_used": false
+    },
+    "raw_cal_loss": 0.4015997119109538,
+    "fold": 1,
+    "calibration_split": "heldout_source_cv_fold"
+  },
+  "fold_2": {
+    "n_samples": 2474,
+    "n_pos": 2108,
+    "n_neg": 366,
+    "n_groups": 2,
+    "effective_prior": 0.5,
+    "temperature": {
+      "T": 1.0171717591757337,
+      "cal_loss": 0.032062109534270154,
+      "converged": true,
+      "fallback_used": false
+    },
+    "platt": {
+      "a": 0.955998107186698,
+      "b": -0.5394103094222538,
+      "cal_loss": 0.030976075485753835,
+      "converged": true,
+      "fallback_used": false
+    },
+    "raw_cal_loss": 0.032073326485708924,
+    "fold": 2,
+    "calibration_split": "heldout_source_cv_fold"
+  },
+  "fold_3": {
+    "n_samples": 2679,
+    "n_pos": 2019,
+    "n_neg": 660,
+    "n_groups": 8,
+    "effective_prior": 0.5,
+    "temperature": {
+      "T": 1.4994402904672472,
+      "cal_loss": 0.2181987766673838,
+      "converged": true,
+      "fallback_used": false
+    },
+    "platt": {
+      "a": 0.979684197719526,
+      "b": 2.041544488930189,
+      "cal_loss": 0.16156221660591238,
+      "converged": true,
+      "fallback_used": false
+    },
+    "raw_cal_loss": 0.2447121523471375,
+    "fold": 3,
+    "calibration_split": "heldout_source_cv_fold"
+  },
+  "fold_4": {
+    "n_samples": 2577,
+    "n_pos": 1986,
+    "n_neg": 591,
+    "n_groups": 5,
+    "effective_prior": 0.5,
+    "temperature": {
+      "T": 1.297283962538037,
+      "cal_loss": 0.1145669360381286,
+      "converged": true,
+      "fallback_used": false
+    },
+    "platt": {
+      "a": 1.1942091695087254,
+      "b": 2.772465589987046,
+      "cal_loss": 0.06970326452871048,
+      "converged": true,
+      "fallback_used": false
+    },
+    "raw_cal_loss": 0.12108782726541562,
+    "fold": 4,
+    "calibration_split": "heldout_source_cv_fold"
+  },
+  "fold_5": {
+    "n_samples": 2837,
+    "n_pos": 2120,
+    "n_neg": 717,
+    "n_groups": 5,
+    "effective_prior": 0.5,
+    "temperature": {
+      "T": 1.4606799630955631,
+      "cal_loss": 0.0922458964650128,
+      "converged": true,
+      "fallback_used": false
+    },
+    "platt": {
+      "a": 0.6926150767796011,
+      "b": 0.2701308306406803,
+      "cal_loss": 0.09139235087673908,
+      "converged": true,
+      "fallback_used": false
+    },
+    "raw_cal_loss": 0.10362054775802654,
+    "fold": 5,
+    "calibration_split": "heldout_source_cv_fold"
+  }
+}
