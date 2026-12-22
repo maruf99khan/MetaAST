@@ -209,7 +209,7 @@ def main(argv=None) -> int:
     for fi in folds:
         m = MetaAST(build_ast(pretrained=None, max_length=512))
         sd = torch.load(ckpt_map[fi], map_location="cpu", weights_only=True)
-        sd = {k: (v.float() if v.is_floating_point() else v) for k, v in sd.items()}
+        sd = {(k[5:] if k.startswith("core.") else k): (v.float() if v.is_floating_point() else v) for k, v in sd.items()}
         m.load_state_dict(sd, strict=True)
         m = m.to(dev).eval()
 
@@ -292,7 +292,7 @@ def main(argv=None) -> int:
     for fi in folds:
         m = MetaAST(build_ast(pretrained=None, max_length=512))
         sd = torch.load(ckpt_map[fi], map_location="cpu", weights_only=True)
-        sd = {k: (v.float() if v.is_floating_point() else v) for k, v in sd.items()}
+        sd = {(k[5:] if k.startswith("core.") else k): (v.float() if v.is_floating_point() else v) for k, v in sd.items()}
         m.load_state_dict(sd, strict=True)
         m = m.to(dev).eval()
         for cname, waves_c in (("center_crop_5s", center_waves), ("random_crop_5s", rand_waves)):
