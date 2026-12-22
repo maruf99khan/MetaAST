@@ -1,0 +1,4 @@
+source,stored_as,bytes,sha256,where
+/tmp/eval3k_ast/ast_ckpt_3k_clip_preds.csv,files/eval3k_ast/ast_ckpt_3k_clip_preds.csv,1832358,f46f4941603b6d678b8a1f17650c5e50af66dcfb4d9403edc1f75c8f9f2de605,github
+/tmp/eval3k_ast/ast_ckpt_3k_summary.json,files/eval3k_ast/ast_ckpt_3k_summary.json,45855,e8fa0cc1c2930b24cfbdd497c2b0533d7fca22b3b7fa8eeabe527983245c4ddb,github
+/tmp/eval3k_ast/ast_ckpt_3k_summary.md,files/eval3k_ast/ast_ckpt_3k_summary.md,1031,26b1be81bb692ac35c134e12c63829723c4d5ccfc12ca36ee56997cf8f953089,github
