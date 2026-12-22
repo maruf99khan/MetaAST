@@ -1,0 +1,668 @@
+#!/usr/bin/env python
+"""Q1 Closer Notebook 3B: Symmetric 3-backbone fine-tuning and hardware-invariant calibration fixes.
+
+Pre-registered in records/DECISIONS.md (Decision 27, Ranks #2b and #3):
+  Modes:
+    * temp_scale_ast         : Fit balanced-NLL source Temperature Scaling on existing ast_f1..5_s0.pt
+                               checkpoints and evaluate on v1 env, 3K (all 6 slices), ESC-50, and US8K.
+    * ft_efficientat         : Fine-tune EfficientAT mn10_as (5M, 5 folds seed 0) -> eval all suites (raw + TS).
+    * ft_passt               : Fine-tune PaSST (5 folds seed 0) -> eval all suites (raw + TS).
+    * ft_ast_mictilt         : LP-FT + physics-motivated Mic-Tilt EQ & Band-Limiting aug on AST (5 folds) -> eval all.
+    * ft_efficientat_mictilt : LP-FT + physics-motivated Mic-Tilt EQ & Band-Limiting aug on EfficientAT (5 folds) -> eval all.
+
+Every mode uses the exact official 5 session-grouped folds of AeroSonicDB v1.1.2 (zero tuning on 3K/ESC-50/US8K),
+class-balanced BCE (effective source prior = 0.5), and saves compact summary JSON/MD + optional checkpoints.
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import math
+import os
+import random
+import sys
+from pathlib import Path
+
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+
+import numpy as np
+import pandas as pd
+from scipy.optimize import minimize_scalar
+from scipy.signal import butter, resample_poly, sosfilt
+from scipy.special import expit, logit as sp_logit
+from sklearn.metrics import average_precision_score
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from metaast import adapt, envset, metrics  # noqa: E402
+from metaast import fields as F  # noqa: E402
+from metaast.segments import SR, window_starts  # noqa: E402
+import calibration  # noqa: E402
+import eval_asdb3k as e3k  # noqa: E402
+import eval_q1_3a as q3a  # noqa: E402
+
+SEG_SAMPLES = int(5 * SR)  # 80,000 samples at 16 kHz
+NATIVE_32K = 32000
+
+
+# =============================================================================================== Pure math / aug helpers
+def apply_mic_tilt_aug(wave: np.ndarray, rng: np.random.Generator, sr: int = SR,
+                       p_apply: float = 0.8, max_tilt_db_oct: float = 6.0) -> np.ndarray:
+    """Physics-motivated microphone transfer-function augmentation (16 kHz mono float32):
+      1) Random spectral tilt (+-max_tilt_db_oct dB/octave around 1 kHz, mimicking MEMS vs electret slope)
+      2) Random 2nd-order Butterworth high-pass (80-300 Hz, p=0.5) and low-pass (4000-7500 Hz, p=0.5)
+      3) RMS-matched output so gain is preserved while spectral shape varies across microphone hardware.
+    """
+    x = np.asarray(wave, dtype=np.float32).reshape(-1)
+    if len(x) < 64 or float(rng.random()) > p_apply:
+        return x.copy()
+
+    rms_in = float(np.sqrt(np.mean(x.astype(np.float64) ** 2)))
+    if rms_in < 1e-8:
+        return x.copy()
+
+    y = x.astype(np.float64)
+    # 1. Spectral tilt in rFFT domain
+    slope_db = float(rng.uniform(-max_tilt_db_oct, max_tilt_db_oct))
+    freqs = np.fft.rfftfreq(len(y), d=1.0 / sr)
+    f_ref = np.maximum(freqs, 60.0)
+    # Gain in linear amplitude: 10^(slope_db * log2(f/1000) / 20)
+    gain_db = slope_db * np.log2(f_ref / 1000.0)
+    gain_db = np.clip(gain_db, -18.0, 18.0)
+    spec = np.fft.rfft(y) * (10.0 ** (gain_db / 20.0))
+    y = np.fft.irfft(spec, n=len(y))
+
+    # 2. Random band-limiting (HP / LP Butterworth)
+    nyq = 0.5 * sr
+    if float(rng.random()) < 0.5:
+        hp = float(rng.uniform(80.0, 300.0))
+        sos = butter(2, hp / nyq, btype="highpass", output="sos")
+        y = sosfilt(sos, y)
+    if float(rng.random()) < 0.5:
+        lp = float(rng.uniform(4000.0, min(7500.0, 0.94 * nyq)))
+        sos = butter(2, lp / nyq, btype="lowpass", output="sos")
+        y = sosfilt(sos, y)
+
+    # 3. Restore original RMS and prevent clipping
+    rms_out = float(np.sqrt(np.mean(y ** 2)))
+    if rms_out > 1e-8 and np.isfinite(rms_out):
+        y = y * (rms_in / rms_out)
+    else:
+        return x.copy()
+    peak = float(np.max(np.abs(y)))
+    if peak > 0.99:
+        y = y * (0.99 / peak)
+    return y.astype(np.float32)
+
+
+def fit_balanced_temperature(logits: np.ndarray, y: np.ndarray) -> float:
+    """Fit scalar Temperature T > 0 minimising class-balanced BCE on validation windows.
+
+    Class-balancing is critical: because aircraft clips are ~5x longer than background clips,
+    unweighted NLL would distort T toward the 78% source window share.
+    """
+    z = np.asarray(logits, dtype=np.float64).reshape(-1)
+    y = np.asarray(y, dtype=np.float64).reshape(-1)
+    n_pos = float(np.sum(y == 1))
+    n_neg = float(np.sum(y == 0))
+    if n_pos == 0 or n_neg == 0:
+        return 1.0
+    w = np.where(y == 1, 0.5 / n_pos, 0.5 / n_neg)
+
+    def loss(T: float) -> float:
+        zt = z / T
+        # Numerically stable BCE with logits: max(zt, 0) - zt*y + log(1 + exp(-|zt|))
+        bce = np.maximum(zt, 0.0) - zt * y + np.log1p(np.exp(-np.abs(zt)))
+        return float(np.sum(w * bce))
+
+    res = minimize_scalar(loss, bounds=(0.25, 8.0), method="bounded")
+    return float(res.x) if res.success and np.isfinite(res.x) else 1.0
+
+
+def apply_temperature_to_probs(probs: np.ndarray, T: float) -> np.ndarray:
+    """Apply temperature scaling T to probabilities via logit(p) / T."""
+    p = np.clip(np.asarray(probs, dtype=np.float64), 1e-6, 1.0 - 1e-6)
+    return expit(sp_logit(p) / float(T)).astype(np.float32)
+
+
+def _seed_all(seed: int) -> None:
+    import torch
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.benchmark = False
+    torch.backends.cudnn.deterministic = True
+
+
+# =============================================================================================== Model wrappers
+def build_ft_efficientat(repo: str, dev):
+    import torch
+    import torch.nn as nn
+    import torchaudio.functional as taf
+
+    sys.path.insert(0, repo)
+    cwd = os.getcwd()
+    os.chdir(repo)
+    try:
+        from models.mn.model import get_model
+        from models.preprocess import AugmentMelSTFT
+    finally:
+        os.chdir(cwd)
+
+    backbone = get_model(pretrained_name="mn10_as")
+    mel = AugmentMelSTFT(n_mels=128, sr=NATIVE_32K, win_length=800, hopsize=320, freqm=48, timem=192)
+
+    class FTEfficientAT(nn.Module):
+        def __init__(self, bb, mel_fe):
+            super().__init__()
+            self.backbone = bb
+            self.mel = mel_fe
+            self.head = nn.Linear(960, 1)
+
+        def forward(self, wav16k: torch.Tensor) -> torch.Tensor:
+            with torch.amp.autocast("cuda", enabled=False):
+                w32 = taf.resample(wav16k.float(), SR, NATIVE_32K)
+                spec = self.mel(w32).unsqueeze(1)
+            _, emb = self.backbone(spec)
+            return self.head(emb).squeeze(-1)
+
+        def backbone_params(self):
+            return list(self.backbone.parameters())
+
+        def head_params(self):
+            return list(self.head.parameters())
+
+    return FTEfficientAT(backbone, mel).to(dev)
+
+
+def build_ft_passt(dev):
+    import torch
+    import torch.nn as nn
+    import torchaudio.functional as taf
+    from hear21passt.base import get_basic_model
+
+    base = get_basic_model(mode="all")
+
+    class FTPaSST(nn.Module):
+        def __init__(self, net):
+            super().__init__()
+            self.net = net
+            self.head = nn.Linear(768, 1)
+
+        def forward(self, wav16k: torch.Tensor) -> torch.Tensor:
+            with torch.amp.autocast("cuda", enabled=False):
+                w32 = taf.resample(wav16k.float(), SR, NATIVE_32K)
+                out = self.net(w32)
+            emb = out[:, 527:]
+            return self.head(emb).squeeze(-1)
+
+        def backbone_params(self):
+            return list(self.net.parameters())
+
+        def head_params(self):
+            return list(self.head.parameters())
+
+    return FTPaSST(base).to(dev)
+
+
+def build_ft_ast(dev):
+    import torch
+    import torch.nn as nn
+    from metaast.fbank import logmel, spec_augment
+    from metaast.models import DEFAULT_CKPT, MetaAST, build_ast
+
+    core = MetaAST(build_ast(DEFAULT_CKPT, max_length=512))
+
+    class FTAST(nn.Module):
+        def __init__(self, meta_ast):
+            super().__init__()
+            self.core = meta_ast
+
+        def forward_fbank(self, x_mel: torch.Tensor) -> torch.Tensor:
+            if self.training:
+                x_mel = spec_augment(x_mel)
+            return self.core(x_mel)["logit"]
+
+        def forward(self, wav16k: torch.Tensor) -> torch.Tensor:
+            # Used during eval/inference directly on 16 kHz waveform batches
+            xs = torch.stack([logmel(w.detach().cpu().numpy()) for w in wav16k]).to(wav16k.device)
+            return self.forward_fbank(xs)
+
+        def backbone_params(self):
+            return list(self.core.ast.parameters())
+
+        def head_params(self):
+            return list(self.core.head.parameters())
+
+    return FTAST(core).to(dev)
+
+
+# =============================================================================================== Unified Training Loop
+def train_one_fold(mode: str, fold: int, seed: int, v1_meta: pd.DataFrame, store,
+                   args, dev) -> tuple[object, float, dict]:
+    import torch
+    import torch.nn.functional as Fn
+    from metaast.data import fold_split
+    from metaast.fbank import logmel
+
+    _seed_all(seed * 100 + fold)
+    tr_df, va_df, _ = fold_split(v1_meta, fold)
+    tr_files = tr_df[F.FILENAME].astype(str).tolist()
+    tr_labels = tr_df["y"].astype(int).to_numpy()
+    va_files = va_df[F.FILENAME].astype(str).tolist()
+    va_labels = va_df["y"].astype(int).to_numpy()
+
+    # Preload waveforms into RAM (1,895 clips * ~20s * 16k * 4B is small enough per split; load on demand via store)
+    tr_wavs = [store.load(fn) for fn in tr_files]
+    va_wins, va_fnames, va_y = [], [], []
+    for fn, yv in zip(va_files, va_labels):
+        w = store.load(fn)
+        for s in window_starts(len(w), seg_len=SEG_SAMPLES, hop=int(2.5 * SR)):
+            va_wins.append(w[s:s + SEG_SAMPLES].astype(np.float32))
+            va_fnames.append(fn)
+            va_y.append(int(yv))
+    va_y_arr = np.asarray(va_y, dtype=int)
+
+    use_mictilt = mode.endswith("_mictilt")
+    use_ast = mode.startswith("ft_ast")
+    use_eff = mode.startswith("ft_efficientat")
+    if use_ast:
+        model = build_ft_ast(dev)
+        lr_bb, lr_hd, max_ep, lp_ep, bs = 1e-5, 1e-3, args.epochs_ast, (2 if use_mictilt else 0), args.bs_ast
+    elif use_eff:
+        model = build_ft_efficientat(args.efficientat_repo, dev)
+        lr_bb, lr_hd, max_ep, lp_ep, bs = 5e-5, 1e-3, args.epochs_eff, (2 if use_mictilt else 0), args.bs_eff
+    else:
+        model = build_ft_passt(dev)
+        lr_bb, lr_hd, max_ep, lp_ep, bs = 1e-5, 1e-3, args.epochs_passt, 0, args.bs_passt
+
+    n_pos = int(tr_labels.sum())
+    n_neg = int(len(tr_labels) - n_pos)
+    pos_weight = torch.tensor(n_neg / max(1, n_pos), dtype=torch.float32, device=dev)
+
+    def eval_val_logits():
+        model.eval()
+        logits = []
+        with torch.no_grad():
+            for i in range(0, len(va_wins), bs * 2):
+                bw = va_wins[i:i + bs * 2]
+                if use_ast:
+                    xb = torch.stack([logmel(w) for w in bw]).to(dev)
+                    with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+                        lg = model.forward_fbank(xb)
+                else:
+                    xb = torch.as_tensor(np.stack(bw), dtype=torch.float32, device=dev)
+                    with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+                        lg = model(xb)
+                logits.append(lg.float().cpu().numpy())
+        return np.concatenate(logits)
+
+    opt = torch.optim.AdamW([
+        {"params": model.backbone_params(), "lr": lr_bb},
+        {"params": model.head_params(), "lr": lr_hd},
+    ], weight_decay=0.01)
+
+    scaler = torch.amp.GradScaler("cuda", enabled=dev.type == "cuda")
+    rng = np.random.default_rng(seed * 1000 + fold)
+    best_ap, best_ep, bad = -1.0, 0, 0
+    best_state = None
+    best_val_logits = None
+
+    for ep in range(max_ep):
+        # LP-FT: keep backbone frozen during initial lp_ep warmup epochs
+        freeze_bb = ep < lp_ep
+        for p in model.backbone_params():
+            p.requires_grad = not freeze_bb
+
+        # Cosine LR schedule after LP warmup
+        if freeze_bb:
+            cur_bb, cur_hd = 0.0, lr_hd
+        else:
+            ft_ep = ep - lp_ep
+            ft_tot = max(1, max_ep - lp_ep)
+            warm = min(2, ft_tot)
+            scale = (ft_ep + 1) / warm if ft_ep < warm else 0.5 * (1.0 + math.cos(math.pi * (ft_ep - warm) / max(1, ft_tot - warm)))
+            cur_bb = lr_bb * scale
+            cur_hd = (lr_hd * 0.2 if use_mictilt else lr_hd) * scale
+        opt.param_groups[0]["lr"] = cur_bb
+        opt.param_groups[1]["lr"] = cur_hd
+
+        model.train()
+        order = rng.permutation(len(tr_wavs))
+        tot_loss, n_steps = 0.0, 0
+        for i in range(0, len(order), bs):
+            idx = order[i:i + bs]
+            crops = []
+            for j in idx:
+                w = tr_wavs[int(j)]
+                if len(w) > SEG_SAMPLES:
+                    s0 = int(rng.integers(0, len(w) - SEG_SAMPLES + 1))
+                    c = w[s0:s0 + SEG_SAMPLES]
+                else:
+                    c = q3a.pad_or_crop_5s(w)
+                if use_mictilt:
+                    c = apply_mic_tilt_aug(c, rng)
+                crops.append(c)
+            yb = torch.as_tensor(tr_labels[idx], dtype=torch.float32, device=dev)
+            opt.zero_grad(set_to_none=True)
+            if use_ast:
+                xb = torch.stack([logmel(c) for c in crops]).to(dev)
+                with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+                    lg = model.forward_fbank(xb)
+                    loss = Fn.binary_cross_entropy_with_logits(lg, yb, pos_weight=pos_weight)
+            else:
+                xb = torch.as_tensor(np.stack(crops), dtype=torch.float32, device=dev)
+                with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+                    lg = model(xb)
+                    loss = Fn.binary_cross_entropy_with_logits(lg, yb, pos_weight=pos_weight)
+            scaler.scale(loss).backward()
+            scaler.unscale_(opt)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            scaler.step(opt)
+            scaler.update()
+            tot_loss += float(loss.detach().cpu())
+            n_steps += 1
+
+        v_lg = eval_val_logits()
+        v_p = expit(v_lg)
+        gdf = pd.DataFrame({"f": va_fnames, "y": va_y_arr, "p": v_p}).groupby("f")
+        v_ap = float(average_precision_score(gdf["y"].first(), gdf["p"].mean()))
+        print(f"  [{mode} f{fold}] ep {ep:2d} {'(LP)' if freeze_bb else '    '} loss={tot_loss/max(1,n_steps):.4f} val_clip_ap={100*v_ap:.2f}%", flush=True)
+        if v_ap > best_ap + 1e-5:
+            best_ap, best_ep, bad = v_ap, ep, 0
+            best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+            best_val_logits = v_lg.copy()
+        else:
+            bad += 1
+            if not freeze_bb and bad >= args.patience:
+                break
+
+    model.load_state_dict(best_state, strict=True)
+    model.eval()
+    temp_T = fit_balanced_temperature(best_val_logits, va_y_arr)
+    info = {"fold": fold, "best_epoch": best_ep, "val_clip_ap": best_ap, "temp_T": temp_T}
+    print(f"  [{mode} f{fold}] DONE best_ep={best_ep} val_clip_ap={100*best_ap:.2f}% fitted_T={temp_T:.3f}", flush=True)
+    return model, temp_T, info
+
+
+# =============================================================================================== Unified Evaluator
+def score_waves_5fold(models, temps: list[float], waves_16k: list[np.ndarray],
+                      use_ast: bool, dev, bs: int = 64) -> tuple[np.ndarray, np.ndarray]:
+    """Return (raw_probs (5, N), ts_probs (5, N)) across all 5 fold models."""
+    import torch
+    from metaast.fbank import logmel
+
+    n_m, n_w = len(models), len(waves_16k)
+    raw = np.zeros((n_m, n_w), dtype=np.float32)
+    ts = np.zeros((n_m, n_w), dtype=np.float32)
+    with torch.no_grad():
+        for i in range(0, n_w, bs):
+            bw = waves_16k[i:i + bs]
+            if use_ast:
+                xb = torch.stack([logmel(w) for w in bw]).to(dev)
+            else:
+                xb = torch.as_tensor(np.stack(bw), dtype=torch.float32, device=dev)
+            with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+                for mi, m in enumerate(models):
+                    lg = (m.forward_fbank(xb) if use_ast else m(xb)).float().cpu().numpy()
+                    raw[mi, i:i + len(lg)] = expit(lg)
+                    ts[mi, i:i + len(lg)] = expit(lg / temps[mi])
+    return raw, ts
+
+
+def evaluate_all_suites(mode: str, models, temps: list[float], use_ast: bool, args, dev, out_dir: Path) -> dict:
+    """Evaluate 5 fold models (both Raw and Source-Temp-Scaled) on:
+      1) AeroSonicDB v1.1.2 continuous soundscapes (6 one-hour recordings: AP, ECE, EM, HMM-6)
+      2) AeroSonicDB 3K post-v1 (7,573 clips, all 6 slices incl. mic2_pdm_hardware & loc345_unseen_sites)
+      3) ESC-50 global (2,000 clips, 2.0% airplane & 4.0% airplane+helicopter)
+      4) UrbanSound8K (optional, 8,732 clips, 0% aircraft FA/h stress test)
+    """
+    from metaast.data import load_meta
+
+    summary = {"mode": mode, "temps": [float(t) for t in temps]}
+
+    # 1. v1.1.2 continuous soundscapes
+    print(f"[{mode}] Evaluating v1.1.2 6-h continuous soundscapes...", flush=True)
+    env_fnames, env_starts, env_y, env_waves = [], [], [], []
+    for fn, s_idx, lab, w in envset.iter_env_segments(args.v1_data_dir, sr=SR):
+        env_fnames.append(fn)
+        env_starts.append(float(s_idx * envset.SEGMENT_SECONDS))
+        env_y.append(int(lab))
+        env_waves.append(w.astype(np.float32))
+    env_raw, env_ts = score_waves_5fold(models, temps, env_waves, use_ast, dev, bs=args.eval_bs)
+    env_y_arr = np.asarray(env_y, dtype=int)
+    env_fn_arr = np.asarray(env_fnames)
+
+    for tag, mat in (("raw", env_raw), ("temp_scaled", env_ts)):
+        fold_stats = []
+        for fi in range(len(models)):
+            p = mat[fi]
+            # Per-recording EM + HMM-6 exactly like deploy_threshold.py
+            per_rec_err, per_rec_fa_05, per_rec_fa_em, per_rec_f1_em = [], [], [], []
+            hmm_posts = np.zeros_like(p)
+            for rec in sorted(set(env_fnames)):
+                m = env_fn_arr == rec
+                yr, pr = env_y_arr[m], p[m]
+                thr_em, pi_em = adapt.em_prior(pr, prior_src=adapt.SOURCE_PRIOR)
+                per_rec_err.append(abs(float(pi_em) - float(yr.mean())))
+                neg = yr == 0
+                per_rec_fa_05.append(float(((pr >= 0.5) & neg).sum()) * (720.0 / len(yr)))
+                per_rec_fa_em.append(float(((pr >= thr_em) & neg).sum()) * (720.0 / len(yr)))
+                from sklearn.metrics import f1_score
+                per_rec_f1_em.append(float(f1_score(yr, pr >= thr_em, zero_division=0)))
+                hmm_posts[m], _ = adapt.hmm_posterior(pr, prior_src=adapt.SOURCE_PRIOR, event_windows=6.0)
+            fold_stats.append({
+                "env_ap": float(average_precision_score(env_y_arr, p)),
+                "hmm6_ap": float(average_precision_score(env_y_arr, hmm_posts)),
+                "env_ece": calibration.ece(env_y_arr, p),
+                "em_share_err": float(np.mean(per_rec_err)),
+                "fa_h_05": float(np.mean(per_rec_fa_05)),
+                "fa_h_em": float(np.mean(per_rec_fa_em)),
+                "f1_em": float(np.mean(per_rec_f1_em)),
+            })
+        summary[f"v1_env_{tag}"] = {
+            k: {"mean": float(np.mean([d[k] for d in fold_stats])), "sd": float(np.std([d[k] for d in fold_stats], ddof=0))}
+            for k in fold_stats[0]
+        }
+
+    # 2. AeroSonicDB 3K (7,573 post-v1 clips, batched across clips for speed!)
+    print(f"[{mode}] Evaluating AeroSonicDB 3K (7,573 post-v1 clips)...", flush=True)
+    meta3k = e3k.load_postv1_meta(args.meta3k)
+    v1_df = F.normalise_columns(pd.read_csv(args.v1_meta))
+    v1_hex = set(v1_df.loc[F.label_of(v1_df) == 1, F.HEX_ID].dropna().astype(str)) if F.HEX_ID in v1_df.columns else set()
+
+    fnames, starts_all, labels_all = [], [], []
+    raw_by_fold = [[] for _ in range(len(models))]
+    ts_by_fold = [[] for _ in range(len(models))]
+    buf_w, buf_info = [], []
+
+    def flush_3k():
+        if not buf_w:
+            return
+        r_b, t_b = score_waves_5fold(models, temps, buf_w, use_ast, dev, bs=args.eval_bs)
+        for fi in range(len(models)):
+            raw_by_fold[fi].append(r_b[fi])
+            ts_by_fold[fi].append(t_b[fi])
+        for fn, st_s, lb in buf_info:
+            fnames.append(fn); starts_all.append(st_s); labels_all.append(lb)
+        buf_w.clear(); buf_info.clear()
+
+    for k, (_, row, arr) in enumerate(e3k.iter_tar_wavs(args.tar_dir, meta3k)):
+        for s in window_starts(len(arr), seg_len=SEG_SAMPLES, hop=int(2.5 * SR)):
+            buf_w.append(arr[s:s + SEG_SAMPLES].astype(np.float32))
+            buf_info.append((row["filename"], s / SR, int(row["label"])))
+            if len(buf_w) >= args.eval_bs * 4:
+                flush_3k()
+        if (k + 1) % 1000 == 0:
+            print(f"  [{mode}] 3K scored {k + 1}/{len(meta3k)} clips", flush=True)
+    flush_3k()
+
+    for tag, fold_parts in (("raw", raw_by_fold), ("temp_scaled", ts_by_fold)):
+        fold_res = []
+        for fi in range(len(models)):
+            wdf = pd.DataFrame({"filename": fnames, "window_start": starts_all, "label": labels_all,
+                                "score": np.concatenate(fold_parts[fi])})
+            fold_res.append(e3k.evaluate_slices(wdf, meta3k, v1_hex))
+        summary[f"asdb3k_{tag}"] = e3k.aggregate_folds(fold_res)
+
+    # 3. ESC-50
+    print(f"[{mode}] Evaluating ESC-50 (2,000 global clips)...", flush=True)
+    esc_df, esc_audio = q3a.ensure_esc50(Path(args.esc50_dir))
+    esc_waves = [q3a.pad_or_crop_5s(q3a.load_wav_16k(esc_audio / fn)) for fn in esc_df["filename"]]
+    esc_cats = esc_df["category"].astype(str).to_numpy()
+    y_air = (esc_cats == "airplane").astype(int)
+    y_air_heli = np.isin(esc_cats, ["airplane", "helicopter"]).astype(int)
+    esc_raw, esc_ts = score_waves_5fold(models, temps, esc_waves, use_ast, dev, bs=args.eval_bs)
+    for tag, mat in (("raw", esc_raw), ("temp_scaled", esc_ts)):
+        summary[f"esc50_{tag}"] = {
+            "airplane_2pct": q3a._agg_fold_dicts([q3a.binary_eval_metrics(y_air, mat[fi], esc_cats) for fi in range(len(models))]),
+            "airplane_heli_4pct": q3a._agg_fold_dicts([q3a.binary_eval_metrics(y_air_heli, mat[fi], esc_cats) for fi in range(len(models))]),
+        }
+
+    # 4. UrbanSound8K (optional)
+    if args.us8k_dir and Path(args.us8k_dir).exists():
+        csvs = list(Path(args.us8k_dir).rglob("UrbanSound8K.csv"))
+        if csvs:
+            print(f"[{mode}] Evaluating UrbanSound8K...", flush=True)
+            us_df = pd.read_csv(csvs[0])
+            wav_map = {p.name: p for p in Path(args.us8k_dir).rglob("*.wav")}
+            us_waves, us_cats = [], []
+            for _, row in us_df.iterrows():
+                wp = wav_map.get(str(row["slice_file_name"]))
+                if wp is None:
+                    continue
+                try:
+                    us_waves.append(q3a.pad_or_crop_5s(q3a.load_wav_16k(wp)))
+                    us_cats.append(str(row["class"]))
+                except Exception:
+                    continue
+            us_cats_arr = np.asarray(us_cats)
+            us_raw, us_ts = score_waves_5fold(models, temps, us_waves, use_ast, dev, bs=args.eval_bs)
+            for tag, mat in (("raw", us_raw), ("temp_scaled", us_ts)):
+                fm = [q3a.negative_only_metrics(mat[fi], us_cats_arr) for fi in range(len(models))]
+                summary[f"us8k_{tag}"] = {
+                    "n_windows": fm[0]["n_windows"],
+                    "mean_p": float(np.mean([m["mean_p"] for m in fm])),
+                    "fpr_05_mean": float(np.mean([m["fpr_05"] for m in fm])),
+                    "fa_per_h_05_mean": float(np.mean([m["fa_per_h_05"] for m in fm])),
+                    "fpr_90_mean": float(np.mean([m["fpr_90"] for m in fm])),
+                }
+
+    # Format clean markdown summary
+    md = [f"## Q1 Closer 3B Summary — `{mode}` (T mean = {np.mean(temps):.3f})", ""]
+    for tag in ("raw", "temp_scaled"):
+        e = summary[f"v1_env_{tag}"]
+        md.append(f"- **v1.1.2 Env ({tag}):** AP `{100*e['env_ap']['mean']:.2f} ± {100*e['env_ap']['sd']:.2f}%`, "
+                  f"HMM-6 AP `{100*e['hmm6_ap']['mean']:.2f}%`, ECE `{100*e['env_ece']['mean']:.2f}%`, "
+                  f"EM |err| `{100*e['em_share_err']['mean']:.1f} pp`, FA/h `{e['fa_h_05']['mean']:.1f} -> {e['fa_h_em']['mean']:.1f}`")
+        a3 = summary[f"asdb3k_{tag}"]
+        for sl in ("all_postv1", "mic1_temporal", "mic2_pdm_hardware", "loc345_unseen_sites", "unseen_airframes"):
+            r = a3[sl]
+            md.append(f"  - **3K {sl} ({tag}):** Clip AP `{100*r['clip_ap']['mean']:.2f}%`, Raw ECE `{100*r['raw_win_ece']['mean']:.2f}%`, "
+                      f"EM |err| `{100*r['em_share_abs_err']['mean']:.1f} pp`, FPR@0.5/EM `{100*r['op_05']['fpr']['mean']:.1f}/{100*r['op_em']['fpr']['mean']:.1f}%`")
+        es = summary[f"esc50_{tag}"]["airplane_2pct"]
+        md.append(f"  - **ESC-50 2% ({tag}):** AP `{100*es['ap']['mean']:.2f}%`, ECE `{100*es['raw_ece']['mean']:.2f}% -> EM {100*es['em_ece']['mean']:.2f}%`, "
+                  f"EM share `{100*es['em_share_est']['mean']:.1f}%` (|err| `{100*es['em_share_abs_err']['mean']:.1f} pp`)")
+        if f"us8k_{tag}" in summary:
+            u = summary[f"us8k_{tag}"]
+            md.append(f"  - **US8K 0% ({tag}):** FPR@0.5 `{100*u['fpr_05_mean']:.2f}%` (`{u['fa_per_h_05_mean']:.1f}` FA/h)")
+
+    (out_dir / f"q1_3b_{mode}_summary.json").write_text(json.dumps(summary, indent=2))
+    (out_dir / f"q1_3b_{mode}_summary.md").write_text("\n".join(md) + "\n")
+    print("\n".join(md), flush=True)
+    return summary
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--mode", required=True,
+                    choices=["temp_scale_ast", "ft_efficientat", "ft_passt", "ft_ast_mictilt", "ft_efficientat_mictilt"])
+    ap.add_argument("--v1_meta", required=True)
+    ap.add_argument("--v1_wav_dir", required=True)
+    ap.add_argument("--v1_data_dir", required=True)
+    ap.add_argument("--meta3k", required=True)
+    ap.add_argument("--tar_dir", required=True)
+    ap.add_argument("--esc50_dir", default="/tmp/esc50")
+    ap.add_argument("--us8k_dir", default="")
+    ap.add_argument("--ast_glob", default="", help="Required only for temp_scale_ast")
+    ap.add_argument("--efficientat_repo", default="/tmp/EfficientAT")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--epochs_ast", type=int, default=18)
+    ap.add_argument("--epochs_eff", type=int, default=18)
+    ap.add_argument("--epochs_passt", type=int, default=14)
+    ap.add_argument("--patience", type=int, default=5)
+    ap.add_argument("--bs_ast", type=int, default=16)
+    ap.add_argument("--bs_eff", type=int, default=32)
+    ap.add_argument("--bs_passt", type=int, default=12)
+    ap.add_argument("--eval_bs", type=int, default=64)
+    ap.add_argument("--save_weights_dir", default="")
+    ap.add_argument("--out", required=True)
+    args = ap.parse_args(argv)
+
+    import torch
+    from metaast.data import AudioStore, fold_split, load_meta
+    from metaast.fbank import logmel
+    from metaast.models import MetaAST, build_ast
+
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    v1_meta = load_meta(args.v1_meta)
+    store = AudioStore(args.v1_wav_dir)
+
+    models, temps, fold_infos = [], [], []
+    use_ast = args.mode in ("temp_scale_ast", "ft_ast_mictilt")
+
+    if args.mode == "temp_scale_ast":
+        ckpts = sorted(glob.glob(args.ast_glob))
+        assert len(ckpts) == 5, f"Expected 5 AST checkpoints, got {len(ckpts)}: {args.ast_glob}"
+        for fi, cp in enumerate(ckpts, start=1):
+            core = MetaAST(build_ast(pretrained=None, max_length=512))
+            sd = torch.load(cp, map_location="cpu", weights_only=True)
+            sd = {k: (v.float() if v.is_floating_point() else v) for k, v in sd.items()}
+            core.load_state_dict(sd, strict=True)
+
+            class _Wrap(torch.nn.Module):
+                def __init__(self, c):
+                    super().__init__()
+                    self.core = c
+                def forward_fbank(self, x):
+                    return self.core(x)["logit"]
+
+            m = _Wrap(core).to(dev).eval()
+            _, va_df, _ = fold_split(v1_meta, fi)
+            va_wins, va_y = [], []
+            for fn, yv in zip(va_df[F.FILENAME].astype(str), va_df["y"].astype(int)):
+                w = store.load(fn)
+                for s in window_starts(len(w), seg_len=SEG_SAMPLES, hop=int(2.5 * SR)):
+                    va_wins.append(w[s:s + SEG_SAMPLES].astype(np.float32))
+                    va_y.append(int(yv))
+            lgs = []
+            with torch.no_grad():
+                for i in range(0, len(va_wins), args.eval_bs):
+                    xb = torch.stack([logmel(w) for w in va_wins[i:i + args.eval_bs]]).to(dev)
+                    with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+                        lgs.append(m.forward_fbank(xb).float().cpu().numpy())
+            T = fit_balanced_temperature(np.concatenate(lgs), np.asarray(va_y))
+            print(f"[temp_scale_ast f{fi}] fitted source validation T = {T:.3f}", flush=True)
+            models.append(m); temps.append(T); fold_infos.append({"fold": fi, "temp_T": T})
+    else:
+        for fi in range(1, 6):
+            m, T, info = train_one_fold(args.mode, fi, args.seed, v1_meta, store, args, dev)
+            models.append(m); temps.append(T); fold_infos.append(info)
+            if args.save_weights_dir:
+                wdir = Path(args.save_weights_dir)
+                wdir.mkdir(parents=True, exist_ok=True)
+                sd_fp16 = {k: (v.half() if v.is_floating_point() else v) for k, v in m.state_dict().items()}
+                torch.save(sd_fp16, wdir / f"{args.mode}_f{fi}_s{args.seed}.pt")
+
+    (out_dir / f"q1_3b_{args.mode}_folds.json").write_text(json.dumps(fold_infos, indent=2))
+    evaluate_all_suites(args.mode, models, temps, use_ast, args, dev, out_dir)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
