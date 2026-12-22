@@ -232,12 +232,131 @@ def build_ft_ast(dev):
             return self.forward_fbank(xs)
 
         def backbone_params(self):
-            return list(self.core.ast.parameters())
+            return list(self.core.backbone.parameters())
 
         def head_params(self):
             return list(self.core.head.parameters())
 
     return FTAST(core).to(dev)
+
+
+def build_cnn_16k(dev):
+    """Matched 16 kHz CNN-MFCC (sr=16000, fmax=8000, 157 frames x 13 MFCCs) for fair 16 kHz external eval (Q8)."""
+    import librosa
+    import torch
+    import torch.nn as nn
+    from metaast.models.cnn_mfcc import CNNMFCC
+
+    N_FRAMES_16K = 157  # ceil(80000 / 512)
+
+    class CNN16kWrapper(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.net = CNNMFCC(n_frames=N_FRAMES_16K, n_mfcc=13)
+
+        @staticmethod
+        def extract_batch(waves_16k: np.ndarray | list[np.ndarray]) -> np.ndarray:
+            feats = []
+            for w in waves_16k:
+                m = librosa.feature.mfcc(y=np.asarray(w, dtype=np.float32), sr=SR, n_mfcc=13, n_fft=2048, hop_length=512).T
+                if m.shape[0] < N_FRAMES_16K:
+                    m = np.pad(m, ((0, N_FRAMES_16K - m.shape[0]), (0, 0)))
+                feats.append(m[:N_FRAMES_16K].astype(np.float32))
+            return np.stack(feats, axis=0)
+
+        def forward_mfcc(self, x_mfcc: torch.Tensor) -> torch.Tensor:
+            return self.net(x_mfcc)
+
+        def forward(self, wav16k: torch.Tensor) -> torch.Tensor:
+            arr = self.extract_batch(wav16k.detach().cpu().numpy())
+            return self.net(torch.as_tensor(arr, dtype=torch.float32, device=wav16k.device))
+
+        def backbone_params(self):
+            return list(self.net.features.parameters())
+
+        def head_params(self):
+            return list(self.net.head.parameters())
+
+    return CNN16kWrapper().to(dev)
+
+
+def train_cnn_16k_fold(fold: int, seed: int, v1_meta: pd.DataFrame, store, dev) -> tuple[object, float, dict]:
+    import librosa
+    import torch
+    import torch.nn.functional as Fn
+    from metaast.data import fold_split
+
+    _seed_all(seed * 100 + fold)
+    tr_df, va_df, _ = fold_split(v1_meta, fold)
+    N_F = 157
+    # Precompute full-clip 16 kHz MFCCs once per fold (~3 s)
+    tr_mfccs = [librosa.feature.mfcc(y=store.load(fn), sr=SR, n_mfcc=13, n_fft=2048, hop_length=512).T.astype(np.float32)
+                for fn in tr_df[F.FILENAME].astype(str)]
+    tr_y = tr_df["y"].astype(int).to_numpy()
+
+    va_wins, va_fnames, va_y = [], [], []
+    for fn, yv in zip(va_df[F.FILENAME].astype(str), va_df["y"].astype(int)):
+        w = store.load(fn)
+        for s in window_starts(len(w), seg_len=SEG_SAMPLES, hop=int(2.5 * SR)):
+            m = librosa.feature.mfcc(y=w[s:s + SEG_SAMPLES], sr=SR, n_mfcc=13, n_fft=2048, hop_length=512).T.astype(np.float32)
+            if m.shape[0] < N_F:
+                m = np.pad(m, ((0, N_F - m.shape[0]), (0, 0)))
+            va_wins.append(m[:N_F])
+            va_fnames.append(fn)
+            va_y.append(int(yv))
+    va_arr = np.stack(va_wins, axis=0)
+    va_y_arr = np.asarray(va_y, dtype=int)
+
+    model = build_cnn_16k(dev)
+    opt = torch.optim.Adam(model.parameters(), lr=1e-3, betas=(0.9, 0.999), eps=1e-7)
+    n_pos = int(tr_y.sum())
+    n_neg = int(len(tr_y) - n_pos)
+    pos_weight = torch.tensor(n_neg / max(1, n_pos), dtype=torch.float32, device=dev)
+
+    rng = np.random.default_rng(seed * 1000 + fold)
+    best_ap, best_ep, bad = -1.0, 0, 0
+    best_state, best_val_logits = None, None
+    for ep in range(120):
+        model.train()
+        order = rng.permutation(len(tr_mfccs))
+        for i in range(0, len(order), 32):
+            idx = order[i:i + 32]
+            batch_m = []
+            for j in idx:
+                m = tr_mfccs[int(j)]
+                if len(m) > N_F:
+                    s0 = int(rng.integers(0, len(m) - N_F + 1))
+                    batch_m.append(m[s0:s0 + N_F])
+                else:
+                    batch_m.append(np.pad(m, ((0, N_F - len(m)), (0, 0))))
+            xb = torch.as_tensor(np.stack(batch_m), dtype=torch.float32, device=dev)
+            yb = torch.as_tensor(tr_y[idx], dtype=torch.float32, device=dev)
+            opt.zero_grad(set_to_none=True)
+            loss = Fn.binary_cross_entropy_with_logits(model.forward_mfcc(xb), yb, pos_weight=pos_weight)
+            loss.backward()
+            opt.step()
+        model.eval()
+        with torch.no_grad():
+            lgs = []
+            for i in range(0, len(va_arr), 256):
+                lgs.append(model.forward_mfcc(torch.as_tensor(va_arr[i:i + 256], device=dev)).cpu().numpy())
+            v_lg = np.concatenate(lgs)
+        gdf = pd.DataFrame({"f": va_fnames, "y": va_y_arr, "p": expit(v_lg)}).groupby("f")
+        v_ap = float(average_precision_score(gdf["y"].first(), gdf["p"].mean()))
+        if v_ap > best_ap + 1e-5:
+            best_ap, best_ep, bad = v_ap, ep, 0
+            best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+            best_val_logits = v_lg.copy()
+        else:
+            bad += 1
+            if bad >= 20:
+                break
+    model.load_state_dict(best_state, strict=True)
+    model.eval()
+    T = fit_balanced_temperature(best_val_logits, va_y_arr)
+    info = {"fold": fold, "best_epoch": best_ep, "val_clip_ap": best_ap, "temp_T": T}
+    print(f"  [cnn_16k_fair f{fold}] DONE best_ep={best_ep} val_clip_ap={100*best_ap:.2f}% fitted_T={T:.3f}", flush=True)
+    return model, T, info
 
 
 # =============================================================================================== Unified Training Loop
@@ -398,16 +517,25 @@ def score_waves_5fold(models, temps: list[float], waves_16k: list[np.ndarray],
     n_m, n_w = len(models), len(waves_16k)
     raw = np.zeros((n_m, n_w), dtype=np.float32)
     ts = np.zeros((n_m, n_w), dtype=np.float32)
+    use_mfcc = hasattr(models[0], "forward_mfcc")
     with torch.no_grad():
         for i in range(0, n_w, bs):
             bw = waves_16k[i:i + bs]
             if use_ast:
                 xb = torch.stack([logmel(w) for w in bw]).to(dev)
+            elif use_mfcc:
+                xb = torch.as_tensor(models[0].extract_batch(bw), dtype=torch.float32, device=dev)
             else:
                 xb = torch.as_tensor(np.stack(bw), dtype=torch.float32, device=dev)
-            with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+            with torch.autocast("cuda", dtype=torch.float16, enabled=(dev.type == "cuda" and not use_mfcc)):
                 for mi, m in enumerate(models):
-                    lg = (m.forward_fbank(xb) if use_ast else m(xb)).float().cpu().numpy()
+                    if use_ast:
+                        lg = m.forward_fbank(xb)
+                    elif use_mfcc:
+                        lg = m.forward_mfcc(xb)
+                    else:
+                        lg = m(xb)
+                    lg = lg.float().cpu().numpy()
                     raw[mi, i:i + len(lg)] = expit(lg)
                     ts[mi, i:i + len(lg)] = expit(lg / temps[mi])
     return raw, ts
@@ -579,7 +707,8 @@ def evaluate_all_suites(mode: str, models, temps: list[float], use_ast: bool, ar
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--mode", required=True,
-                    choices=["temp_scale_ast", "ft_efficientat", "ft_passt", "ft_ast_mictilt", "ft_efficientat_mictilt"])
+                    choices=["temp_scale_ast", "ft_efficientat", "ft_passt", "ft_ast_mictilt",
+                             "ft_efficientat_mictilt", "cnn_16k_fair"])
     ap.add_argument("--v1_meta", required=True)
     ap.add_argument("--v1_wav_dir", required=True)
     ap.add_argument("--v1_data_dir", required=True)
@@ -649,6 +778,14 @@ def main(argv=None) -> int:
             T = fit_balanced_temperature(np.concatenate(lgs), np.asarray(va_y))
             print(f"[temp_scale_ast f{fi}] fitted source validation T = {T:.3f}", flush=True)
             models.append(m); temps.append(T); fold_infos.append({"fold": fi, "temp_T": T})
+    elif args.mode == "cnn_16k_fair":
+        for fi in range(1, 6):
+            m, T, info = train_cnn_16k_fold(fi, args.seed, v1_meta, store, dev)
+            models.append(m); temps.append(T); fold_infos.append(info)
+            if args.save_weights_dir:
+                wdir = Path(args.save_weights_dir)
+                wdir.mkdir(parents=True, exist_ok=True)
+                torch.save(m.state_dict(), wdir / f"cnn_16k_fair_f{fi}_s{args.seed}.pt")
     else:
         for fi in range(1, 6):
             m, T, info = train_one_fold(args.mode, fi, args.seed, v1_meta, store, args, dev)
