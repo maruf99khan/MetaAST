@@ -475,6 +475,7 @@ def train_one_fold(mode: str, fold: int, seed: int, v1_meta: pd.DataFrame, store
     use_mictilt = mode.endswith("_mictilt")
     use_ast = mode.startswith("ft_ast")
     use_eff = mode.startswith("ft_efficientat")
+    use_passt = (not use_ast and not use_eff)
     if use_ast:
         model = build_ft_ast(dev)
         lr_bb, lr_hd, max_ep, lp_ep, bs = 1e-5, 1e-3, args.epochs_ast, (2 if use_mictilt else 0), args.bs_ast
@@ -484,6 +485,8 @@ def train_one_fold(mode: str, fold: int, seed: int, v1_meta: pd.DataFrame, store
     else:
         model = build_ft_passt(dev)
         lr_bb, lr_hd, max_ep, lp_ep, bs = 1e-5, 1e-3, args.epochs_passt, 0, args.bs_passt
+    # PaSST timm LayerNorm(eps=1e-6)/Attention overflows T4 FP16 GradScaler backward; train PaSST in FP32 (eval uses FP16)
+    use_amp_train = (dev.type == "cuda" and not use_passt)
 
     n_pos = int(tr_labels.sum())
     n_neg = int(len(tr_labels) - n_pos)
@@ -511,7 +514,7 @@ def train_one_fold(mode: str, fold: int, seed: int, v1_meta: pd.DataFrame, store
         {"params": model.head_params(), "lr": lr_hd},
     ], weight_decay=0.01)
 
-    scaler = torch.amp.GradScaler("cuda", enabled=dev.type == "cuda")
+    scaler = torch.amp.GradScaler("cuda", enabled=use_amp_train)
     rng = np.random.default_rng(seed * 1000 + fold)
     tracker = LPFTCheckpointTracker(lp_epochs=lp_ep, patience=args.patience)
 
@@ -554,19 +557,24 @@ def train_one_fold(mode: str, fold: int, seed: int, v1_meta: pd.DataFrame, store
             opt.zero_grad(set_to_none=True)
             if use_ast:
                 xb = torch.stack([logmel(c) for c in crops]).to(dev)
-                with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+                with torch.autocast("cuda", dtype=torch.float16, enabled=use_amp_train):
                     lg = model.forward_fbank(xb)
                     loss = Fn.binary_cross_entropy_with_logits(lg, yb, pos_weight=pos_weight)
             else:
                 xb = torch.as_tensor(np.stack(crops), dtype=torch.float32, device=dev)
-                with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+                with torch.autocast("cuda", dtype=torch.float16, enabled=use_amp_train):
                     lg = model(xb)
                     loss = Fn.binary_cross_entropy_with_logits(lg, yb, pos_weight=pos_weight)
-            scaler.scale(loss).backward()
-            scaler.unscale_(opt)
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            scaler.step(opt)
-            scaler.update()
+            if use_amp_train:
+                scaler.scale(loss).backward()
+                scaler.unscale_(opt)
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                scaler.step(opt)
+                scaler.update()
+            else:
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                opt.step()
             tot_loss += float(loss.detach().cpu())
             n_steps += 1
 
@@ -877,15 +885,20 @@ def run_smoke_test(args) -> int:
         ("ft_ast_mictilt", lambda: build_ft_ast(dev), True, False, True, args.bs_ast),
         ("ft_passt", lambda: build_ft_passt(dev), False, False, False, args.bs_passt),
     ]
+    if getattr(args, "smoke_mode", "all") != "all":
+        modes_to_test = [m for m in modes_to_test if m[0] == args.smoke_mode]
+        assert modes_to_test, f"Unknown --smoke_mode {args.smoke_mode!r}"
     yb = torch.tensor([1.0, 0.0, 1.0, 0.0], dtype=torch.float32, device=dev)
+    total_checks = 1 + len(modes_to_test)
     for idx, (mname, builder, use_ast, use_mfcc, use_lpft, prod_bs) in enumerate(modes_to_test, start=2):
-        print(f"[smoke_test] {idx}/6 Testing {mname} (LP-FT={use_lpft}, prod_bs={prod_bs}, AMP={not use_mfcc and dev.type=='cuda'})...", flush=True)
+        use_amp = (dev.type == "cuda" and not use_mfcc and mname != "ft_passt")
+        print(f"[smoke_test] {idx}/{total_checks} Testing {mname} (LP-FT={use_lpft}, prod_bs={prod_bs}, AMP={use_amp})...", flush=True)
         model = builder()
         opt = torch.optim.AdamW([
             {"params": model.backbone_params(), "lr": 1e-5},
             {"params": model.head_params(), "lr": 1e-3},
         ], weight_decay=0.01)
-        scaler = torch.amp.GradScaler("cuda", enabled=(dev.type == "cuda" and not use_mfcc))
+        scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
         tracker = LPFTCheckpointTracker(lp_epochs=(1 if use_lpft else 0), patience=2)
 
         # LP step (if applicable): verify ALL backbone params AND all BN running buffers stay frozen, and tracker ignores 1.0 LP AP
@@ -903,16 +916,20 @@ def run_smoke_test(args) -> int:
             opt.zero_grad(set_to_none=True)
             if use_ast:
                 xb = torch.stack([logmel(w) for w in aug_waves]).to(dev)
-                with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+                with torch.autocast("cuda", dtype=torch.float16, enabled=use_amp):
                     loss = Fn.binary_cross_entropy_with_logits(model.forward_fbank(xb), yb)
             else:
                 xb = torch.as_tensor(np.stack(aug_waves), dtype=torch.float32, device=dev)
-                with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+                with torch.autocast("cuda", dtype=torch.float16, enabled=use_amp):
                     loss = Fn.binary_cross_entropy_with_logits(model(xb), yb)
             assert torch.isfinite(loss), f"{mname} LP loss non-finite!"
-            scaler.scale(loss).backward()
-            scaler.step(opt)
-            scaler.update()
+            if use_amp:
+                scaler.scale(loss).backward()
+                scaler.step(opt)
+                scaler.update()
+            else:
+                loss.backward()
+                opt.step()
             for b0, p in zip(bb_before, model.backbone_params()):
                 assert torch.equal(b0, p.detach().cpu()), f"{mname} backbone param mutated during LP freeze!"
             for k, v0 in bn_before.items():
@@ -935,7 +952,7 @@ def run_smoke_test(args) -> int:
         yb_step = torch.tensor([float(k % 2) for k in range(n_step)], dtype=torch.float32, device=dev)
         if use_ast:
             xb = torch.stack([logmel(w) for w in step_waves]).to(dev)
-            with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+            with torch.autocast("cuda", dtype=torch.float16, enabled=use_amp):
                 lg = model.forward_fbank(xb)
                 loss = Fn.binary_cross_entropy_with_logits(lg, yb_step)
         elif use_mfcc:
@@ -944,11 +961,11 @@ def run_smoke_test(args) -> int:
             loss = Fn.binary_cross_entropy_with_logits(lg, yb)
         else:
             xb = torch.as_tensor(np.stack(step_waves), dtype=torch.float32, device=dev)
-            with torch.autocast("cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+            with torch.autocast("cuda", dtype=torch.float16, enabled=use_amp):
                 lg = model(xb)
                 loss = Fn.binary_cross_entropy_with_logits(lg, yb_step)
         assert torch.isfinite(loss), f"{mname} FT loss non-finite!"
-        if not use_mfcc:
+        if use_amp:
             scaler.scale(loss).backward()
             scaler.unscale_(opt)
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -956,8 +973,12 @@ def run_smoke_test(args) -> int:
             scaler.update()
         else:
             loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
-        assert all(p.grad is not None and torch.isfinite(p.grad).all() for p in model.head_params()), f"{mname} bad head grads"
+        bad_head = [(i, p.grad is None, None if p.grad is None else bool(torch.isfinite(p.grad).all()))
+                    for i, p in enumerate(model.head_params())
+                    if p.grad is None or not torch.isfinite(p.grad).all()]
+        assert not bad_head, f"{mname} bad head grads: {bad_head}"
         bb_params = model.backbone_params()
         bb_with_grad = [p for p in bb_params if p.grad is not None]
         assert len(bb_with_grad) >= max(1, int(0.5 * len(bb_params))), (
@@ -969,9 +990,9 @@ def run_smoke_test(args) -> int:
         tracker.update(ft_ep, 0.85, lambda: {"ok": 1}, np.zeros(4))
         assert tracker.best_ep == ft_ep and tracker.best_state is not None
 
-        # Eval swap test: move 2 copies to CPU, run score_waves_5fold 1-at-a-time on GPU
+        # Eval swap test: move 2 copies to CPU, run score_waves_5fold 1-at-a-time on GPU (FP16 no_grad)
         model.cpu().eval()
-        raw_p, ts_p = score_waves_5fold([model, model], [1.0, 1.5], synth_waves, use_ast, dev, bs=2)
+        raw_p, ts_p = score_waves_5fold([model, model], [1.0, 1.5], synth_waves, use_ast, dev, bs=4)
         assert raw_p.shape == (2, 4) and ts_p.shape == (2, 4)
         assert np.all(np.isfinite(raw_p)) and np.all((raw_p >= 0.0) & (raw_p <= 1.0))
         if dev.type == "cuda":
@@ -981,7 +1002,7 @@ def run_smoke_test(args) -> int:
             torch.cuda.empty_cache()
         print(f"[smoke_test]   {mname} PASSED", flush=True)
 
-    print("[smoke_test] ALL 6/6 PRE-FLIGHT SMOKE TESTS PASSED — SAFE TO LAUNCH FULL RUNS!", flush=True)
+    print(f"[smoke_test] ALL {total_checks}/{total_checks} PRE-FLIGHT SMOKE TESTS PASSED — SAFE TO LAUNCH FULL RUNS!", flush=True)
     return 0
 
 
@@ -989,6 +1010,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--smoke_test", action="store_true",
                     help="Run <60s real-GPU pre-flight smoke gate across all 5 architectures and exit")
+    ap.add_argument("--smoke_mode", default="all",
+                    help="Restrict --smoke_test to a single mode (e.g. ft_passt) or 'all'")
     ap.add_argument("--mode", default="",
                     choices=["", "temp_scale_ast", "ft_efficientat", "ft_passt", "ft_ast_mictilt",
                              "ft_efficientat_mictilt", "cnn_16k_fair"])
@@ -1008,7 +1031,7 @@ def main(argv=None) -> int:
     ap.add_argument("--patience", type=int, default=6)
     ap.add_argument("--bs_ast", type=int, default=16)
     ap.add_argument("--bs_eff", type=int, default=16)
-    ap.add_argument("--bs_passt", type=int, default=12)
+    ap.add_argument("--bs_passt", type=int, default=8)
     ap.add_argument("--eval_bs", type=int, default=0, help="0 = auto (32 for ft_passt, 64 otherwise)")
     ap.add_argument("--save_weights_dir", default="")
     ap.add_argument("--out", default="")
