@@ -1,0 +1,32 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2673.95it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.layernorm.weight | UNEXPECTED |  | 
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Traceback (most recent call last):
+  File "/tmp/MetaAST/scripts/train_q1_3b.py", line 668, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/tmp/MetaAST/scripts/train_q1_3b.py", line 654, in main
+    m, T, info = train_one_fold(args.mode, fi, args.seed, v1_meta, store, args, dev)
+                 ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/MetaAST/scripts/train_q1_3b.py", line 304, in train_one_fold
+    {"params": model.backbone_params(), "lr": lr_bb},
+               ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/MetaAST/scripts/train_q1_3b.py", line 235, in backbone_params
+    return list(self.core.ast.parameters())
+                ^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1968, in __getattr__
+    raise AttributeError(
+        f"'{type(self).__name__}' object has no attribute '{name}'"
+    )
+AttributeError: 'MetaAST' object has no attribute 'ast'
