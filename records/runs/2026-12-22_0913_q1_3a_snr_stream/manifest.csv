@@ -1,0 +1,5 @@
+source,stored_as,bytes,sha256,where
+/tmp/q1_3a_snr_stream/semisynth_streams.json,files/q1_3a_snr_stream/semisynth_streams.json,4117,b36721d5d4a3662e9c3aebb148925cbffa2a47521f7987cb8ff4627487c06798,github
+/tmp/q1_3a_snr_stream/semisynth_streams.md,files/q1_3a_snr_stream/semisynth_streams.md,1284,25f6050c8d10e8261202d3cb74b420946019242ce25e0443504d5f61c9d80a06,github
+/tmp/q1_3a_snr_stream/snr_curve.json,files/q1_3a_snr_stream/snr_curve.json,46964,e864ee42e1ded1413645455ee7df25fb3452f3b1ede8f41cbfccba6298b32240,github
+/tmp/q1_3a_snr_stream/snr_curve.md,files/q1_3a_snr_stream/snr_curve.md,2065,32702fadcaa569c623dd79814e4ed9133a150c7974b546e327853ad2d8ab01de,github
