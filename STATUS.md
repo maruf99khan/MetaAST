@@ -15,9 +15,9 @@ Completed valid records: Notebook 2 (`95afdf7`), `q1_psd_v2` (`4275aa4`). Quaran
 | **M02** | Local reproducibility repairs | `PASS` | `record.py` Windows fixes, 7 runs quarantined, `metaast/registry.py`, pinned `paper_figs_q1.py`, offline ESC-50 guard; **92/92 full pytest green** |
 | **M03** | Measurement & training repairs | `PASS` | Full-grid v1 inference, zero-lookahead causal HMM + saturation + BBSE, tie-invariant clip+window scorer (`float64`), disjoint source calibration (`Temp`+`Platt`), matched `ft_ast_plain` vs `ft_ast_mictilt` (`crop_rng`/`aug_rng` isolated, `--fixed_epochs`, `--folds`) |
 | **M04** | Independent code review | `PASS` | Independent `reviewer` (`pro`, 1 High + 5 Med + 6 Low found, fixed, re-verified `VERDICT: pass`) + independent `qa` (`QA VERDICT: PASS`, CPU smoke ok); **102/102 full pytest green** |
-| **M05** | Data & existing-run audit | `IN_PROGRESS` | Manifests, 56 dates, 0 shared mic dates, duplicates, PSD v2 + Block A/B verification (`metaast-q1-block-b` complete; `block-a` running) |
-| **M06** | 100-clip blinded label audit | `PENDING` | 35/35/15/15 opaque listening kit for author + weighted estimates & analytical sensitivity bounds |
-| **M07** | GPU smoke & corrected replay | `PENDING` | Real CUDA smoke + full-grid v1 (4,320 win) & keyed 3K prediction export |
+| **M05** | Data & existing-run audit | `PASS` | `records/M05_DATA_RUN_AUDIT.md` verified: 7,573 post-v1 clips (0 dupes), 56 dates (`2023-11-14..2024-04-21`), 49 Mic-1 / 7 Mic-2 / 0 shared dates, PSD v2 sums=1.0, 9 runs quarantined, Block B recorded (`SUPPLEMENTARY_EXPLORATORY`); Block A pending completion |
+| **M06** | 100-clip blinded label audit | `IN_PROGRESS` | Stratified 35/35/15/15 kit (`audit_100_blinded.zip`, exact HT weight sum 7,573, 32 dates) built & unpacked locally for author listening; sealed key kept separate |
+| **M07** | GPU smoke & corrected replay | `IN_PROGRESS` | `maruf99khan/metaast-m07-replay` pushed (T4, `QUEUED` behind `block-a`); `notebooks/colab_m12_matched_ast.ipynb` live for parallel Colab A100 M12 |
 | **M08** | Reliability & instability analysis | `PENDING` | Clip AP/Brier/NLL/ECE, reliability plots, 97.6% bg & 28.4% variance decompositions, 5-fit ensemble |
 | **M09** | Acoustic & duration controls | `PENDING` | Equal-duration 5-s crops, duration-only baseline, gain/HPF/LPF/tilt sensitivity, PSD band contrasts |
 | **M10** | Controlled prior-shift experiments | `PENDING` | Disjoint source mixtures (prevalence-only, bg-only, combined): CC, mean-p, EM, BBSE, oracle |

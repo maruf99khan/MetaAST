@@ -1,0 +1,165 @@
+{
+  "milestone": "M05",
+  "asdb3k_postv1": {
+    "n_clips": 7573,
+    "n_folds_saved": 5,
+    "per_fold_clip_counts": {
+      "1": 7573,
+      "2": 7573,
+      "3": 7573,
+      "4": 7573,
+      "5": 7573
+    },
+    "duplicate_filenames_in_fold1": 0,
+    "date_min": "2023-11-14",
+    "date_max": "2024-04-21",
+    "n_distinct_dates": 56,
+    "n_calendar_months": 6,
+    "n_mic1_dates": 49,
+    "n_mic2_dates": 7,
+    "mic2_dates": [
+      "2024-04-12",
+      "2024-04-13",
+      "2024-04-14",
+      "2024-04-15",
+      "2024-04-16",
+      "2024-04-17",
+      "2024-04-21"
+    ],
+    "shared_mic1_mic2_dates": [],
+    "n_shared_mic1_mic2_dates": 0,
+    "apr2024_loc0_mic1_dates": [
+      "2024-04-01",
+      "2024-04-02"
+    ],
+    "class_counts": {
+      "0": 5140,
+      "1": 2433
+    },
+    "mic_counts": {
+      "1": 6032,
+      "2": 1541
+    },
+    "loc_counts": {
+      "0": 7430,
+      "3": 29,
+      "4": 94,
+      "5": 20
+    },
+    "mic_by_class": {
+      "1": {
+        "0": 4078,
+        "1": 1954
+      },
+      "2": {
+        "0": 1062,
+        "1": 479
+      }
+    }
+  },
+  "psd_v2": {
+    "run_id": "2026-12-22_1136_q1_psd_v2",
+    "sha256": "f0dabc92e4fbbbec4cf1ca8fde7d143a96d1408ee94855e5ee09aeda8f8e5b12",
+    "audible_lin_power_sums": {
+      "mic1_bg": 1.0,
+      "mic1_ac": 1.0,
+      "mic2_bg": 1.0,
+      "mic2_ac": 1.0
+    },
+    "all_sum_to_one": true,
+    "band_share_contrasts_db": null
+  },
+  "run_eligibility": {
+    "total_runs_in_repo": 345,
+    "void_runs_count": 9,
+    "void_runs": [
+      "2026-12-08_1625_m1_s0_f1",
+      "2026-12-08_1755_m1_env_s0_f1",
+      "2026-12-21_2214_eval3k_cnn_s0",
+      "2026-12-22_0712_q1_3a_psd",
+      "2026-12-22_0733_q1_3a_external",
+      "2026-12-22_0900_q1_3b_ft_efficientat",
+      "2026-12-22_0913_q1_3a_snr_stream",
+      "2026-12-22_0914_q1_3b_ft_efficientat_mictilt",
+      "2026-12-22_0933_q1_3b_ft_ast_mictilt"
+    ],
+    "q1_eval_runs": {
+      "2026-12-21_2214_eval3k_cnn_s0": {
+        "eligibility": "QUARANTINED_VOID",
+        "note": "Listed in records/void_runs.txt; blocked by metaast.registry"
+      },
+      "2026-12-21_2235_eval3k_cnn_s0": {
+        "eligibility": "ELIGIBLE_SUPERSEDED_BY_M07_FLOAT64",
+        "note": "Valid clip preds (float32); M07 adds lossless float64 + full-grid v1 + disjoint calibrators"
+      },
+      "2026-12-21_2355_eval3k_ast_s0": {
+        "eligibility": "ELIGIBLE_SUPERSEDED_BY_M07_FLOAT64",
+        "note": "Valid clip preds (float32); M07 adds lossless float64 + full-grid v1 + disjoint calibrators"
+      },
+      "2026-12-22_0101_eval3k_probe_ast": {
+        "eligibility": "ELIGIBLE_SUPERSEDED_BY_M07_FLOAT64",
+        "note": "Valid clip preds (float32); M07 adds lossless float64 + full-grid v1 + disjoint calibrators"
+      },
+      "2026-12-22_0201_eval3k_probe_efficientat": {
+        "eligibility": "ELIGIBLE_SUPERSEDED_BY_M07_FLOAT64",
+        "note": "Valid clip preds (float32); M07 adds lossless float64 + full-grid v1 + disjoint calibrators"
+      },
+      "2026-12-22_0205_eval3k_probe_passt": {
+        "eligibility": "ELIGIBLE_SUPERSEDED_BY_M07_FLOAT64",
+        "note": "Valid clip preds (float32); M07 adds lossless float64 + full-grid v1 + disjoint calibrators"
+      },
+      "2026-12-22_0712_q1_3a_psd": {
+        "eligibility": "QUARANTINED_VOID",
+        "note": "Listed in records/void_runs.txt; blocked by metaast.registry"
+      },
+      "2026-12-22_0725_q1_3b_temp_scale_ast": {
+        "eligibility": "HISTORICAL_CHECK",
+        "note": "Non-void historical Q1 run"
+      },
+      "2026-12-22_0730_q1_3a_bench": {
+        "eligibility": "PRIMARY_ELIGIBLE",
+        "note": "Valid latency/FP16 & 22.05->16->22.05 kHz SR control"
+      },
+      "2026-12-22_0733_q1_3a_external": {
+        "eligibility": "QUARANTINED_VOID",
+        "note": "Listed in records/void_runs.txt; blocked by metaast.registry"
+      },
+      "2026-12-22_0818_q1_3a_cnn_sr_check": {
+        "eligibility": "PRIMARY_ELIGIBLE",
+        "note": "Valid latency/FP16 & 22.05->16->22.05 kHz SR control"
+      },
+      "2026-12-22_0820_q1_3a_external_v2": {
+        "eligibility": "ELIGIBLE_WITH_FIELD_QUARANTINE",
+        "note": "Raw ESC-50/US8K eligible; *_zeroshot EM fields quarantined"
+      },
+      "2026-12-22_0900_q1_3b_ft_efficientat": {
+        "eligibility": "QUARANTINED_VOID",
+        "note": "Listed in records/void_runs.txt; blocked by metaast.registry"
+      },
+      "2026-12-22_0913_q1_3a_snr_stream": {
+        "eligibility": "QUARANTINED_VOID",
+        "note": "Listed in records/void_runs.txt; blocked by metaast.registry"
+      },
+      "2026-12-22_0914_q1_3b_ft_efficientat_mictilt": {
+        "eligibility": "QUARANTINED_VOID",
+        "note": "Listed in records/void_runs.txt; blocked by metaast.registry"
+      },
+      "2026-12-22_0933_q1_3b_ft_ast_mictilt": {
+        "eligibility": "QUARANTINED_VOID",
+        "note": "Listed in records/void_runs.txt; blocked by metaast.registry"
+      },
+      "2026-12-22_1136_q1_psd_v2": {
+        "eligibility": "PRIMARY_ELIGIBLE",
+        "note": "DC-removed linear-mean audible PSD v2; all band shares sum to 1.0"
+      },
+      "2026-12-22_1234_q1_3b_ft_efficientat_mictilt_v2": {
+        "eligibility": "SUPPLEMENTARY_EXPLORATORY",
+        "note": "Block B valid T4 run (unmatched lp_ep=0 vs lp_ep=2); secondary exploratory evidence"
+      },
+      "2026-12-22_1234_q1_3b_ft_efficientat_v2": {
+        "eligibility": "SUPPLEMENTARY_EXPLORATORY",
+        "note": "Block B valid T4 run (unmatched lp_ep=0 vs lp_ep=2); secondary exploratory evidence"
+      }
+    }
+  }
+}
