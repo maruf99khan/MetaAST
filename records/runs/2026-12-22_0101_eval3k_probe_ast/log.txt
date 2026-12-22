@@ -1,0 +1,51 @@
+[probe_ast] 3K post-v1 clips: 7573, v1 unique hex_ids: 301, device: cuda
+
+Loading weights:   0%|          | 0/203 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 203/203 [00:00<00:00, 2804.65it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2899.74it/s]
+[transformers] [1mASTModel LOAD REPORT[0m from: MIT/ast-finetuned-audioset-10-10-0.4593
+Key                         | Status     |  | 
+----------------------------+------------+--+-
+classifier.dense.weight     | UNEXPECTED |  | 
+classifier.layernorm.bias   | UNEXPECTED |  | 
+classifier.dense.bias       | UNEXPECTED |  | 
+classifier.layernorm.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+[probe_ast] Extracting v1.1.2 embeddings (1895 clips) via zeroshot.score_clips...
+  v1 fold 1: probe C=0.001, val clip AP=100.00
+PERM CHECK (1000 perms, fold 1): {"n_perm": 1000, "real_auc": 0.9400711011320049, "perm_mean_auc": 0.49455581251754144, "perm_sd_auc": 0.19849387873385063, "perm_q05_q95": [0.1834899897090467, 0.8095118345963138], "share_above_05": 0.478, "p_value": 0.000999000999000999}
+  v1 fold 2: probe C=0.1, val clip AP=99.62
+  v1 fold 3: probe C=0.001, val clip AP=99.96
+  v1 fold 4: probe C=0.01, val clip AP=99.84
+  v1 fold 5: probe C=0.001, val clip AP=97.85
+  scored 500/7573 clips
+  scored 1000/7573 clips
+  scored 1500/7573 clips
+  scored 2000/7573 clips
+  scored 2500/7573 clips
+  scored 3000/7573 clips
+  scored 3500/7573 clips
+  scored 4000/7573 clips
+  scored 4500/7573 clips
+  scored 5000/7573 clips
+  scored 5500/7573 clips
+  scored 6000/7573 clips
+  scored 6500/7573 clips
+  scored 7000/7573 clips
+  scored 7500/7573 clips
+## AeroSonicDB 3K Confirmatory External Validation — probe_ast
+
+| Slice | Clips (+ac) | Win AP % | Clip AP % | Raw ECE % | EM ECE % | EM |err| pp | F1@0.5 / EM % | FPR@0.5 / EM % |
+|---|---|---|---|---|---|---|---|---|
+| all_postv1 | 7573 (2433) | 98.76 ± 0.14 | 99.25 ± 0.36 | 3.38 ± 1.78 | 3.96 ± 2.25 | 3.6 ± 2.4 | 93.7 / 93.5 | 6.4 / 7.4 |
+| mic1_temporal | 6032 (1954) | 98.80 ± 0.09 | 99.39 ± 0.30 | 2.72 ± 1.58 | 3.01 ± 1.84 | 2.8 ± 1.8 | 94.0 / 93.9 | 5.3 / 5.9 |
+| mic2_pdm_hardware | 1541 (479) | 98.95 ± 0.32 | 99.19 ± 0.62 | 6.87 ± 3.14 | 9.29 ± 5.05 | 9.0 ± 5.4 | 92.8 / 91.3 | 10.5 / 15.4 |
+| loc0_seen_site | 7430 (2391) | 98.80 ± 0.13 | 99.28 ± 0.34 | 3.32 ± 1.72 | 3.89 ± 2.20 | 3.5 ± 2.4 | 93.8 / 93.6 | 6.3 / 7.3 |
+| loc345_unseen_sites | 143 (42) | 95.85 ± 0.80 | 97.34 ± 2.02 | 7.32 ± 4.56 | 9.16 ± 5.23 | 8.5 ± 4.9 | 87.5 / 86.4 | 12.8 / 14.1 |
+| unseen_airframes | 6133 (993) | 97.37 ± 0.32 | 98.36 ± 0.90 | 5.13 ± 3.54 | 3.94 ± 2.76 | 3.7 ± 2.9 | 90.0 / 90.2 | 6.4 / 4.3 |
+
