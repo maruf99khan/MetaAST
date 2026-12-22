@@ -1,0 +1,35 @@
+{
+  "name": "q1_psd_v2",
+  "run_id": "2026-12-22_1136_q1_psd_v2",
+  "note": "DC-removed audible-band normalized PSD v2 (exact sum=1.0, linear+log mean)",
+  "command": "kaggle kernels run maruf99khan/metaast-q1-psd-v2 (eval_q1_3a.py psd DC-removed 60-7500Hz)",
+  "started_utc": "2026-12-22T11:36:59+00:00",
+  "env": {
+    "commit": "4f34883",
+    "branch": "paper/plan-b-confirmatory",
+    "dirty_files": [
+      "paper/main.tex",
+      "docs/CHATGPT_PROJECT_BRIEF.md",
+      "paper_journal/",
+      "scripts/paper_figs_q1.py"
+    ],
+    "python": "3.13.13",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_count": 8,
+    "kaggle": false,
+    "torch": null,
+    "cuda": false,
+    "gpus": [],
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.10.0",
+      "scipy": "1.18.1"
+    }
+  },
+  "collected": {
+    "github": 3,
+    "already_kept": 0,
+    "kaggle_output_only": 0
+  }
+}

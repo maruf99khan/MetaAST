@@ -1,0 +1,36 @@
+[{"stream_name":"stdout","time":3.661077149,"data":"D3K_ROOT = /kaggle/input/datasets/maruf99khan/aerosonicdb-3k-postv1\n"}
+,{"stream_name":"stdout","time":3.671240695,"data":"\n"}
+,{"stream_name":"stdout","time":3.671274927,"data":"\u003e\u003e\u003e git clone -b paper/plan-b-confirmatory --single-branch https://github.com/maruf99khan/MetaAST.git /tmp/MetaAST\n"}
+,{"stream_name":"stderr","time":3.730786957,"data":"Cloning into '/tmp/MetaAST'...\n"}
+,{"stream_name":"stderr","time":11.68599719,"data":"Updating files:  60% (1315/2173)\rUpdating files:  61% (1326/2173)\rUpdating files:  62% (1348/2173)\rUpdating files:  63% (1369/2173)\rUpdating files:  64% (1391/2173)\rUpdating files:  65% (1413/2173)\rUpdating files:  66% (1435/2173)\rUpdating files:  67% (1456/2173)\rUpdating files:  68% (1478/2173)\rUpdating files:  69% (1500/2173)\rUpdating files:  70% (1522/2173)\rUpdating files:  71% (1543/2173)\rUpdating files:  72% (1565/2173)\rUpdating files:  73% (1587/2173)\rUpdating files:  74% (1609/2173)\rUpdating files:  75% (1630/2173)\rUpdating files:  76% (1652/2173)\rUpdating files:  77% (1674/2173)\rUpdating files:  78% (1695/2173)\rUpdating files:  79% (1717/2173)\rUpdating files:  80% (1739/2173)\rUpdating files:  81% (1761/2173)\rUpdating files:  82% (1782/2173)\rUpdating files:  83% (1804/2173)\rUpdating files:  84% (1826/2173)\rUpdating files:  85% (1848/2173)\rUpdating files:  86% (1869/2173)\rUpdating files:  87% (1891/2173)\rUpdating files:  88% (1913/2173)\rUpdating files:  89% (1934/2173)\rUpdating files:  90% (1956/2173)\rUpdating files:  91% (1978/2173)\rUpdating files:  92% (2000/2173)\rUpdating files:  93% (2021/2173)\rUpdating files:  94% (2043/2173)\rUpdating files:  95% (2065/2173)\rUpdating files:  96% (2087/2173)\rUpdating files:  97% (2108/2173)\rUpdating files:  98% (2130/2173)\rUpdating files:  99% (2152/2173)\rUpdating files: 100% (2173/2173)\rUpdating files: 100% (2173/2173), done.\n"}
+,{"stream_name":"stdout","time":11.701340468,"data":"\n"}
+,{"stream_name":"stdout","time":11.701392431,"data":"\u003e\u003e\u003e /usr/bin/python3 scripts/eval_q1_3a.py psd --meta3k /kaggle/input/datasets/maruf99khan/aerosonicdb-3k-postv1/postv1_meta.csv --tar_dir /kaggle/input/datasets/maruf99khan/aerosonicdb-3k-postv1 --out /kaggle/working/q1_psd_v2\n"}
+,{"stream_name":"stdout","time":576.149360097,"data":"  PSD processed 1500/7573 clips\n"}
+,{"stream_name":"stdout","time":1111.129896575,"data":"  PSD processed 3000/7573 clips\n"}
+,{"stream_name":"stdout","time":1658.439635159,"data":"  PSD processed 4500/7573 clips\n"}
+,{"stream_name":"stdout","time":2200.519979351,"data":"  PSD processed 6000/7573 clips\n"}
+,{"stream_name":"stdout","time":2774.701252183,"data":"  PSD processed 7500/7573 clips\n"}
+,{"stream_name":"stdout","time":2800.111364243,"data":"## Physical Acoustic PSD Analysis: AeroSonicDB 3K mic 1 vs. embedded PDM mic 2 (DC-removed, 60–7500 Hz normalized)\n"}
+,{"stream_name":"stdout","time":2800.111418082,"data":"\n"}
+,{"stream_name":"stdout","time":2800.111424217,"data":"| Group | Clips | 60–500 Hz (%) | 500–2000 Hz (%) | 2000–7500 Hz (%) | Sub-60 Hz AC (%) | Tilt log/lin (dB/oct) |\n"}
+,{"stream_name":"stdout","time":2800.111428322,"data":"|---|---:|---:|---:|---:|---:|---:|\n"}
+,{"stream_name":"stdout","time":2800.111432062,"data":"| mic1_bg | 4078 | 75.3 | 14.5 | 10.3 | 52.9 | -4.52 / -4.12 |\n"}
+,{"stream_name":"stdout","time":2800.111435648,"data":"| mic2_bg | 1062 | 77.9 | 7.4 | 14.7 | 76.4 | -2.88 / -2.60 |\n"}
+,{"stream_name":"stdout","time":2800.111439198,"data":"| mic1_ac | 1954 | 74.5 | 21.7 | 3.8 | 34.3 | -7.87 / -7.16 |\n"}
+,{"stream_name":"stdout","time":2800.111442599,"data":"| mic2_ac | 479 | 81.2 | 17.0 | 1.8 | 51.9 | -7.85 / -7.47 |\n"}
+,{"stream_name":"stdout","time":2800.11144616,"data":"\n"}
+,{"stream_name":"stdout","time":2800.111449796,"data":"### Mean spectral difference (mic 2 minus mic 1, dB, linear-power mean / log-mean)\n"}
+,{"stream_name":"stdout","time":2800.111484709,"data":"\n"}
+,{"stream_name":"stdout","time":2800.111490567,"data":"- **bg (lin)**: sub-60 Hz `+2.04 dB`, 60–500 Hz `-2.43 dB`, 500–2000 Hz `-2.27 dB`, 2000–7500 Hz `+1.71 dB`\n"}
+,{"stream_name":"stdout","time":2800.111495736,"data":"- **bg (log)**: sub-60 Hz `+4.43 dB`, 60–500 Hz `-1.83 dB`, 500–2000 Hz `-1.16 dB`, 2000–7500 Hz `+3.54 dB`\n"}
+,{"stream_name":"stdout","time":2800.111499444,"data":"- **ac (lin)**: sub-60 Hz `+2.72 dB`, 60–500 Hz `+0.20 dB`, 500–2000 Hz `-0.63 dB`, 2000–7500 Hz `-2.89 dB`\n"}
+,{"stream_name":"stdout","time":2800.111503788,"data":"- **ac (log)**: sub-60 Hz `+4.54 dB`, 60–500 Hz `+0.43 dB`, 500–2000 Hz `-0.85 dB`, 2000–7500 Hz `+0.75 dB`\n"}
+,{"stream_name":"stdout","time":2800.594569286,"data":"\n"}
+,{"stream_name":"stdout","time":2800.594619949,"data":"[q1_psd_v2 COMPLETE]\n"}
+,{"stream_name":"stderr","time":2804.16915009,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2804.169195385,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2804.653706842,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2804.653914985,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2808.148391954,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2809.860053287,"data":"[NbConvertApp] Writing 277470 bytes to __results__.html\n"}
+]

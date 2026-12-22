@@ -1,0 +1,69 @@
+{
+  "normalization": "dc_removed_audible_band_60_7500hz",
+  "mic1_bg": {
+    "n_clips": 4078,
+    "audible_lin_power_sum": 1.0000000001199207,
+    "band_60_500hz": 0.7525376818009696,
+    "band_500_2000hz": 0.1445992575288599,
+    "band_2000_7500hz": 0.10286306067017051,
+    "sub60_ac_share": 0.5294382831609415,
+    "dc_offset_abs_mean": 0.00016796343842226245,
+    "tilt_db_per_octave_125_4000hz": -4.524909499220776,
+    "tilt_lin_db_per_octave_125_4000hz": -4.115081498447374
+  },
+  "mic1_ac": {
+    "n_clips": 1954,
+    "audible_lin_power_sum": 1.0000000003467284,
+    "band_60_500hz": 0.7449260997080475,
+    "band_500_2000hz": 0.2169720560646546,
+    "band_2000_7500hz": 0.038101844227297954,
+    "sub60_ac_share": 0.342518067256681,
+    "dc_offset_abs_mean": 9.274311416969032e-05,
+    "tilt_db_per_octave_125_4000hz": -7.867435057046683,
+    "tilt_lin_db_per_octave_125_4000hz": -7.157038721878873
+  },
+  "mic2_bg": {
+    "n_clips": 1062,
+    "audible_lin_power_sum": 1.0000000001725537,
+    "band_60_500hz": 0.7790636299955236,
+    "band_500_2000hz": 0.0742226914988695,
+    "band_2000_7500hz": 0.146713678505607,
+    "sub60_ac_share": 0.7639874400349931,
+    "dc_offset_abs_mean": 0.003002003379864881,
+    "tilt_db_per_octave_125_4000hz": -2.8776942587734844,
+    "tilt_lin_db_per_octave_125_4000hz": -2.5986286458733043
+  },
+  "mic2_ac": {
+    "n_clips": 479,
+    "audible_lin_power_sum": 1.0000000007000414,
+    "band_60_500hz": 0.8116723305244852,
+    "band_500_2000hz": 0.17047806789097214,
+    "band_2000_7500hz": 0.017849601584542747,
+    "sub60_ac_share": 0.5187544811117641,
+    "dc_offset_abs_mean": 0.0005956854560046711,
+    "tilt_db_per_octave_125_4000hz": -7.854520460235679,
+    "tilt_lin_db_per_octave_125_4000hz": -7.47007092717024
+  },
+  "delta_mic2_minus_mic1_bg": {
+    "lin_mean_db_sub60hz": 2.038224458694458,
+    "lin_mean_db_60_500hz": -2.434429168701172,
+    "lin_mean_db_500_2000hz": -2.2667758464813232,
+    "lin_mean_db_2000_7500hz": 1.707413673400879,
+    "log_mean_db_sub60hz": 4.434627056121826,
+    "log_mean_db_60_500hz": -1.8316841125488281,
+    "log_mean_db_500_2000hz": -1.1643338203430176,
+    "log_mean_db_2000_7500hz": 3.5386765003204346,
+    "max_abs_diff_audible_lin_db": 6.478326797485352
+  },
+  "delta_mic2_minus_mic1_ac": {
+    "lin_mean_db_sub60hz": 2.7197370529174805,
+    "lin_mean_db_60_500hz": 0.20284223556518555,
+    "lin_mean_db_500_2000hz": -0.6252946257591248,
+    "lin_mean_db_2000_7500hz": -2.8880279064178467,
+    "log_mean_db_sub60hz": 4.535091400146484,
+    "log_mean_db_60_500hz": 0.43146762251853943,
+    "log_mean_db_500_2000hz": -0.8546226620674133,
+    "log_mean_db_2000_7500hz": 0.7460789084434509,
+    "max_abs_diff_audible_lin_db": 12.945377349853516
+  }
+}
