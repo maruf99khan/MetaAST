@@ -282,28 +282,28 @@ def build_model_bundles(args, dev) -> list[ModelBundle]:
     if "cnn_ckpt" in wanted:
         ckpts = sorted(glob.glob(args.cnn_glob))
         assert len(ckpts) == 5, f"Expected 5 CNN checkpoints, got {len(ckpts)}: {args.cnn_glob}"
-        models = []
+        cnn_models = []
         for cp in ckpts:
             m = CNNMFCC()
             m.load_state_dict(torch.load(cp, map_location="cpu", weights_only=True), strict=True)
-            models.append(m.to(dev).eval())
+            cnn_models.append(m.to(dev).eval())
 
-        def score_cnn(waves: list[np.ndarray]) -> np.ndarray:
+        def score_cnn(waves: list[np.ndarray], _models=cnn_models) -> np.ndarray:
             g = int(np.gcd(SR, fx.SAMPLE_RATE))
             feats = []
             for w in waves:
                 y22 = resample_poly(w, fx.SAMPLE_RATE // g, SR // g).astype(np.float32)
-                m = fx.mfcc(y22)
-                if m.shape[0] < fx.FRAMES_PER_SEGMENT:
-                    m = np.pad(m, ((0, fx.FRAMES_PER_SEGMENT - m.shape[0]), (0, 0)))
-                feats.append(m[:fx.FRAMES_PER_SEGMENT])
+                m_f = fx.mfcc(y22)
+                if m_f.shape[0] < fx.FRAMES_PER_SEGMENT:
+                    m_f = np.pad(m_f, ((0, fx.FRAMES_PER_SEGMENT - m_f.shape[0]), (0, 0)))
+                feats.append(m_f[:fx.FRAMES_PER_SEGMENT])
             arr = np.stack(feats, axis=0)
-            out = np.zeros((len(models), len(waves)), dtype=np.float32)
+            out = np.zeros((len(_models), len(waves)), dtype=np.float32)
             with torch.no_grad():
-                for mi, m in enumerate(models):
+                for mi, mdl in enumerate(_models):
                     for i in range(0, len(arr), 256):
                         xb = torch.as_tensor(arr[i:i + 256], dtype=torch.float32, device=dev)
-                        out[mi, i:i + len(xb)] = torch.sigmoid(m(xb)).cpu().numpy()
+                        out[mi, i:i + len(xb)] = torch.sigmoid(mdl(xb)).cpu().numpy()
             return out
 
         bundles.append(ModelBundle("cnn_ckpt", score_cnn))
@@ -311,16 +311,16 @@ def build_model_bundles(args, dev) -> list[ModelBundle]:
     if "ast_ckpt" in wanted:
         ckpts = sorted(glob.glob(args.ast_glob))
         assert len(ckpts) == 5, f"Expected 5 AST checkpoints, got {len(ckpts)}: {args.ast_glob}"
-        models = []
+        ast_models = []
         for cp in ckpts:
             m = MetaAST(build_ast(pretrained=None, max_length=512))
             sd = torch.load(cp, map_location="cpu", weights_only=True)
             sd = {k: (v.float() if v.is_floating_point() else v) for k, v in sd.items()}
             m.load_state_dict(sd, strict=True)
-            models.append(m.to(dev).eval())
+            ast_models.append(m.to(dev).eval())
 
-        def score_ast(waves: list[np.ndarray]) -> np.ndarray:
-            return e3k._score_windows_ast(models, waves, dev, bs=args.bs)
+        def score_ast(waves: list[np.ndarray], _models=ast_models) -> np.ndarray:
+            return e3k._score_windows_ast(_models, waves, dev, bs=args.bs)
 
         bundles.append(ModelBundle("ast_ckpt", score_ast))
 
@@ -889,6 +889,76 @@ def cmd_bench(args) -> int:
     return 0
 
 
+def cmd_cnn_sr_check(args) -> int:
+    """Q8 sanity control: native 22.05 kHz vs 22.05->16->22.05 kHz round-trip for CNN-MFCC on v1 env audio."""
+    import torch
+    from metaast.models.cnn_mfcc import CNNMFCC
+
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    ckpts = sorted(glob.glob(args.cnn_glob))
+    assert len(ckpts) == 5, f"Expected 5 CNN checkpoints, got {len(ckpts)}: {args.cnn_glob}"
+    models = []
+    for cp in ckpts:
+        m = CNNMFCC()
+        m.load_state_dict(torch.load(cp, map_location="cpu", weights_only=True), strict=True)
+        models.append(m.to(dev).eval())
+
+    g = int(np.gcd(SR, fx.SAMPLE_RATE))
+    y_env, feats_22, feats_16rt = [], [], []
+    for _, _, lab, w22 in envset.iter_env_segments(args.v1_data_dir, sr=fx.SAMPLE_RATE):
+        y_env.append(int(lab))
+        m22 = fx.mfcc(w22)
+        if m22.shape[0] < fx.FRAMES_PER_SEGMENT:
+            m22 = np.pad(m22, ((0, fx.FRAMES_PER_SEGMENT - m22.shape[0]), (0, 0)))
+        feats_22.append(m22[:fx.FRAMES_PER_SEGMENT])
+
+        w16 = resample_poly(w22, SR // g, fx.SAMPLE_RATE // g).astype(np.float32)
+        w22_rt = resample_poly(w16, fx.SAMPLE_RATE // g, SR // g).astype(np.float32)
+        mrt = fx.mfcc(w22_rt)
+        if mrt.shape[0] < fx.FRAMES_PER_SEGMENT:
+            mrt = np.pad(mrt, ((0, fx.FRAMES_PER_SEGMENT - mrt.shape[0]), (0, 0)))
+        feats_16rt.append(mrt[:fx.FRAMES_PER_SEGMENT])
+
+    y_arr = np.asarray(y_env, dtype=int)
+    a22 = np.stack(feats_22, axis=0)
+    art = np.stack(feats_16rt, axis=0)
+
+    def score_arr(arr):
+        aps, eces = [], []
+        with torch.no_grad():
+            for mdl in models:
+                ps = []
+                for i in range(0, len(arr), 256):
+                    xb = torch.as_tensor(arr[i:i + 256], dtype=torch.float32, device=dev)
+                    ps.append(torch.sigmoid(mdl(xb)).cpu().numpy())
+                p = np.concatenate(ps)
+                aps.append(float(average_precision_score(y_arr, p)))
+                eces.append(calibration.ece(y_arr, p))
+        return {"ap_mean": float(np.mean(aps)), "ap_sd": float(np.std(aps, ddof=0)),
+                "ece_mean": float(np.mean(eces)), "ece_sd": float(np.std(eces, ddof=0)),
+                "per_fold_ap": aps, "per_fold_ece": eces}
+
+    r22 = score_arr(a22)
+    rrt = score_arr(art)
+    res = {
+        "n_segments": int(len(y_arr)),
+        "native_22050hz": r22,
+        "roundtrip_16k_to_22050hz": rrt,
+        "delta_ap_pp": (rrt["ap_mean"] - r22["ap_mean"]) * 100.0,
+        "delta_ece_pp": (rrt["ece_mean"] - r22["ece_mean"]) * 100.0,
+    }
+    (out / "cnn_sr_check.json").write_text(json.dumps(res, indent=2))
+    md = (f"## CNN-MFCC Resampling Sanity Control (v1.1.2 6-h Env Audio, 5 folds)\n\n"
+          f"- Native 22.05 kHz: AP `{100*r22['ap_mean']:.2f} ± {100*r22['ap_sd']:.2f}%`, ECE `{100*r22['ece_mean']:.2f}%`\n"
+          f"- Round-trip 16 kHz → 22.05 kHz: AP `{100*rrt['ap_mean']:.2f} ± {100*rrt['ap_sd']:.2f}%`, ECE `{100*rrt['ece_mean']:.2f}%`\n"
+          f"- Delta: AP `{res['delta_ap_pp']:+.2f} pp`, ECE `{res['delta_ece_pp']:+.2f} pp`\n")
+    (out / "cnn_sr_check.md").write_text(md)
+    print(md, flush=True)
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -921,8 +991,14 @@ def main(argv=None) -> int:
     p_b.add_argument("--n_runs", type=int, default=30)
     p_b.add_argument("--out", required=True)
 
+    p_sr = sub.add_parser("cnn_sr_check")
+    p_sr.add_argument("--cnn_glob", required=True)
+    p_sr.add_argument("--v1_data_dir", required=True)
+    p_sr.add_argument("--out", required=True)
+
     args = ap.parse_args(argv)
-    return {"psd": cmd_psd, "external": cmd_external, "snr_stream": cmd_snr_stream, "bench": cmd_bench}[args.cmd](args)
+    return {"psd": cmd_psd, "external": cmd_external, "snr_stream": cmd_snr_stream,
+            "bench": cmd_bench, "cnn_sr_check": cmd_cnn_sr_check}[args.cmd](args)
 
 
 if __name__ == "__main__":
