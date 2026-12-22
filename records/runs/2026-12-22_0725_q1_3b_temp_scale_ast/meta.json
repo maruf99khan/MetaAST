@@ -1,0 +1,77 @@
+{
+  "name": "q1_3b_temp_scale_ast",
+  "run_id": "2026-12-22_0725_q1_3b_temp_scale_ast",
+  "note": "",
+  "command": "/usr/bin/python3 scripts/train_q1_3b.py --mode temp_scale_ast --v1_meta /tmp/data/sample_meta.csv --v1_wav_dir /tmp/wav16k --v1_data_dir /tmp/data --meta3k /kaggle/input/datasets/maruf99khan/aerosonicdb-3k-postv1/postv1_meta.csv --tar_dir /kaggle/input/datasets/maruf99khan/aerosonicdb-3k-postv1 --esc50_dir /tmp/esc50 --efficientat_repo /tmp/EfficientAT --save_weights_dir /kaggle/working/weights_3b --out /tmp/q1_3b_temp_scale_ast --ast_glob /kaggle/input/datasets/maruf99khan/metaast-planb-weights/weights_ast/ast_f*_s0.pt --us8k_dir /kaggle/input/datasets/chrisfilo/urbansound8k",
+  "started_utc": "2026-12-22T07:25:30+00:00",
+  "env": {
+    "commit": "67ec37e",
+    "branch": "paper/plan-b-confirmatory",
+    "dirty_files": [],
+    "python": "3.13.16",
+    "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "kaggle": true,
+    "torch": "2.11.0+cu130",
+    "cuda": true,
+    "gpus": [
+      "Tesla T4",
+      "Tesla T4"
+    ],
+    "packages": {
+      "numpy": "2.1.3",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.6.1",
+      "librosa": "0.11.0",
+      "torchaudio": "2.11.0+cu130",
+      "transformers": "5.20.2",
+      "scipy": "1.16.3"
+    },
+    "kaggle_inputs": [
+      "datasets/chrisfilo/urbansound8k",
+      "datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb",
+      "datasets/maruf99khan/aerosonicdb-3k-postv1",
+      "datasets/maruf99khan/metaast-planb-weights"
+    ]
+  },
+  "inputs": {
+    "/usr/bin/python3": {
+      "sha256": "a35753ccb97941cce1467786cce892e608141f09d717188a3235d4f51a754446",
+      "bytes": 6532024
+    },
+    "/tmp/data/sample_meta.csv": {
+      "sha256": "4dced5bcd953bc97a39cf54d2b585a7875ef7d9c43f3660951560869b009090c",
+      "bytes": 307055
+    },
+    "/tmp/wav16k": {
+      "n_files": 1896
+    },
+    "/tmp/data": {
+      "n_files": 3
+    },
+    "/kaggle/input/datasets/maruf99khan/aerosonicdb-3k-postv1/postv1_meta.csv": {
+      "sha256": "3647c6d32b6a094546fa69af0f8cf71f2904b3c5f43a037fe623ad6f47cfa7a0",
+      "bytes": 469306
+    },
+    "/kaggle/input/datasets/maruf99khan/aerosonicdb-3k-postv1": {
+      "n_files": 7578
+    },
+    "/tmp/EfficientAT": {
+      "n_files": 74
+    },
+    "/kaggle/working/weights_3b": {
+      "n_files": 0
+    },
+    "/kaggle/input/datasets/chrisfilo/urbansound8k": {
+      "n_files": 8733
+    }
+  },
+  "exit_code": 0,
+  "minutes": 94.74,
+  "ended_utc": "2026-12-22T09:00:24+00:00",
+  "collected": {
+    "github": 3,
+    "already_kept": 0,
+    "kaggle_output_only": 0
+  }
+}
