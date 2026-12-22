@@ -1,0 +1,205 @@
+[{"stream_name":"stdout","time":2.717352348,"data":"\n"}
+,{"stream_name":"stdout","time":2.717402225,"data":"\u003e\u003e\u003e git clone -b paper/plan-b-confirmatory --single-branch https://github.com/maruf99khan/MetaAST.git /tmp/MetaAST\n"}
+,{"stream_name":"stderr","time":2.775438785,"data":"Cloning into '/tmp/MetaAST'...\n"}
+,{"stream_name":"stderr","time":8.599913548,"data":"Updating files:  78% (1800/2298)\rUpdating files:  79% (1816/2298)\rUpdating files:  80% (1839/2298)\rUpdating files:  81% (1862/2298)\rUpdating files:  82% (1885/2298)\rUpdating files:  83% (1908/2298)\rUpdating files:  84% (1931/2298)\rUpdating files:  85% (1954/2298)\rUpdating files:  86% (1977/2298)\rUpdating files:  87% (2000/2298)\rUpdating files:  88% (2023/2298)\rUpdating files:  89% (2046/2298)\rUpdating files:  90% (2069/2298)\rUpdating files:  91% (2092/2298)\rUpdating files:  92% (2115/2298)\rUpdating files:  93% (2138/2298)\rUpdating files:  94% (2161/2298)\rUpdating files:  95% (2184/2298)\rUpdating files:  96% (2207/2298)\rUpdating files:  97% (2230/2298)\rUpdating files:  98% (2253/2298)\rUpdating files:  99% (2276/2298)\rUpdating files: 100% (2298/2298)\rUpdating files: 100% (2298/2298), done.\n"}
+,{"stream_name":"stdout","time":8.613070321,"data":"\n"}
+,{"stream_name":"stdout","time":8.613113503,"data":"\u003e\u003e\u003e git rev-parse --short HEAD\n"}
+,{"stream_name":"stdout","time":8.619136134,"data":"6256591\n"}
+,{"stream_name":"stdout","time":8.619677456,"data":"\n"}
+,{"stream_name":"stdout","time":8.619688483000001,"data":"\u003e\u003e\u003e /usr/bin/python3 scripts/kaggle_setup.py --input /kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb --out /tmp/data\n"}
+,{"stream_name":"stdout","time":9.133507461,"data":"  audio                            -\u003e /kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb/audio/audio\n"}
+,{"stream_name":"stdout","time":9.133535906,"data":"  env_audio                        -\u003e /kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb/env_audio/env_audio\n"}
+,{"stream_name":"stdout","time":9.133541486,"data":"  sample_meta.csv                  -\u003e /kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb/sample_meta.csv\n"}
+,{"stream_name":"stdout","time":9.133545394,"data":"  environment_class_mappings.csv   -\u003e /kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb/environment_class_mappings.csv\n"}
+,{"stream_name":"stdout","time":9.133549207,"data":"  environment_mappings_raw.csv     -\u003e /kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb/environment_mappings_raw.csv\n"}
+,{"stream_name":"stdout","time":9.133553066,"data":"dataset /kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb\n"}
+,{"stream_name":"stdout","time":9.133556514,"data":"data dir /tmp/data: 625 aircraft wavs, 1270 background wavs, 6 env files\n"}
+,{"stream_name":"stdout","time":9.15159266,"data":"\n"}
+,{"stream_name":"stdout","time":9.151611549,"data":"\u003e\u003e\u003e /usr/bin/python3 scripts/prepare_audio.py --meta /tmp/data/sample_meta.csv --audio_dir /tmp/data/audio --out /tmp/wav16k --workers 4\n"}
+,{"stream_name":"stdout","time":83.821032604,"data":"wrote 1895, kept 0, problems 0, shorter than 5 s: 0\n"}
+,{"stream_name":"stdout","time":83.821074998,"data":"seconds: min 8.00, median 10.00, max 60.00\n"}
+,{"stream_name":"stdout","time":84.042698126,"data":"\n"}
+,{"stream_name":"stdout","time":84.042741447,"data":"\u003e\u003e\u003e /usr/bin/python3 -u scripts/train_q1_3b.py --mode ft_ast_plain --folds 1,2,3,4,5 --fixed_epochs --seed 1 --epochs_ast 18 --bs_ast 16 --v1_meta /tmp/data/sample_meta.csv --v1_wav_dir /tmp/wav16k --v1_data_dir /tmp/data --meta3k /kaggle/input/datasets/maruf99khan/aerosonicdb-3k-postv1/postv1_meta.csv --tar_dir /kaggle/input/datasets/maruf99khan/aerosonicdb-3k-postv1 --out /kaggle/working/out_m12_s1_plain\n"}
+,{"stream_name":"stderr","time":120.524231414,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":124.222020258,"data":"\rLoading weights:   0%|          | 0/199 [00:00\u003c?, ?it/s]\rLoading weights: 100%|██████████| 199/199 [00:00\u003c00:00, 2733.27it/s]\n"}
+,{"stream_name":"stderr","time":124.226339803,"data":"[transformers] \u001b[1mASTModel LOAD REPORT\u001b[0m from: MIT/ast-finetuned-audioset-10-10-0.4593\n"}
+,{"stream_name":"stderr","time":124.226367746,"data":"Key                         | Status     |  | \n"}
+,{"stream_name":"stderr","time":124.226386111,"data":"----------------------------+------------+--+-\n"}
+,{"stream_name":"stderr","time":124.226391331,"data":"classifier.dense.bias       | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":124.226396455,"data":"classifier.dense.weight     | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":124.226401143,"data":"classifier.layernorm.bias   | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":124.226405687,"data":"classifier.layernorm.weight | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":124.226410873,"data":"\n"}
+,{"stream_name":"stderr","time":124.226414926,"data":"Notes:\n"}
+,{"stream_name":"stderr","time":124.226419105,"data":"- UNEXPECTED:\tcan be ignored when loading from different task/architecture; not ok if you expect identical arch.\n"}
+,{"stream_name":"stdout","time":165.051017137,"data":"  [ft_ast_plain f1] ep  0 (LP) loss=0.3590 val_clip_ap=99.90%\n"}
+,{"stream_name":"stdout","time":200.530435239,"data":"  [ft_ast_plain f1] ep  1 (LP) loss=0.1937 val_clip_ap=99.94%\n"}
+,{"stream_name":"stdout","time":258.085955814,"data":"  [ft_ast_plain f1] ep  2      loss=0.1328 val_clip_ap=99.99%\n"}
+,{"stream_name":"stdout","time":315.265633967,"data":"  [ft_ast_plain f1] ep  3      loss=0.1666 val_clip_ap=99.97%\n"}
+,{"stream_name":"stdout","time":371.985499379,"data":"  [ft_ast_plain f1] ep  4      loss=0.1684 val_clip_ap=100.00%\n"}
+,{"stream_name":"stdout","time":428.949154022,"data":"  [ft_ast_plain f1] ep  5      loss=0.1721 val_clip_ap=100.00%\n"}
+,{"stream_name":"stdout","time":485.583065706,"data":"  [ft_ast_plain f1] ep  6      loss=0.1532 val_clip_ap=99.97%\n"}
+,{"stream_name":"stdout","time":541.93111578,"data":"  [ft_ast_plain f1] ep  7      loss=0.0798 val_clip_ap=100.00%\n"}
+,{"stream_name":"stdout","time":598.213077397,"data":"  [ft_ast_plain f1] ep  8      loss=0.0713 val_clip_ap=100.00%\n"}
+,{"stream_name":"stdout","time":654.356248265,"data":"  [ft_ast_plain f1] ep  9      loss=0.0833 val_clip_ap=100.00%\n"}
+,{"stream_name":"stdout","time":710.398808703,"data":"  [ft_ast_plain f1] ep 10      loss=0.0733 val_clip_ap=100.00%\n"}
+,{"stream_name":"stdout","time":766.394840614,"data":"  [ft_ast_plain f1] ep 11      loss=0.0812 val_clip_ap=99.97%\n"}
+,{"stream_name":"stdout","time":822.297755823,"data":"  [ft_ast_plain f1] ep 12      loss=0.0547 val_clip_ap=99.98%\n"}
+,{"stream_name":"stdout","time":878.584754541,"data":"  [ft_ast_plain f1] ep 13      loss=0.0973 val_clip_ap=99.95%\n"}
+,{"stream_name":"stdout","time":934.759453148,"data":"  [ft_ast_plain f1] ep 14      loss=0.0384 val_clip_ap=99.97%\n"}
+,{"stream_name":"stdout","time":990.834245238,"data":"  [ft_ast_plain f1] ep 15      loss=0.0569 val_clip_ap=99.94%\n"}
+,{"stream_name":"stdout","time":1047.030763969,"data":"  [ft_ast_plain f1] ep 16      loss=0.0172 val_clip_ap=99.95%\n"}
+,{"stream_name":"stdout","time":1103.182895425,"data":"  [ft_ast_plain f1] ep 17      loss=0.0846 val_clip_ap=99.94%\n"}
+,{"stream_name":"stdout","time":1103.273274589,"data":"  [ft_ast_plain f1] DONE best_ep=4 (lp_ep=2) val_clip_ap=100.00% fitted_T=1.451\n"}
+,{"stream_name":"stderr","time":1104.041533925,"data":"\rLoading weights:   0%|          | 0/199 [00:00\u003c?, ?it/s]\rLoading weights: 100%|██████████| 199/199 [00:00\u003c00:00, 2709.55it/s]\n"}
+,{"stream_name":"stderr","time":1104.045329585,"data":"[transformers] \u001b[1mASTModel LOAD REPORT\u001b[0m from: MIT/ast-finetuned-audioset-10-10-0.4593\n"}
+,{"stream_name":"stderr","time":1104.045350902,"data":"Key                         | Status     |  | \n"}
+,{"stream_name":"stderr","time":1104.045356094,"data":"----------------------------+------------+--+-\n"}
+,{"stream_name":"stderr","time":1104.0453607,"data":"classifier.dense.bias       | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":1104.045365093,"data":"classifier.dense.weight     | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":1104.045369564,"data":"classifier.layernorm.bias   | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":1104.045373949,"data":"classifier.layernorm.weight | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":1104.045378497,"data":"\n"}
+,{"stream_name":"stderr","time":1104.045382786,"data":"Notes:\n"}
+,{"stream_name":"stderr","time":1104.045387149,"data":"- UNEXPECTED:\tcan be ignored when loading from different task/architecture; not ok if you expect identical arch.\n"}
+,{"stream_name":"stdout","time":1143.940886172,"data":"  [ft_ast_plain f2] ep  0 (LP) loss=0.4102 val_clip_ap=98.26%\n"}
+,{"stream_name":"stdout","time":1182.588991113,"data":"  [ft_ast_plain f2] ep  1 (LP) loss=0.2475 val_clip_ap=99.15%\n"}
+,{"stream_name":"stdout","time":1240.156191837,"data":"  [ft_ast_plain f2] ep  2      loss=0.2423 val_clip_ap=99.43%\n"}
+,{"stream_name":"stdout","time":1297.897645014,"data":"  [ft_ast_plain f2] ep  3      loss=0.1935 val_clip_ap=99.71%\n"}
+,{"stream_name":"stdout","time":1355.455474037,"data":"  [ft_ast_plain f2] ep  4      loss=0.1778 val_clip_ap=99.71%\n"}
+,{"stream_name":"stdout","time":1412.763249851,"data":"  [ft_ast_plain f2] ep  5      loss=0.1321 val_clip_ap=99.45%\n"}
+,{"stream_name":"stdout","time":1470.076938429,"data":"  [ft_ast_plain f2] ep  6      loss=0.1941 val_clip_ap=98.91%\n"}
+,{"stream_name":"stdout","time":1527.186042962,"data":"  [ft_ast_plain f2] ep  7      loss=0.1461 val_clip_ap=99.47%\n"}
+,{"stream_name":"stdout","time":1584.408604336,"data":"  [ft_ast_plain f2] ep  8      loss=0.1305 val_clip_ap=99.72%\n"}
+,{"stream_name":"stdout","time":1641.774262328,"data":"  [ft_ast_plain f2] ep  9      loss=0.1572 val_clip_ap=99.39%\n"}
+,{"stream_name":"stdout","time":1698.906544877,"data":"  [ft_ast_plain f2] ep 10      loss=0.1189 val_clip_ap=99.79%\n"}
+,{"stream_name":"stdout","time":1756.075698108,"data":"  [ft_ast_plain f2] ep 11      loss=0.1038 val_clip_ap=99.68%\n"}
+,{"stream_name":"stdout","time":1812.893518787,"data":"  [ft_ast_plain f2] ep 12      loss=0.1114 val_clip_ap=99.77%\n"}
+,{"stream_name":"stdout","time":1869.907657016,"data":"  [ft_ast_plain f2] ep 13      loss=0.1057 val_clip_ap=99.70%\n"}
+,{"stream_name":"stdout","time":1926.814664097,"data":"  [ft_ast_plain f2] ep 14      loss=0.0593 val_clip_ap=99.71%\n"}
+,{"stream_name":"stdout","time":1983.691963735,"data":"  [ft_ast_plain f2] ep 15      loss=0.0914 val_clip_ap=99.81%\n"}
+,{"stream_name":"stdout","time":2040.784172884,"data":"  [ft_ast_plain f2] ep 16      loss=0.0755 val_clip_ap=99.79%\n"}
+,{"stream_name":"stdout","time":2097.496547484,"data":"  [ft_ast_plain f2] ep 17      loss=0.0853 val_clip_ap=99.79%\n"}
+,{"stream_name":"stdout","time":2097.585779567,"data":"  [ft_ast_plain f2] DONE best_ep=15 (lp_ep=2) val_clip_ap=99.81% fitted_T=2.388\n"}
+,{"stream_name":"stderr","time":2098.273693907,"data":"\rLoading weights:   0%|          | 0/199 [00:00\u003c?, ?it/s]\rLoading weights: 100%|██████████| 199/199 [00:00\u003c00:00, 2681.39it/s]\n"}
+,{"stream_name":"stderr","time":2098.277489584,"data":"[transformers] \u001b[1mASTModel LOAD REPORT\u001b[0m from: MIT/ast-finetuned-audioset-10-10-0.4593\n"}
+,{"stream_name":"stderr","time":2098.277510492,"data":"Key                         | Status     |  | \n"}
+,{"stream_name":"stderr","time":2098.277514967,"data":"----------------------------+------------+--+-\n"}
+,{"stream_name":"stderr","time":2098.277518714,"data":"classifier.dense.bias       | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":2098.277522236,"data":"classifier.dense.weight     | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":2098.277525709,"data":"classifier.layernorm.bias   | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":2098.277529164,"data":"classifier.layernorm.weight | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":2098.277532764,"data":"\n"}
+,{"stream_name":"stderr","time":2098.277536106,"data":"Notes:\n"}
+,{"stream_name":"stderr","time":2098.277539578,"data":"- UNEXPECTED:\tcan be ignored when loading from different task/architecture; not ok if you expect identical arch.\n"}
+,{"stream_name":"stdout","time":2136.116087321,"data":"  [ft_ast_plain f3] ep  0 (LP) loss=0.4473 val_clip_ap=99.37%\n"}
+,{"stream_name":"stdout","time":2172.738705281,"data":"  [ft_ast_plain f3] ep  1 (LP) loss=0.2423 val_clip_ap=99.89%\n"}
+,{"stream_name":"stdout","time":2226.8106407,"data":"  [ft_ast_plain f3] ep  2      loss=0.2038 val_clip_ap=100.00%\n"}
+,{"stream_name":"stdout","time":2280.949013658,"data":"  [ft_ast_plain f3] ep  3      loss=0.2112 val_clip_ap=100.00%\n"}
+,{"stream_name":"stdout","time":2334.635716674,"data":"  [ft_ast_plain f3] ep  4      loss=0.2085 val_clip_ap=100.00%\n"}
+,{"stream_name":"stdout","time":2388.18282444,"data":"  [ft_ast_plain f3] ep  5      loss=0.1158 val_clip_ap=99.98%\n"}
+,{"stream_name":"stdout","time":2441.488212765,"data":"  [ft_ast_plain f3] ep  6      loss=0.1738 val_clip_ap=99.58%\n"}
+,{"stream_name":"stdout","time":2494.979635005,"data":"  [ft_ast_plain f3] ep  7      loss=0.1485 val_clip_ap=100.00%\n"}
+,{"stream_name":"stdout","time":2548.436309494,"data":"  [ft_ast_plain f3] ep  8      loss=0.0694 val_clip_ap=99.93%\n"}
+,{"stream_name":"stdout","time":2601.992345378,"data":"  [ft_ast_plain f3] ep  9      loss=0.1311 val_clip_ap=100.00%\n"}
+,{"stream_name":"stdout","time":2655.575977234,"data":"  [ft_ast_plain f3] ep 10      loss=0.0721 val_clip_ap=100.00%\n"}
+,{"stream_name":"stdout","time":2709.171251458,"data":"  [ft_ast_plain f3] ep 11      loss=0.1006 val_clip_ap=99.99%\n"}
+,{"stream_name":"stdout","time":2762.704620507,"data":"  [ft_ast_plain f3] ep 12      loss=0.1019 val_clip_ap=100.00%\n"}
+,{"stream_name":"stdout","time":2816.101557902,"data":"  [ft_ast_plain f3] ep 13      loss=0.0416 val_clip_ap=99.98%\n"}
+,{"stream_name":"stdout","time":2869.63693602,"data":"  [ft_ast_plain f3] ep 14      loss=0.1166 val_clip_ap=99.99%\n"}
+,{"stream_name":"stdout","time":2923.256668367,"data":"  [ft_ast_plain f3] ep 15      loss=0.1137 val_clip_ap=99.99%\n"}
+,{"stream_name":"stdout","time":2976.715062653,"data":"  [ft_ast_plain f3] ep 16      loss=0.0755 val_clip_ap=99.98%\n"}
+,{"stream_name":"stdout","time":3030.198224701,"data":"  [ft_ast_plain f3] ep 17      loss=0.0800 val_clip_ap=99.98%\n"}
+,{"stream_name":"stdout","time":3030.286092465,"data":"  [ft_ast_plain f3] DONE best_ep=2 (lp_ep=2) val_clip_ap=100.00% fitted_T=1.737\n"}
+,{"stream_name":"stderr","time":3031.184508941,"data":"\rLoading weights:   0%|          | 0/199 [00:00\u003c?, ?it/s]\rLoading weights: 100%|██████████| 199/199 [00:00\u003c00:00, 2667.64it/s]\n"}
+,{"stream_name":"stderr","time":3031.188418645,"data":"[transformers] \u001b[1mASTModel LOAD REPORT\u001b[0m from: MIT/ast-finetuned-audioset-10-10-0.4593\n"}
+,{"stream_name":"stderr","time":3031.188445197,"data":"Key                         | Status     |  | \n"}
+,{"stream_name":"stderr","time":3031.188463301,"data":"----------------------------+------------+--+-\n"}
+,{"stream_name":"stderr","time":3031.188467474,"data":"classifier.dense.bias       | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":3031.188472056,"data":"classifier.dense.weight     | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":3031.188476174,"data":"classifier.layernorm.bias   | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":3031.188479869,"data":"classifier.layernorm.weight | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":3031.18848394,"data":"\n"}
+,{"stream_name":"stderr","time":3031.188487451,"data":"Notes:\n"}
+,{"stream_name":"stderr","time":3031.188491331,"data":"- UNEXPECTED:\tcan be ignored when loading from different task/architecture; not ok if you expect identical arch.\n"}
+,{"stream_name":"stdout","time":3071.638687573,"data":"  [ft_ast_plain f4] ep  0 (LP) loss=0.4417 val_clip_ap=96.43%\n"}
+,{"stream_name":"stdout","time":3110.836505901,"data":"  [ft_ast_plain f4] ep  1 (LP) loss=0.2525 val_clip_ap=98.86%\n"}
+,{"stream_name":"stdout","time":3166.937916084,"data":"  [ft_ast_plain f4] ep  2      loss=0.2194 val_clip_ap=99.87%\n"}
+,{"stream_name":"stdout","time":3223.275303028,"data":"  [ft_ast_plain f4] ep  3      loss=0.2198 val_clip_ap=99.23%\n"}
+,{"stream_name":"stdout","time":3279.151409868,"data":"  [ft_ast_plain f4] ep  4      loss=0.1836 val_clip_ap=99.98%\n"}
+,{"stream_name":"stdout","time":3335.069438859,"data":"  [ft_ast_plain f4] ep  5      loss=0.1693 val_clip_ap=99.93%\n"}
+,{"stream_name":"stdout","time":3390.729240641,"data":"  [ft_ast_plain f4] ep  6      loss=0.1995 val_clip_ap=99.87%\n"}
+,{"stream_name":"stdout","time":3446.215304941,"data":"  [ft_ast_plain f4] ep  7      loss=0.1246 val_clip_ap=99.96%\n"}
+,{"stream_name":"stdout","time":3501.641204366,"data":"  [ft_ast_plain f4] ep  8      loss=0.1780 val_clip_ap=99.99%\n"}
+,{"stream_name":"stdout","time":3557.409356045,"data":"  [ft_ast_plain f4] ep  9      loss=0.0937 val_clip_ap=99.99%\n"}
+,{"stream_name":"stdout","time":3612.945034817,"data":"  [ft_ast_plain f4] ep 10      loss=0.0891 val_clip_ap=99.86%\n"}
+,{"stream_name":"stdout","time":3668.483465616,"data":"  [ft_ast_plain f4] ep 11      loss=0.1524 val_clip_ap=99.74%\n"}
+,{"stream_name":"stdout","time":3724.018023188,"data":"  [ft_ast_plain f4] ep 12      loss=0.0965 val_clip_ap=99.96%\n"}
+,{"stream_name":"stdout","time":3779.592068456,"data":"  [ft_ast_plain f4] ep 13      loss=0.1091 val_clip_ap=99.94%\n"}
+,{"stream_name":"stdout","time":3835.146742773,"data":"  [ft_ast_plain f4] ep 14      loss=0.0711 val_clip_ap=99.91%\n"}
+,{"stream_name":"stdout","time":3890.512066014,"data":"  [ft_ast_plain f4] ep 15      loss=0.0640 val_clip_ap=99.79%\n"}
+,{"stream_name":"stdout","time":3946.201041999,"data":"  [ft_ast_plain f4] ep 16      loss=0.0593 val_clip_ap=99.81%\n"}
+,{"stream_name":"stdout","time":4001.896550028,"data":"  [ft_ast_plain f4] ep 17      loss=0.0880 val_clip_ap=99.81%\n"}
+,{"stream_name":"stdout","time":4001.992197197,"data":"  [ft_ast_plain f4] DONE best_ep=8 (lp_ep=2) val_clip_ap=99.99% fitted_T=1.422\n"}
+,{"stream_name":"stderr","time":4002.690166193,"data":"\rLoading weights:   0%|          | 0/199 [00:00\u003c?, ?it/s]\rLoading weights: 100%|██████████| 199/199 [00:00\u003c00:00, 2742.18it/s]\n"}
+,{"stream_name":"stderr","time":4002.694015941,"data":"[transformers] \u001b[1mASTModel LOAD REPORT\u001b[0m from: MIT/ast-finetuned-audioset-10-10-0.4593\n"}
+,{"stream_name":"stderr","time":4002.694039593,"data":"Key                         | Status     |  | \n"}
+,{"stream_name":"stderr","time":4002.694043948,"data":"----------------------------+------------+--+-\n"}
+,{"stream_name":"stderr","time":4002.694047588,"data":"classifier.dense.bias       | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":4002.694051053,"data":"classifier.dense.weight     | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":4002.694054582,"data":"classifier.layernorm.bias   | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":4002.69405813,"data":"classifier.layernorm.weight | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":4002.69406169,"data":"\n"}
+,{"stream_name":"stderr","time":4002.694064847,"data":"Notes:\n"}
+,{"stream_name":"stderr","time":4002.694068843,"data":"- UNEXPECTED:\tcan be ignored when loading from different task/architecture; not ok if you expect identical arch.\n"}
+,{"stream_name":"stdout","time":4040.249498977,"data":"  [ft_ast_plain f5] ep  0 (LP) loss=0.3308 val_clip_ap=98.04%\n"}
+,{"stream_name":"stdout","time":4076.548193197,"data":"  [ft_ast_plain f5] ep  1 (LP) loss=0.1794 val_clip_ap=98.19%\n"}
+,{"stream_name":"stdout","time":4130.134946838,"data":"  [ft_ast_plain f5] ep  2      loss=0.1660 val_clip_ap=99.13%\n"}
+,{"stream_name":"stdout","time":4183.613923236,"data":"  [ft_ast_plain f5] ep  3      loss=0.1034 val_clip_ap=99.29%\n"}
+,{"stream_name":"stdout","time":4237.266617413,"data":"  [ft_ast_plain f5] ep  4      loss=0.1265 val_clip_ap=98.95%\n"}
+,{"stream_name":"stdout","time":4290.669325274,"data":"  [ft_ast_plain f5] ep  5      loss=0.0960 val_clip_ap=99.14%\n"}
+,{"stream_name":"stdout","time":4344.109842132,"data":"  [ft_ast_plain f5] ep  6      loss=0.0914 val_clip_ap=99.04%\n"}
+,{"stream_name":"stdout","time":4397.445674625,"data":"  [ft_ast_plain f5] ep  7      loss=0.0426 val_clip_ap=98.68%\n"}
+,{"stream_name":"stdout","time":4450.629026056,"data":"  [ft_ast_plain f5] ep  8      loss=0.0806 val_clip_ap=99.13%\n"}
+,{"stream_name":"stdout","time":4503.964298936,"data":"  [ft_ast_plain f5] ep  9      loss=0.0492 val_clip_ap=98.04%\n"}
+,{"stream_name":"stdout","time":4557.223680572,"data":"  [ft_ast_plain f5] ep 10      loss=0.0802 val_clip_ap=99.14%\n"}
+,{"stream_name":"stdout","time":4610.382198181,"data":"  [ft_ast_plain f5] ep 11      loss=0.0140 val_clip_ap=99.04%\n"}
+,{"stream_name":"stdout","time":4663.460990179,"data":"  [ft_ast_plain f5] ep 12      loss=0.0415 val_clip_ap=99.12%\n"}
+,{"stream_name":"stdout","time":4716.668852955,"data":"  [ft_ast_plain f5] ep 13      loss=0.0774 val_clip_ap=99.10%\n"}
+,{"stream_name":"stdout","time":4769.810262915,"data":"  [ft_ast_plain f5] ep 14      loss=0.0269 val_clip_ap=99.13%\n"}
+,{"stream_name":"stdout","time":4822.800188472,"data":"  [ft_ast_plain f5] ep 15      loss=0.0244 val_clip_ap=99.05%\n"}
+,{"stream_name":"stdout","time":4875.876373647,"data":"  [ft_ast_plain f5] ep 16      loss=0.0098 val_clip_ap=99.06%\n"}
+,{"stream_name":"stdout","time":4928.918391663,"data":"  [ft_ast_plain f5] ep 17      loss=0.0397 val_clip_ap=99.06%\n"}
+,{"stream_name":"stdout","time":4929.005857594,"data":"  [ft_ast_plain f5] DONE best_ep=3 (lp_ep=2) val_clip_ap=99.29% fitted_T=3.157\n"}
+,{"stream_name":"stdout","time":5081.392174811,"data":"[ft_ast_plain] Evaluating v1.1.2 6-h continuous soundscapes (full chronological grid, infer-first mask-last)...\n"}
+,{"stream_name":"stdout","time":5313.669723801,"data":"[ft_ast_plain] Evaluating AeroSonicDB 3K (7,573 post-v1 clips)...\n"}
+,{"stream_name":"stdout","time":5866.99869828,"data":"  [ft_ast_plain] 3K scored 1000/7573 clips\n"}
+,{"stream_name":"stdout","time":6419.662677746,"data":"  [ft_ast_plain] 3K scored 2000/7573 clips\n"}
+,{"stream_name":"stdout","time":6873.081232541,"data":"  [ft_ast_plain] 3K scored 3000/7573 clips\n"}
+,{"stream_name":"stdout","time":7424.502165033,"data":"  [ft_ast_plain] 3K scored 4000/7573 clips\n"}
+,{"stream_name":"stdout","time":7880.67288468,"data":"  [ft_ast_plain] 3K scored 5000/7573 clips\n"}
+,{"stream_name":"stdout","time":8439.017448132,"data":"  [ft_ast_plain] 3K scored 6000/7573 clips\n"}
+,{"stream_name":"stdout","time":9083.762517488,"data":"  [ft_ast_plain] 3K scored 7000/7573 clips\n"}
+,{"stream_name":"stdout","time":9424.555080468,"data":"## Q1 Closer 3B Summary — `ft_ast_plain` (T mean = 2.031)\n"}
+,{"stream_name":"stdout","time":9424.555128619,"data":"\n"}
+,{"stream_name":"stdout","time":9424.555134328,"data":"- **v1.1.2 Env (raw):** AP `96.25 ± 0.65%`, HMM-6 AP `97.40%`, ECE `2.43%`, EM |err| `3.1 pp`, FA/h `9.6 -\u003e 6.5`\n"}
+,{"stream_name":"stdout","time":9424.555140031,"data":"  - **3K all_postv1 (raw):** Clip AP `99.53%`, Raw ECE `3.55%`, EM |err| `2.9 pp`, FPR@0.5/EM `5.5/5.9%`\n"}
+,{"stream_name":"stdout","time":9424.555145171,"data":"  - **3K mic1_temporal (raw):** Clip AP `99.62%`, Raw ECE `3.24%`, EM |err| `2.7 pp`, FPR@0.5/EM `3.8/3.9%`\n"}
+,{"stream_name":"stdout","time":9424.555150204,"data":"  - **3K mic2_pdm_hardware (raw):** Clip AP `99.68%`, Raw ECE `6.00%`, EM |err| `7.5 pp`, FPR@0.5/EM `12.2/15.7%`\n"}
+,{"stream_name":"stdout","time":9424.555155225,"data":"  - **3K loc345_unseen_sites (raw):** Clip AP `98.75%`, Raw ECE `7.23%`, EM |err| `6.6 pp`, FPR@0.5/EM `13.3/14.6%`\n"}
+,{"stream_name":"stdout","time":9424.555159995,"data":"  - **3K unseen_airframes (raw):** Clip AP `98.98%`, Raw ECE `4.11%`, EM |err| `3.2 pp`, FPR@0.5/EM `5.5/4.6%`\n"}
+,{"stream_name":"stdout","time":9424.555164877,"data":"- **v1.1.2 Env (temp_scaled):** AP `96.25 ± 0.65%`, HMM-6 AP `97.89%`, ECE `2.06%`, EM |err| `3.5 pp`, FA/h `9.6 -\u003e 4.3`\n"}
+,{"stream_name":"stdout","time":9424.555169898,"data":"  - **3K all_postv1 (temp_scaled):** Clip AP `99.65%`, Raw ECE `4.45%`, EM |err| `5.2 pp`, FPR@0.5/EM `5.5/7.3%`\n"}
+,{"stream_name":"stdout","time":9424.55517484,"data":"  - **3K mic1_temporal (temp_scaled):** Clip AP `99.71%`, Raw ECE `3.92%`, EM |err| `3.8 pp`, FPR@0.5/EM `3.8/4.4%`\n"}
+,{"stream_name":"stdout","time":9424.555179895,"data":"  - **3K mic2_pdm_hardware (temp_scaled):** Clip AP `99.81%`, Raw ECE `8.83%`, EM |err| `16.0 pp`, FPR@0.5/EM `12.2/42.9%`\n"}
+,{"stream_name":"stdout","time":9424.555184735,"data":"  - **3K loc345_unseen_sites (temp_scaled):** Clip AP `99.04%`, Raw ECE `8.09%`, EM |err| `9.6 pp`, FPR@0.5/EM `13.3/19.6%`\n"}
+,{"stream_name":"stdout","time":9424.555189725,"data":"  - **3K unseen_airframes (temp_scaled):** Clip AP `99.32%`, Raw ECE `6.06%`, EM |err| `4.4 pp`, FPR@0.5/EM `5.5/4.0%`\n"}
+,{"stream_name":"stdout","time":9431.81238681,"data":"\n"}
+,{"stream_name":"stdout","time":9431.812422664,"data":"=== M12 SEED 1 PLAIN DONE ===\n"}
+,{"stream_name":"stderr","time":9434.079253542,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":9434.079288897,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":9434.350840383,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":9434.35088478,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":9435.163931653,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":9436.201058501,"data":"[NbConvertApp] Writing 278146 bytes to __results__.html\n"}
+]

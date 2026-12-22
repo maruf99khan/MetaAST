@@ -165,6 +165,19 @@ def check_live_numbers(main_text: str) -> list[str]:
     require(f"{m06_sens['stratum_best_case']['mic2_ece15']*100:.2f}", "M06 stratum_best_case mic2 ECE15")
     require(f"{m06_sens['worst_case_ci95_upper']['mic2_ece15']*100:.2f}", "M06 worst_case mic2 ECE15")
 
+    # M09 historical seed-0 AST controls
+    m09_hist_p = next((ROOT / "records" / "runs" / "2026-12-22_2123_m09_hist_ast_s0").rglob("m09_acoustic_controls.json"))
+    m09_hist = json.loads(m09_hist_p.read_text(encoding="utf-8"))
+    require(f"{m09_hist['perturbations_v1_heldout']['tilt_m6db']['fpr_05']['mean']*100:.2f}", "M09 hist AST tilt_m6db FPR")
+    require(f"{m09_hist['perturbations_v1_heldout']['tilt_p6db']['ece']['mean']*100:.2f}", "M09 hist AST tilt_p6db ECE")
+    require(f"{m09_hist['equal_duration_3k_5s']['center_crop_5s']['mic2']['ece']['mean']*100:.2f}", "M09 hist AST equal-dur mic2 ECE")
+
+    # M12 confirmatory seed-1 ft_ast_plain
+    m08_s1 = json.loads((ROOT / "records" / "m08_m12_s1_plain_out" / "m08_reliability_summary.json").read_text(encoding="utf-8"))
+    s1_m2 = m08_s1["q1_3b_ft_ast_plain"]["by_calibration"]["raw"]["slices"]["mic2"]
+    require(f"{s1_m2['clip_per_fold']['ece']['mean']*100:.2f}", "M12 seed-1 plain mic2 clip ECE")
+    require(f"{s1_m2['win_per_fold']['ece']['mean']*100:.2f}", "M12 seed-1 plain mic2 win ECE")
+
     return errors
 
 

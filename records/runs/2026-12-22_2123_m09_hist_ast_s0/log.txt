@@ -1,0 +1,61 @@
+[{"stream_name":"stdout","time":4.901322158,"data":"V1_ROOT=/kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb\n"}
+,{"stream_name":"stdout","time":4.901371502,"data":"D3K_ROOT=/kaggle/input/datasets/maruf99khan/aerosonicdb-3k-postv1\n"}
+,{"stream_name":"stdout","time":4.901376774,"data":"AST_GLOB=/kaggle/input/datasets/maruf99khan/metaast-planb-weights/weights_ast/ast_f*_s0.pt\n"}
+,{"stream_name":"stdout","time":4.901380345,"data":"\n"}
+,{"stream_name":"stdout","time":4.901383508,"data":"\u003e\u003e\u003e git clone -b paper/plan-b-confirmatory --single-branch https://github.com/maruf99khan/MetaAST.git /tmp/MetaAST\n"}
+,{"stream_name":"stderr","time":4.942369086,"data":"Cloning into '/tmp/MetaAST'...\n"}
+,{"stream_name":"stderr","time":10.951002962,"data":"Updating files:  77% (1788/2298)\rUpdating files:  78% (1793/2298)\rUpdating files:  79% (1816/2298)\rUpdating files:  80% (1839/2298)\rUpdating files:  81% (1862/2298)\rUpdating files:  82% (1885/2298)\rUpdating files:  83% (1908/2298)\rUpdating files:  84% (1931/2298)\rUpdating files:  85% (1954/2298)\rUpdating files:  86% (1977/2298)\rUpdating files:  87% (2000/2298)\rUpdating files:  88% (2023/2298)\rUpdating files:  89% (2046/2298)\rUpdating files:  90% (2069/2298)\rUpdating files:  91% (2092/2298)\rUpdating files:  92% (2115/2298)\rUpdating files:  93% (2138/2298)\rUpdating files:  94% (2161/2298)\rUpdating files:  95% (2184/2298)\rUpdating files:  96% (2207/2298)\rUpdating files:  97% (2230/2298)\rUpdating files:  98% (2253/2298)\rUpdating files:  99% (2276/2298)\rUpdating files: 100% (2298/2298)\rUpdating files: 100% (2298/2298), done.\n"}
+,{"stream_name":"stdout","time":10.965136981,"data":"\n"}
+,{"stream_name":"stdout","time":10.965156348,"data":"\u003e\u003e\u003e git rev-parse --short HEAD\n"}
+,{"stream_name":"stdout","time":10.97214367,"data":"6256591\n"}
+,{"stream_name":"stdout","time":10.972732158,"data":"\n"}
+,{"stream_name":"stdout","time":10.97274966,"data":"\u003e\u003e\u003e /usr/bin/python3 scripts/kaggle_setup.py --input /kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb --out /tmp/data\n"}
+,{"stream_name":"stdout","time":11.756540603,"data":"  audio                            -\u003e /kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb/audio/audio\n"}
+,{"stream_name":"stdout","time":11.756568407,"data":"  env_audio                        -\u003e /kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb/env_audio/env_audio\n"}
+,{"stream_name":"stdout","time":11.756573531,"data":"  sample_meta.csv                  -\u003e /kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb/sample_meta.csv\n"}
+,{"stream_name":"stdout","time":11.756577864,"data":"  environment_class_mappings.csv   -\u003e /kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb/environment_class_mappings.csv\n"}
+,{"stream_name":"stdout","time":11.756582177,"data":"  environment_mappings_raw.csv     -\u003e /kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb/environment_mappings_raw.csv\n"}
+,{"stream_name":"stdout","time":11.756586459,"data":"dataset /kaggle/input/datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb\n"}
+,{"stream_name":"stdout","time":11.756590412,"data":"data dir /tmp/data: 625 aircraft wavs, 1270 background wavs, 6 env files\n"}
+,{"stream_name":"stdout","time":11.775405527,"data":"\n"}
+,{"stream_name":"stdout","time":11.775433327,"data":"\u003e\u003e\u003e /usr/bin/python3 scripts/prepare_audio.py --meta /tmp/data/sample_meta.csv --audio_dir /tmp/data/audio --out /tmp/wav16k --workers 4\n"}
+,{"stream_name":"stdout","time":81.604537946,"data":"wrote 1895, kept 0, problems 0, shorter than 5 s: 0\n"}
+,{"stream_name":"stdout","time":81.604580076,"data":"seconds: min 8.00, median 10.00, max 60.00\n"}
+,{"stream_name":"stdout","time":81.818323996,"data":"\n"}
+,{"stream_name":"stdout","time":81.818360235,"data":"\u003e\u003e\u003e /usr/bin/python3 -u scripts/run_m09_acoustic_controls.py --ast_glob '/kaggle/input/datasets/maruf99khan/metaast-planb-weights/weights_ast/ast_f*_s0.pt' --v1_meta /tmp/data/sample_meta.csv --v1_wav_dir /tmp/wav16k --meta3k /kaggle/input/datasets/maruf99khan/aerosonicdb-3k-postv1/postv1_meta.csv --tar_dir /kaggle/input/datasets/maruf99khan/aerosonicdb-3k-postv1 --bs 64 --seed 0 --out /kaggle/working/out_m09_hist\n"}
+,{"stream_name":"stdout","time":5057.22890933,"data":"# Milestone M09 — Controlled Acoustic Perturbations \u0026 Duration Controls\n"}
+,{"stream_name":"stdout","time":5057.228982294,"data":"\n"}
+,{"stream_name":"stdout","time":5057.228988114,"data":"## 1. Held-Out Source Audio Perturbations (5-Fold AST)\n"}
+,{"stream_name":"stdout","time":5057.228992697,"data":"| Perturbation | AP % | Brier | ECE % | FPR@0.5 % | Mean |Delta p| |\n"}
+,{"stream_name":"stdout","time":5057.22899898,"data":"|---|---:|---:|---:|---:|---:|\n"}
+,{"stream_name":"stdout","time":5057.229006664,"data":"| `bypass_0db` | 99.60 | 0.0630 | 7.98 | 0.75 | 0.00000 |\n"}
+,{"stream_name":"stdout","time":5057.229009877,"data":"| `sham_rfft_roundtrip` | 99.60 | 0.0630 | 7.98 | 0.75 | 0.00000 |\n"}
+,{"stream_name":"stdout","time":5057.229012883,"data":"| `resample_16_22_16` | 99.60 | 0.0622 | 7.82 | 0.96 | 0.00306 |\n"}
+,{"stream_name":"stdout","time":5057.229015952,"data":"| `gain_m12db` | 98.46 | 0.1547 | 18.09 | 0.37 | 0.10932 |\n"}
+,{"stream_name":"stdout","time":5057.229018892,"data":"| `gain_m6db` | 99.25 | 0.1021 | 12.72 | 0.54 | 0.04912 |\n"}
+,{"stream_name":"stdout","time":5057.229021855,"data":"| `gain_p6db` | 99.74 | 0.0434 | 5.47 | 1.43 | 0.02690 |\n"}
+,{"stream_name":"stdout","time":5057.229024737,"data":"| `hpf_80hz` | 99.61 | 0.0619 | 7.83 | 0.78 | 0.00454 |\n"}
+,{"stream_name":"stdout","time":5057.229028594,"data":"| `hpf_150hz` | 99.60 | 0.0638 | 8.12 | 0.73 | 0.00785 |\n"}
+,{"stream_name":"stdout","time":5057.229046048,"data":"| `hpf_300hz` | 99.53 | 0.0773 | 9.94 | 0.53 | 0.02348 |\n"}
+,{"stream_name":"stdout","time":5057.229050999,"data":"| `lpf_4000hz` | 99.60 | 0.0543 | 6.38 | 2.29 | 0.02429 |\n"}
+,{"stream_name":"stdout","time":5057.229055762,"data":"| `lpf_6000hz` | 99.60 | 0.0624 | 8.00 | 0.75 | 0.01005 |\n"}
+,{"stream_name":"stdout","time":5057.2290607,"data":"| `tilt_m6db` | 99.30 | 0.1108 | 13.19 | 43.65 | 0.14953 |\n"}
+,{"stream_name":"stdout","time":5057.229065281,"data":"| `tilt_m3db` | 99.51 | 0.0624 | 6.97 | 12.67 | 0.08123 |\n"}
+,{"stream_name":"stdout","time":5057.229069647,"data":"| `tilt_p3db` | 99.30 | 0.1359 | 17.55 | 0.11 | 0.09612 |\n"}
+,{"stream_name":"stdout","time":5057.229073922,"data":"| `tilt_p6db` | 98.42 | 0.2780 | 33.85 | 0.00 | 0.25908 |\n"}
+,{"stream_name":"stdout","time":5057.229078394,"data":"\n"}
+,{"stream_name":"stdout","time":5057.229082349,"data":"## 2. Equal-Duration 5-s Crops on 3K (AST 5-Fold)\n"}
+,{"stream_name":"stdout","time":5057.229086479,"data":"- Center Mic1 AP `99.57%`, ECE `2.97%`\n"}
+,{"stream_name":"stdout","time":5057.229090573,"data":"- Center Mic2 AP `99.79%`, ECE `12.80%`\n"}
+,{"stream_name":"stdout","time":5057.229094641,"data":"\n"}
+,{"stream_name":"stdout","time":5057.22909852,"data":"## 3. Duration-Only Baseline on 3K\n"}
+,{"stream_name":"stdout","time":5057.229102577,"data":"- Mean duration: bg `20.00 s` vs ac `43.43 s` | 5-fold CV AUC `98.38%`, AP `98.21%`\n"}
+,{"stream_name":"stdout","time":5064.426780579,"data":"\n"}
+,{"stream_name":"stdout","time":5064.426827595,"data":"=== M09 HIST AST DONE ===\n"}
+,{"stream_name":"stderr","time":5066.793215048,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":5066.793253841,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":5067.079809562,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":5067.079836825,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":5067.981667117,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":5069.103023116,"data":"[NbConvertApp] Writing 279316 bytes to __results__.html\n"}
+]

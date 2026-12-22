@@ -1,0 +1,36 @@
+{
+  "name": "m09_hist_ast_s0",
+  "run_id": "2026-12-22_2123_m09_hist_ast_s0",
+  "note": "Plan v4 M09 controlled acoustic perturbations & equal-duration 5-s crops on historical seed-0 AST via Kaggle T4",
+  "command": "",
+  "started_utc": "2026-12-22T21:23:28+00:00",
+  "env": {
+    "commit": "06529d1",
+    "branch": "paper/plan-b-confirmatory",
+    "dirty_files": [
+      "paper/main.tex",
+      "docs/CHATGPT_PROJECT_BRIEF.md"
+    ],
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_count": 8,
+    "kaggle": false,
+    "torch": "2.15.0+cpu",
+    "cuda": false,
+    "gpus": [],
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.10.0",
+      "librosa": "1.0.1",
+      "torchaudio": "2.11.1",
+      "transformers": "5.27.1",
+      "scipy": "1.18.1"
+    }
+  },
+  "collected": {
+    "github": 2,
+    "already_kept": 0,
+    "kaggle_output_only": 0
+  }
+}
