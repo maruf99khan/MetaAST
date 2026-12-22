@@ -110,8 +110,8 @@ def audit_run_eligibility(records_dir: Path) -> dict:
             status_map[r] = {"eligibility": "SUPPLEMENTARY_EXPLORATORY", "note": "Block B valid T4 run (unmatched lp_ep=0 vs lp_ep=2); secondary exploratory evidence"}
         elif r == "2026-12-22_1136_q1_psd_v2":
             status_map[r] = {"eligibility": "PRIMARY_ELIGIBLE", "note": "DC-removed linear-mean audible PSD v2; all band shares sum to 1.0"}
-        elif r in ("2026-12-22_0730_q1_3a_bench", "2026-12-22_0818_q1_3a_cnn_sr_check"):
-            status_map[r] = {"eligibility": "PRIMARY_ELIGIBLE", "note": "Valid latency/FP16 & 22.05->16->22.05 kHz SR control"}
+        elif r in ("2026-12-22_0730_q1_3a_bench", "2026-12-22_0818_q1_3a_cnn_sr_check", "2026-12-22_1258_q1_3b_cnn_16k_fair_v2", "2026-12-22_1258_q1_snr_v2"):
+            status_map[r] = {"eligibility": "PRIMARY_ELIGIBLE", "note": "Valid control/benchmark run (latency/FP16, SR control, matched 16 kHz CNN, or disjoint SNR/stream)"}
         elif r.startswith("2026-12-21_2235_eval3k") or r.startswith("2026-12-21_2355_eval3k") or r.startswith("2026-12-22_0101_eval3k") or r.startswith("2026-12-22_0201_eval3k") or r.startswith("2026-12-22_0205_eval3k"):
             status_map[r] = {"eligibility": "ELIGIBLE_SUPERSEDED_BY_M07_FLOAT64", "note": "Valid clip preds (float32); M07 adds lossless float64 + full-grid v1 + disjoint calibrators"}
         else:

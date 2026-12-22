@@ -70,7 +70,7 @@
     "band_share_contrasts_db": null
   },
   "run_eligibility": {
-    "total_runs_in_repo": 345,
+    "total_runs_in_repo": 347,
     "void_runs_count": 9,
     "void_runs": [
       "2026-12-08_1625_m1_s0_f1",
@@ -118,7 +118,7 @@
       },
       "2026-12-22_0730_q1_3a_bench": {
         "eligibility": "PRIMARY_ELIGIBLE",
-        "note": "Valid latency/FP16 & 22.05->16->22.05 kHz SR control"
+        "note": "Valid control/benchmark run (latency/FP16, SR control, matched 16 kHz CNN, or disjoint SNR/stream)"
       },
       "2026-12-22_0733_q1_3a_external": {
         "eligibility": "QUARANTINED_VOID",
@@ -126,7 +126,7 @@
       },
       "2026-12-22_0818_q1_3a_cnn_sr_check": {
         "eligibility": "PRIMARY_ELIGIBLE",
-        "note": "Valid latency/FP16 & 22.05->16->22.05 kHz SR control"
+        "note": "Valid control/benchmark run (latency/FP16, SR control, matched 16 kHz CNN, or disjoint SNR/stream)"
       },
       "2026-12-22_0820_q1_3a_external_v2": {
         "eligibility": "ELIGIBLE_WITH_FIELD_QUARANTINE",
@@ -159,6 +159,14 @@
       "2026-12-22_1234_q1_3b_ft_efficientat_v2": {
         "eligibility": "SUPPLEMENTARY_EXPLORATORY",
         "note": "Block B valid T4 run (unmatched lp_ep=0 vs lp_ep=2); secondary exploratory evidence"
+      },
+      "2026-12-22_1258_q1_3b_cnn_16k_fair_v2": {
+        "eligibility": "PRIMARY_ELIGIBLE",
+        "note": "Valid control/benchmark run (latency/FP16, SR control, matched 16 kHz CNN, or disjoint SNR/stream)"
+      },
+      "2026-12-22_1258_q1_snr_v2": {
+        "eligibility": "PRIMARY_ELIGIBLE",
+        "note": "Valid control/benchmark run (latency/FP16, SR control, matched 16 kHz CNN, or disjoint SNR/stream)"
       }
     }
   }

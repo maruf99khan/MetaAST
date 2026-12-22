@@ -13,7 +13,7 @@
 - Audible band-share sums (`60–7500 Hz`): `{'mic1_bg': 1.0, 'mic1_ac': 1.0, 'mic2_bg': 1.0, 'mic2_ac': 1.0}` (all sum to 1.0: `True`)
 
 ## 3. Run Eligibility & Quarantine Audit
-- Total runs in `records/runs/`: `345` | Quarantined in `void_runs.txt`: `9`
+- Total runs in `records/runs/`: `347` | Quarantined in `void_runs.txt`: `9`
 
 | Run ID | Plan v4 Status | Notes |
 |---|---|---|
@@ -25,9 +25,9 @@
 | `2026-12-22_0205_eval3k_probe_passt` | `ELIGIBLE_SUPERSEDED_BY_M07_FLOAT64` | Valid clip preds (float32); M07 adds lossless float64 + full-grid v1 + disjoint calibrators |
 | `2026-12-22_0712_q1_3a_psd` | `QUARANTINED_VOID` | Listed in records/void_runs.txt; blocked by metaast.registry |
 | `2026-12-22_0725_q1_3b_temp_scale_ast` | `HISTORICAL_CHECK` | Non-void historical Q1 run |
-| `2026-12-22_0730_q1_3a_bench` | `PRIMARY_ELIGIBLE` | Valid latency/FP16 & 22.05->16->22.05 kHz SR control |
+| `2026-12-22_0730_q1_3a_bench` | `PRIMARY_ELIGIBLE` | Valid control/benchmark run (latency/FP16, SR control, matched 16 kHz CNN, or disjoint SNR/stream) |
 | `2026-12-22_0733_q1_3a_external` | `QUARANTINED_VOID` | Listed in records/void_runs.txt; blocked by metaast.registry |
-| `2026-12-22_0818_q1_3a_cnn_sr_check` | `PRIMARY_ELIGIBLE` | Valid latency/FP16 & 22.05->16->22.05 kHz SR control |
+| `2026-12-22_0818_q1_3a_cnn_sr_check` | `PRIMARY_ELIGIBLE` | Valid control/benchmark run (latency/FP16, SR control, matched 16 kHz CNN, or disjoint SNR/stream) |
 | `2026-12-22_0820_q1_3a_external_v2` | `ELIGIBLE_WITH_FIELD_QUARANTINE` | Raw ESC-50/US8K eligible; *_zeroshot EM fields quarantined |
 | `2026-12-22_0900_q1_3b_ft_efficientat` | `QUARANTINED_VOID` | Listed in records/void_runs.txt; blocked by metaast.registry |
 | `2026-12-22_0913_q1_3a_snr_stream` | `QUARANTINED_VOID` | Listed in records/void_runs.txt; blocked by metaast.registry |
@@ -36,3 +36,5 @@
 | `2026-12-22_1136_q1_psd_v2` | `PRIMARY_ELIGIBLE` | DC-removed linear-mean audible PSD v2; all band shares sum to 1.0 |
 | `2026-12-22_1234_q1_3b_ft_efficientat_mictilt_v2` | `SUPPLEMENTARY_EXPLORATORY` | Block B valid T4 run (unmatched lp_ep=0 vs lp_ep=2); secondary exploratory evidence |
 | `2026-12-22_1234_q1_3b_ft_efficientat_v2` | `SUPPLEMENTARY_EXPLORATORY` | Block B valid T4 run (unmatched lp_ep=0 vs lp_ep=2); secondary exploratory evidence |
+| `2026-12-22_1258_q1_3b_cnn_16k_fair_v2` | `PRIMARY_ELIGIBLE` | Valid control/benchmark run (latency/FP16, SR control, matched 16 kHz CNN, or disjoint SNR/stream) |
+| `2026-12-22_1258_q1_snr_v2` | `PRIMARY_ELIGIBLE` | Valid control/benchmark run (latency/FP16, SR control, matched 16 kHz CNN, or disjoint SNR/stream) |
