@@ -74,8 +74,9 @@ def _row(j: dict, path: Path):
     args = j.get("args", {})
     if args.get("shuffle_labels") or args.get("tiny"):
         return None
-    if "_ckpt/" in str(args.get("out", "")):
-        return None  # weight-keeping reruns (overnight.py CK1/CK2): reproducibility check only, never in the tables
+    run_name = path.parts[path.parts.index("runs") + 1]
+    if "_ckpt/" in str(args.get("out", "")) or "_ckpt" in run_name:
+        return None  # weight-keeping / confirmatory checkpoint reruns: never overwrite main tables
     if "variant" in j and "args" in j and int(args.get("epochs", 25)) < 25:
         return None  # timing / debugging run
     if j.get("protocol") == "metaast":  # CNN-MFCC under the MetaAST protocol
@@ -84,9 +85,13 @@ def _row(j: dict, path: Path):
         cv, env = j.get("test_fold", {}).get("clip", {}), j.get("env", {})
     if "ap" not in cv:
         return None
-    return {"variant": _label(j) if "args" in j else j["variant"], "fold": int(j["fold"]), "seed": int(j["seed"]),
+    variant = _label(j) if "args" in j else j["variant"]
+    if "args" not in j and "selftrain" in j and variant == "cnn_mfcc":
+        sp = j["selftrain"].get("settings", {}).get("st_prior")
+        variant = f"cnn_mfcc_st{int(round(float(sp) * 100)):02d}" if sp is not None else "cnn_mfcc_st"
+    return {"variant": variant, "fold": int(j["fold"]), "seed": int(j["seed"]),
             "env_ap": float(env["ap"]) if "ap" in env else np.nan, "cv_clip_ap": float(cv["ap"]),
-            "n_train": int(j["n_train"]), "n_test": int(j["n_test"]), "run": path.parts[path.parts.index("runs") + 1],
+            "n_train": int(j["n_train"]), "n_test": int(j["n_test"]), "run": run_name,
             "best_epoch": j.get("best_epoch", np.nan), "json": str(path),
             "env_ap_last": float(j.get("last_epoch", {}).get("env_ap", env.get("ap", np.nan)) if "ap" in env else np.nan)
             if "last_epoch" in j else np.nan}

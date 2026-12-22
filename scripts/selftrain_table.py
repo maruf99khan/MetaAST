@@ -26,7 +26,8 @@ from metaast import adapt, metrics, stats  # noqa: E402
 # (glob, st_prior): st_prior None = runs before 2026-12-13 (pseudo-labels used the 0.33 dataset prior), 0.5 = corrected
 GROUPS = {"AST (pseudo-label prior 0.33)": ("ast_f*_s*_env_selftrain_pred.csv", None),
           "AST (pseudo-label prior 0.5)": ("ast_f*_s*_env_selftrain_pred.csv", 0.5),
-          "CNN-MFCC": ("cnn_mfcc_st_f*_s*_env_selftrain_pred.csv", None)}
+          "CNN-MFCC": ("cnn_mfcc_st_f*_s*_env_selftrain_pred.csv", None),
+          "CNN-MFCC (pseudo-label prior 0.5)": ("cnn_mfcc_f*_s*_env_selftrain_pred.csv", 0.5)}
 
 
 def hmm_ap(df: pd.DataFrame, col: str) -> float:
@@ -48,7 +49,8 @@ def collect(records: Path, pattern: str, st_prior: float | None = None) -> pd.Da
         j = json.loads(js.read_text())
         if "selftrain" not in j:
             continue
-        if (j.get("args", {}).get("st_prior")) != st_prior:
+        run_prior = j.get("args", {}).get("st_prior", j.get("selftrain", {}).get("settings", {}).get("st_prior"))
+        if run_prior != st_prior:
             continue
         df = pd.read_csv(csv)
         r = {"fold": int(j["fold"]), "seed": int(j["seed"]), "n_train": int(j["n_train"]), "n_test": int(j["n_test"]),

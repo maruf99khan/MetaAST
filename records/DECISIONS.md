@@ -134,3 +134,11 @@ Each entry: date (Dhaka) — decision — why — evidence.
     plus a 1,000-permutation shuffle test on cached AST-512 embeddings (audit F-06). Target venue: *Applied Acoustics*
     (Elsevier, subscription $0, `elsarticle`), backup *Acoustics Australia* / *SIVP* (Springer, subscription $0).
     Evidence: `results/calibration.md`, `scripts/eval_asdb3k.py`, `tests/test_eval_asdb3k.py`, `tests/test_calibration.py`.
+27. **2026-12-22 — Pre-registered Q1 Closer Top-5 experiments (Notebooks 3A and 3B) following Notebook 2's AeroSonicDB 3K discovery.**
+    Why: Notebook 2 (`95afdf7`) closed audits F-06 (1,000-perm shuffle p=0.001, real AUC 0.9401, perm mean 0.4946) and F-08 (CNN last-epoch 92.67%, st_prior=0.5 -0.66 pp), confirmed massive CNN collapse on 7,573 post-v1 3K clips (81.71% Clip AP overall, 62.76% unseen sites), and uncovered an unexpected hardware-shift calibration drift: fine-tuned AST keeps 99.82% Clip AP on unseen PDM mic 2 while its Raw ECE rises to 8.06% (11.8 pp EM error), whereas frozen PaSST (2.61% ECE, 3.0 pp) and 5M EfficientAT (5.32% ECE, 5.1 pp) hold calibration. To resolve all remaining Q1 reviewer objections without cherry-picking (every run reported regardless of outcome), we pre-register 5 follow-up studies:
+    (1) Cross-continent zero-retraining eval on ESC-50 (global Freesound, 2.0% airplane prior) and UrbanSound8K (8,732 NYC street-noise clips, 0% aircraft false-alarm test);
+    (2) Symmetric 3-backbone fine-tuning (EfficientAT 5M + PaSST 5 folds) + physical Welch PSD frequency-response diagnosis of mic 1 vs mic 2;
+    (3) Label-free-on-target hardware calibration fixes: post-hoc source Temperature Scaling vs physics-motivated Mic-Tilt EQ + Band-Limiting augmentation & LP-FT during fine-tuning;
+    (4) Controlled RMS SNR curve (+10 to -10 dB mixing held-out aircraft with off-site traffic) + explicitly labeled semi-synthetic 1-h continuous multi-site HMM stress test (unseen 3K mic 2 / loc 3-5 flyovers spliced into off-site/NYC background at 10% and 20% priors);
+    (5) Edge deployment latency/RTF/RAM/FP16 benchmark across CNN-MFCC (40k), EfficientAT (5M), AST (86M), and PaSST (86M).
+    Execution: Notebook 3A (`scripts/eval_q1_3a.py`, zero-retraining: #1, #2a PSD, #4, #5) and Notebook 3B (training: #2b, #3).

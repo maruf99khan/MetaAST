@@ -72,3 +72,24 @@ def test_labels_for_todays_controls_and_ablations():
     assert lab({"variant": "m2", "args": {"all_tokens": True}}) == "m2_alltokens"
     assert lab({"variant": "ast", "args": {"selftrain": True}}) == "ast_st"
     assert lab({"variant": "ast", "args": {"selftrain": True, "st_prior": 0.5}}) == "ast_st50"
+
+
+def test_planb_reruns_never_overwrite_baselines(tmp_path):
+    # Original baseline runs
+    _write(tmp_path, "2026-12-08_1848_cnn_metaast_s0_f1", "cnn_mfcc_f1_s0",
+           {"protocol": "metaast", "variant": "cnn_mfcc", "fold": 1, "seed": 0, "n_train": 978, "n_test": 279,
+            "cv": {"clip_mean": {"ap": 0.99}}, "env": {"ap": 0.85}})
+    _write(tmp_path, "2026-12-08_1900_ast_s0_f1", "ast_f1_s0", _train_json("ast", 1, 0, 0.96, 0.99))
+    # Plan B reruns: CNN prior-0.5 self-train + AST weight-keeping checkpoint
+    _write(tmp_path, "2026-12-21_2222_cnn_st05_env_s0_f1", "cnn_mfcc_f1_s0",
+           {"protocol": "metaast", "variant": "cnn_mfcc", "fold": 1, "seed": 0, "n_train": 978, "n_test": 279,
+            "cv": {"clip_mean": {"ap": 0.98}}, "env": {"ap": 0.82},
+            "selftrain": {"settings": {"st_prior": 0.5}}})
+    _write(tmp_path, "2026-12-21_2300_ast_planb_ckpt_s0_f1", "ast_f1_s0", _train_json("ast", 1, 0, 0.91, 0.99))
+
+    df = analyse.collect(tmp_path)
+    by_var = dict(zip(df["variant"], df["env_ap"]))
+    assert set(by_var) == {"cnn_mfcc", "cnn_mfcc_st50", "ast"}
+    assert abs(by_var["cnn_mfcc"] - 0.85) < 1e-9
+    assert abs(by_var["cnn_mfcc_st50"] - 0.82) < 1e-9
+    assert abs(by_var["ast"] - 0.96) < 1e-9
