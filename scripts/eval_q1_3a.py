@@ -641,10 +641,15 @@ def cmd_psd(args) -> int:
 
 
 # =============================================================================================== Subcommand 2: External
-def ensure_esc50(esc_dir: Path) -> tuple[pd.DataFrame, Path]:
-    """Download ESC-50 from GitHub if not already present, return (meta_df, audio_dir)."""
+def ensure_esc50(esc_dir: Path, allow_download: bool = False) -> tuple[pd.DataFrame, Path]:
+    """Load local ESC-50 metadata/audio, failing fast offline unless ``allow_download=True``."""
     csvs = list(esc_dir.rglob("esc50.csv")) if esc_dir.exists() else []
     if not csvs:
+        if not allow_download:
+            raise FileNotFoundError(
+                f"ESC-50 not found under {esc_dir}. Implicit downloads are disabled; "
+                "stage ESC-50 locally or pass --allow_download explicitly."
+            )
         esc_dir.mkdir(parents=True, exist_ok=True)
         zpath = esc_dir / "esc50.zip"
         url = "https://github.com/karolpiczak/ESC-50/archive/refs/heads/master.zip"
@@ -654,8 +659,12 @@ def ensure_esc50(esc_dir: Path) -> tuple[pd.DataFrame, Path]:
             zf.extractall(esc_dir)
         zpath.unlink(missing_ok=True)
         csvs = list(esc_dir.rglob("esc50.csv"))
+    if not csvs:
+        raise FileNotFoundError(f"esc50.csv still missing under {esc_dir}")
     meta_csv = csvs[0]
     audio_dirs = [p for p in esc_dir.rglob("audio") if p.is_dir() and any(p.glob("*.wav"))]
+    if not audio_dirs:
+        raise FileNotFoundError(f"ESC-50 audio/ directory with *.wav missing under {esc_dir}")
     return pd.read_csv(meta_csv), audio_dirs[0]
 
 
@@ -713,7 +722,7 @@ def cmd_external(args) -> int:
     bundles = build_model_bundles(args, dev)
 
     # 1. ESC-50
-    esc_df, esc_audio = ensure_esc50(Path(args.esc50_dir))
+    esc_df, esc_audio = ensure_esc50(Path(args.esc50_dir), allow_download=bool(getattr(args, "allow_download", False)))
     print(f"[esc50] Loading {len(esc_df)} 5-s clips from {esc_audio}...", flush=True)
     esc_waves = [pad_or_crop_5s(load_wav_16k(esc_audio / fn)) for fn in esc_df["filename"]]
     esc_cats = esc_df["category"].astype(str).to_numpy()
@@ -1207,6 +1216,8 @@ def main(argv=None) -> int:
         if name == "external":
             p.add_argument("--esc50_dir", default="/tmp/esc50")
             p.add_argument("--us8k_dir", default="")
+            p.add_argument("--allow_download", action="store_true",
+                           help="Explicitly allow downloading ESC-50 if absent locally (default: offline fail-fast)")
         else:
             p.add_argument("--v1_data_dir", required=True)
             p.add_argument("--meta3k", required=True)

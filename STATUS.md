@@ -2,7 +2,31 @@
 
 Update every week: what ran, what is next, open problems.
 
-## 2026-12-22 (latest): Zero-tolerance pre-flight gate PASSED (`VERDICT: pass`, 53/53 tests) — ready for modular final Kaggle blocks
+## 2026-12-22 (v4 Lock): Combined Final Execution Plan (14 Milestones, Decision 30)
+Branch `paper/plan-b-confirmatory` (HEAD `4275aa4`; `main` `1d9f4a0` untouched for course submission).
+Python env: `C:\dev\MetaAST\.venv\Scripts\python.exe` (Python 3.12.10, `torch 2.15.0+cpu`, imports Desktop `metaast`).
+In-flight Kaggle T4 jobs (preserved, will audit in M05): `maruf99khan/metaast-q1-block-a` (`RUNNING`), `maruf99khan/metaast-q1-block-b` (`RUNNING`).
+Completed valid records: Notebook 2 (`95afdf7`), `q1_psd_v2` (`4275aa4`). Quarantined (to enforce in M02): `2214_eval3k_cnn_s0`, `0712_q1_3a_psd`, `0733_q1_3a_external`, `0900/0914/0933_q1_3b_*`, `0913_q1_3a_snr_stream`.
+
+### 14-Milestone Tracker (Plan v4)
+| ID | Milestone | Status | Evidence / Notes |
+|---|---|---|---|
+| **M01** | Scope & evidence freeze | `PASS` | Decision 30 locked (`records/DECISIONS.md`), baseline inventory captured, full pytest baseline run |
+| **M02** | Local reproducibility repairs | `PASS` | `record.py` Windows fixes, 7 runs quarantined, `metaast/registry.py`, pinned `paper_figs_q1.py`, offline ESC-50 guard; **92/92 full pytest green** |
+| **M03** | Measurement & training repairs | `IN_PROGRESS` | Full-grid v1 inference, HMM saturation + BBSE, clip+window scorer, grouped source calibration, matched `ft_ast_plain` vs `ft_ast_mictilt` |
+| **M04** | Independent code review | `PENDING` | Regression + negative + restart fixtures; independent `reviewer` + `qa` pass (0 Crit/High/Med) |
+| **M05** | Data & existing-run audit | `PENDING` | Manifests, 56 dates, 0 shared mic dates, duplicates, PSD v2 + Block A/B verification |
+| **M06** | 100-clip blinded label audit | `PENDING` | 35/35/15/15 opaque listening kit for author + weighted estimates & analytical sensitivity bounds |
+| **M07** | GPU smoke & corrected replay | `PENDING` | Real CUDA smoke + full-grid v1 (4,320 win) & keyed 3K prediction export |
+| **M08** | Reliability & instability analysis | `PENDING` | Clip AP/Brier/NLL/ECE, reliability plots, 97.6% bg & 28.4% variance decompositions, 5-fit ensemble |
+| **M09** | Acoustic & duration controls | `PENDING` | Equal-duration 5-s crops, duration-only baseline, gain/HPF/LPF/tilt sensitivity, PSD band contrasts |
+| **M10** | Controlled prior-shift experiments | `PENDING` | Disjoint source mixtures (prevalence-only, bg-only, combined): CC, mean-p, EM, BBSE, oracle |
+| **M11** | Real monitoring consequences | `PENDING` | 6 real v1 recordings full-grid: raw, EM, median, HMM; FP win/h, FNR, cost curves, LORO |
+| **M12** | Matched AST intervention | `PENDING` | Plain LP-FT vs Tilt LP-FT AST (5 folds seed 0 + optional seed 1), Q6 vs historical & matched |
+| **M13** | Manuscript & evidence synthesis | `PENDING` | `paper_journal/main.tex` + `supplementary.tex`, pinned vector figures/tables, clean PDF |
+| **M14** | Final adversarial review | `PENDING` | Independent `reviewer` + separate `qa` on final export; resolve findings; local handoff |
+
+## 2026-12-22 (earlier): Zero-tolerance pre-flight gate PASSED (`VERDICT: pass`, 53/53 tests) — superseded by v4 Decision 30
 Branch `paper/plan-b-confirmatory` (keeping `main` `1d9f4a0` untouched for course submission).
 
 Completed & verified:

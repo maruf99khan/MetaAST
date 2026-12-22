@@ -64,35 +64,62 @@ def dirty_files() -> list[str]:
     return [l[3:] for l in out.splitlines() if len(l) > 3 and not l[3:].startswith("records/")]
 
 
+def _is_within_root(path: Path, root: Path) -> bool:
+    """True iff resolved ``path`` is inside resolved ``root`` (safe against sibling-prefix collisions)."""
+    try:
+        path.resolve().relative_to(root.resolve())
+        return True
+    except ValueError:
+        return False
+
+
 def input_fingerprints(command: list[str], max_mb: float = 50.0) -> dict:
-    """sha256 of every existing input file named in the command (sample_meta.csv, weather.csv, ...), and the file
-    count of every input folder, so a later reader can tell exactly which data a run used."""
+    """sha256 of every existing absolute input file outside ROOT named in command, and file count of folders."""
     out = {}
     for arg in command:
-        for part in arg.split("="):
-            q = Path(part)
-            if not part.startswith("/") or not q.exists() or str(q).startswith(str(ROOT)):
+        parts = [arg]
+        if "=" in arg:
+            parts.append(arg.split("=", 1)[1])
+        for part in parts:
+            if not part:
                 continue
+            q = Path(part)
+            if not q.is_absolute() or not q.exists() or _is_within_root(q, ROOT):
+                continue
+            key = str(q)
             if q.is_file() and q.stat().st_size <= max_mb * 1e6:
-                out[part] = {"sha256": sha256(q), "bytes": q.stat().st_size}
-            elif q.is_dir() and part not in out:
+                out[key] = {"sha256": sha256(q), "bytes": q.stat().st_size}
+            elif q.is_dir() and key not in out:
                 try:
-                    out[part] = {"n_files": sum(1 for f in q.rglob("*") if f.is_file())}
+                    out[key] = {"n_files": sum(1 for f in q.rglob("*") if f.is_file())}
                 except OSError:
                     pass
     return out
 
 
+def _normalise_rel_posix(raw: str) -> str:
+    """Normalise legacy mixed separators to POSIX relative path and reject absolute or escaping paths."""
+    clean = raw.replace("\\", "/").lstrip("./") if raw.startswith("./") else raw.replace("\\", "/")
+    parts = [p for p in clean.split("/") if p not in ("", ".")]
+    if clean.startswith("/") or (len(parts) > 0 and ":" in parts[0]) or ".." in parts:
+        raise ValueError(f"Unsafe stored_as path in manifest: {raw!r}")
+    return "/".join(parts)
+
+
 def known_files() -> dict[str, str]:
-    """sha256 -> 'run_id/stored_as' for every result file already kept in records/ (first copy wins)."""
+    """sha256 -> 'run_id/stored_as' (POSIX) for every result file already kept in records/ (first copy wins)."""
     seen: dict[str, str] = {}
-    for m in sorted((RECORDS / "runs").glob("*/manifest.csv")):
+    runs_dir = RECORDS / "runs"
+    if not runs_dir.exists():
+        return seen
+    for m in sorted(runs_dir.glob("*/manifest.csv")):
         try:
             with open(m, newline="") as f:
                 for r in csv.DictReader(f):
                     if r.get("where") == "github" and r.get("sha256") and r["sha256"] not in seen:
-                        seen[r["sha256"]] = f"{m.parent.name}/{r['stored_as']}"
-        except OSError:
+                        stored = _normalise_rel_posix(r["stored_as"])
+                        seen[r["sha256"]] = f"{m.parent.name}/{stored}"
+        except (OSError, ValueError):
             pass
     return seen
 
@@ -153,6 +180,7 @@ def collect(paths: list[str], dest: Path, max_mb: float) -> list[dict]:
         base = src.parent if src.is_file() else src
         for f in files:
             rel = Path(src.name) / f.relative_to(base) if src.is_dir() else Path(f.name)
+            rel_posix = _normalise_rel_posix(rel.as_posix())
             size = f.stat().st_size
             small = f.suffix.lower() in SMALL_EXT and size <= max_mb * 1e6
             digest = sha256(f) if size <= 2e9 else ""
@@ -161,10 +189,11 @@ def collect(paths: list[str], dest: Path, max_mb: float) -> list[dict]:
                              "where": f"same as {seen[digest]}"})
                 continue
             if small:
-                (dest / rel).parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(f, dest / rel)
-                seen[digest] = f"{dest.parent.name}/files/{rel}"
-            rows.append({"source": str(f), "stored_as": f"files/{rel}" if small else "",
+                target = dest / Path(*rel_posix.split("/"))
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(f, target)
+                seen[digest] = f"{dest.parent.name}/files/{rel_posix}"
+            rows.append({"source": str(f), "stored_as": f"files/{rel_posix}" if small else "",
                          "bytes": size, "sha256": digest,
                          "where": "github" if small else "kaggle-output only"})
     return rows

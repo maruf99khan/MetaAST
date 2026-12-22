@@ -769,58 +769,61 @@ def evaluate_all_suites(mode: str, models, temps: list[float], use_ast: bool, ar
             fold_res.append(e3k.evaluate_slices(wdf, meta3k, v1_hex))
         summary[f"asdb3k_{tag}"] = e3k.aggregate_folds(fold_res)
 
-    # 3. ESC-50
-    print(f"[{mode}] Evaluating ESC-50 (2,000 global clips)...", flush=True)
-    esc_df, esc_audio = q3a.ensure_esc50(Path(args.esc50_dir))
-    esc_waves = [q3a.pad_or_crop_5s(q3a.load_wav_16k(esc_audio / fn)) for fn in esc_df["filename"]]
-    esc_cats = esc_df["category"].astype(str).to_numpy()
-    y_air = (esc_cats == "airplane").astype(int)
-    y_air_heli = np.isin(esc_cats, ["airplane", "helicopter"]).astype(int)
-    esc_raw, esc_ts = score_waves_5fold(models, temps, esc_waves, use_ast, dev, bs=args.eval_bs)
-    for tag, mat in (("raw", esc_raw), ("temp_scaled", esc_ts)):
-        summary[f"esc50_{tag}"] = {
-            "airplane_2pct": q3a._agg_fold_dicts([q3a.binary_eval_metrics(y_air, mat[fi], esc_cats) for fi in range(len(models))]),
-            "airplane_heli_4pct": q3a._agg_fold_dicts([q3a.binary_eval_metrics(y_air_heli, mat[fi], esc_cats) for fi in range(len(models))]),
-        }
-    del esc_waves, esc_raw, esc_ts
+    # 3. ESC-50 (strictly opt-in; offline fail-fast if explicitly requested)
+    if args.esc50_dir:
+        print(f"[{mode}] Evaluating ESC-50 (2,000 global clips)...", flush=True)
+        esc_df, esc_audio = q3a.ensure_esc50(Path(args.esc50_dir), allow_download=bool(getattr(args, "allow_download", False)))
+        esc_waves = [q3a.pad_or_crop_5s(q3a.load_wav_16k(esc_audio / fn)) for fn in esc_df["filename"]]
+        esc_cats = esc_df["category"].astype(str).to_numpy()
+        y_air = (esc_cats == "airplane").astype(int)
+        y_air_heli = np.isin(esc_cats, ["airplane", "helicopter"]).astype(int)
+        esc_raw, esc_ts = score_waves_5fold(models, temps, esc_waves, use_ast, dev, bs=args.eval_bs)
+        for tag, mat in (("raw", esc_raw), ("temp_scaled", esc_ts)):
+            summary[f"esc50_{tag}"] = {
+                "airplane_2pct": q3a._agg_fold_dicts([q3a.binary_eval_metrics(y_air, mat[fi], esc_cats) for fi in range(len(models))]),
+                "airplane_heli_4pct": q3a._agg_fold_dicts([q3a.binary_eval_metrics(y_air_heli, mat[fi], esc_cats) for fi in range(len(models))]),
+            }
+        del esc_waves, esc_raw, esc_ts
 
-    # 4. UrbanSound8K (optional)
-    if args.us8k_dir and Path(args.us8k_dir).exists():
-        csvs = list(Path(args.us8k_dir).rglob("UrbanSound8K.csv"))
-        if csvs:
-            print(f"[{mode}] Evaluating UrbanSound8K...", flush=True)
-            us_df = pd.read_csv(csvs[0])
-            wav_map = {p.name: p for p in Path(args.us8k_dir).rglob("*.wav")}
-            us_waves, us_cats = [], []
-            n_missing, n_unreadable = 0, 0
-            for _, row in us_df.iterrows():
-                wp = wav_map.get(str(row["slice_file_name"]))
-                if wp is None:
-                    n_missing += 1
-                    continue
-                try:
-                    us_waves.append(q3a.pad_or_crop_5s(q3a.load_wav_16k(wp)))
-                    us_cats.append(str(row["class"]))
-                except Exception:
-                    n_unreadable += 1
-                    continue
-            us_cats_arr = np.asarray(us_cats)
-            print(f"[{mode}] US8K loaded {len(us_waves)} clips (missing={n_missing}, unreadable={n_unreadable}).", flush=True)
-            if not us_waves:
-                raise RuntimeError(f"UrbanSound8K CSV found at {csvs[0]} but 0 WAV files were loaded!")
-            us_raw, us_ts = score_waves_5fold(models, temps, us_waves, use_ast, dev, bs=args.eval_bs)
-            del us_waves
-            for tag, mat in (("raw", us_raw), ("temp_scaled", us_ts)):
-                fm = [q3a.negative_only_metrics(mat[fi], us_cats_arr) for fi in range(len(models))]
-                summary[f"us8k_{tag}"] = {
-                    "n_windows": fm[0]["n_windows"],
-                    "n_missing": int(n_missing),
-                    "n_unreadable": int(n_unreadable),
-                    "mean_p": float(np.mean([m["mean_p"] for m in fm])),
-                    "fpr_05_mean": float(np.mean([m["fpr_05"] for m in fm])),
-                    "fa_per_h_05_mean": float(np.mean([m["fa_per_h_05"] for m in fm])),
-                    "fpr_90_mean": float(np.mean([m["fpr_90"] for m in fm])),
-                }
+    # 4. UrbanSound8K (strictly opt-in; fail-fast if explicitly requested but missing)
+    if args.us8k_dir:
+        us_root = Path(args.us8k_dir)
+        csvs = list(us_root.rglob("UrbanSound8K.csv")) if us_root.exists() else []
+        if not csvs:
+            raise FileNotFoundError(f"Requested --us8k_dir={args.us8k_dir!r} does not contain UrbanSound8K.csv")
+        print(f"[{mode}] Evaluating UrbanSound8K...", flush=True)
+        us_df = pd.read_csv(csvs[0])
+        wav_map = {p.name: p for p in us_root.rglob("*.wav")}
+        us_waves, us_cats = [], []
+        n_missing, n_unreadable = 0, 0
+        for _, row in us_df.iterrows():
+            wp = wav_map.get(str(row["slice_file_name"]))
+            if wp is None:
+                n_missing += 1
+                continue
+            try:
+                us_waves.append(q3a.pad_or_crop_5s(q3a.load_wav_16k(wp)))
+                us_cats.append(str(row["class"]))
+            except Exception:
+                n_unreadable += 1
+                continue
+        us_cats_arr = np.asarray(us_cats)
+        print(f"[{mode}] US8K loaded {len(us_waves)} clips (missing={n_missing}, unreadable={n_unreadable}).", flush=True)
+        if not us_waves:
+            raise RuntimeError(f"UrbanSound8K CSV found at {csvs[0]} but 0 WAV files were loaded!")
+        us_raw, us_ts = score_waves_5fold(models, temps, us_waves, use_ast, dev, bs=args.eval_bs)
+        del us_waves
+        for tag, mat in (("raw", us_raw), ("temp_scaled", us_ts)):
+            fm = [q3a.negative_only_metrics(mat[fi], us_cats_arr) for fi in range(len(models))]
+            summary[f"us8k_{tag}"] = {
+                "n_windows": fm[0]["n_windows"],
+                "n_missing": int(n_missing),
+                "n_unreadable": int(n_unreadable),
+                "mean_p": float(np.mean([m["mean_p"] for m in fm])),
+                "fpr_05_mean": float(np.mean([m["fpr_05"] for m in fm])),
+                "fa_per_h_05_mean": float(np.mean([m["fa_per_h_05"] for m in fm])),
+                "fpr_90_mean": float(np.mean([m["fpr_90"] for m in fm])),
+            }
 
     # Format clean markdown summary
     md = [f"## Q1 Closer 3B Summary — `{mode}` (T mean = {np.mean(temps):.3f})", ""]
@@ -838,9 +841,10 @@ def evaluate_all_suites(mode: str, models, temps: list[float], use_ast: bool, ar
             r = a3[sl]
             md.append(f"  - **3K {sl} ({tag}):** Clip AP `{100*r['clip_ap']['mean']:.2f}%`, Raw ECE `{100*r['raw_win_ece']['mean']:.2f}%`, "
                       f"EM |err| `{100*r['em_share_abs_err']['mean']:.1f} pp`, FPR@0.5/EM `{100*r['op_05']['fpr']['mean']:.1f}/{100*r['op_em']['fpr']['mean']:.1f}%`")
-        es = summary[f"esc50_{tag}"]["airplane_2pct"]
-        md.append(f"  - **ESC-50 2% ({tag}):** AP `{100*es['ap']['mean']:.2f}%`, ECE `{100*es['raw_ece']['mean']:.2f}% -> EM {100*es['em_ece']['mean']:.2f}%`, "
-                  f"EM share `{100*es['em_share_est']['mean']:.1f}%` (|err| `{100*es['em_share_abs_err']['mean']:.1f} pp`)")
+        if f"esc50_{tag}" in summary:
+            es = summary[f"esc50_{tag}"]["airplane_2pct"]
+            md.append(f"  - **ESC-50 2% ({tag}):** AP `{100*es['ap']['mean']:.2f}%`, ECE `{100*es['raw_ece']['mean']:.2f}% -> EM {100*es['em_ece']['mean']:.2f}%`, "
+                      f"EM share `{100*es['em_share_est']['mean']:.1f}%` (|err| `{100*es['em_share_abs_err']['mean']:.1f} pp`)")
         if f"us8k_{tag}" in summary:
             u = summary[f"us8k_{tag}"]
             md.append(f"  - **US8K 0% ({tag}):** FPR@0.5 `{100*u['fpr_05_mean']:.2f}%` (`{u['fa_per_h_05_mean']:.1f}` FA/h)")
@@ -1020,8 +1024,10 @@ def main(argv=None) -> int:
     ap.add_argument("--v1_data_dir", default="")
     ap.add_argument("--meta3k", default="")
     ap.add_argument("--tar_dir", default="")
-    ap.add_argument("--esc50_dir", default="/tmp/esc50")
-    ap.add_argument("--us8k_dir", default="")
+    ap.add_argument("--esc50_dir", default="", help="Optional local ESC-50 dir (default: skipped; offline fail-fast if set)")
+    ap.add_argument("--us8k_dir", default="", help="Optional local UrbanSound8K dir (default: skipped; fail-fast if set)")
+    ap.add_argument("--allow_download", action="store_true",
+                    help="Explicitly allow downloading ESC-50 if --esc50_dir is set and empty")
     ap.add_argument("--ast_glob", default="", help="Required only for temp_scale_ast")
     ap.add_argument("--efficientat_repo", default="/tmp/EfficientAT")
     ap.add_argument("--seed", type=int, default=0)
@@ -1046,6 +1052,14 @@ def main(argv=None) -> int:
 
     if args.eval_bs <= 0:
         args.eval_bs = 32 if args.mode == "ft_passt" else 64
+
+    # Fail-fast before GPU compute if optional external datasets were explicitly requested but are missing
+    if args.esc50_dir:
+        q3a.ensure_esc50(Path(args.esc50_dir), allow_download=bool(args.allow_download))
+    if args.us8k_dir:
+        us_p = Path(args.us8k_dir)
+        if not us_p.exists() or not list(us_p.rglob("UrbanSound8K.csv")):
+            raise FileNotFoundError(f"Requested --us8k_dir={args.us8k_dir!r} does not contain UrbanSound8K.csv")
 
     import torch
     from metaast.data import AudioStore, fold_split, load_meta

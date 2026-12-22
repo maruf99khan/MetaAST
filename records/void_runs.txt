@@ -1,3 +1,11 @@
-# Run ids excluded from scripts/analyse.py, with the reason. One id per line.
-2026-12-08_1625_m1_s0_f1      # M1 before the engine-type target fix (turbofan clips had no engine target)
-2026-12-08_1755_m1_env_s0_f1  # same
+# Run ids excluded from analysis, tables, and figures, with the reason. One id per line.
+# Original files under records/runs/ are preserved untouched for auditability.
+2026-12-08_1625_m1_s0_f1                    # M1 before engine-type target fix (turbofan clips had no engine target)
+2026-12-08_1755_m1_env_s0_f1                # same
+2026-12-21_2214_eval3k_cnn_s0               # failed/superseded CNN 3K run (usable historical CNN export is 2026-12-21_2235_eval3k_cnn_s0)
+2026-12-22_0712_q1_3a_psd                   # pre-DC-removal raw-RMS PSD bug; superseded by 2026-12-22_1136_q1_psd_v2
+2026-12-22_0733_q1_3a_external              # closure shadowing crash in build_model_bundles
+2026-12-22_0900_q1_3b_ft_efficientat        # 10-s SpecAugment into MobileNetV3 BN + unconverged fold 5
+2026-12-22_0913_q1_3a_snr_stream            # offsite_bg sampled with replacement + unattenuated raw splice
+2026-12-22_0914_q1_3b_ft_efficientat_mictilt # 10-s SpecAugment into BN + LP-FT checkpoint-lock bug
+2026-12-22_0933_q1_3b_ft_ast_mictilt        # self.core.ast AttributeError crash + LP-FT checkpoint-lock bug

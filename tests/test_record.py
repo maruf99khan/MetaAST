@@ -57,3 +57,43 @@ def test_input_fingerprints(tmp_path):
     (tmp_path / "wavs" / "x.npy").write_bytes(b"0")
     fp = record.input_fingerprints(["python", "train.py", "--meta", str(f), f"--wav_dir={tmp_path / 'wavs'}"])
     assert fp[str(f)]["sha256"] == record.sha256(f) and fp[str(tmp_path / "wavs")]["n_files"] == 1
+
+
+def test_windows_spaces_nested_duplicates_and_sibling_prefix_collision(tmp_path, monkeypatch):
+    root = tmp_path / "MetaAST"
+    sibling = tmp_path / "MetaAST_inputs"  # shares string prefix with ROOT!
+    root.mkdir()
+    (sibling / "dir with spaces" / "sub").mkdir(parents=True)
+    ext_file = sibling / "dir with spaces" / "sub" / "sample meta.csv"
+    ext_file.write_text("a,b\n1,2\n")
+    in_root = root / "inside.csv"
+    in_root.write_text("x\n")
+
+    monkeypatch.setattr(record, "ROOT", root)
+    monkeypatch.setattr(record, "RECORDS", root / "records")
+    monkeypatch.setattr(record, "INDEX", root / "records" / "runs.csv")
+
+    fp = record.input_fingerprints(["python", "train.py", "--meta", str(ext_file), "--local", str(in_root)])
+    # Sibling-prefix external file MUST be fingerprinted; file inside ROOT MUST be excluded
+    assert str(ext_file) in fp and fp[str(ext_file)]["sha256"] == record.sha256(ext_file)
+    assert str(in_root) not in fp
+
+    # Nested duplicate basenames serialize POSIX forward slashes and deduplicate cleanly
+    out = sibling / "nested_out"
+    (out / "a").mkdir(parents=True)
+    (out / "b").mkdir(parents=True)
+    (out / "a" / "res.json").write_text('{"k": 1}')
+    (out / "b" / "res.json").write_text('{"k": 2}')
+    meta = {"name": "n", "started_utc": "t", "env": {"commit": "c", "gpus": []}}
+    r1, d1 = record.new_run_dir("nested")
+    record.finish(r1, d1, dict(meta), [str(out)], 5.0)
+    rows1 = _rows(d1)
+    assert all("\\" not in r["stored_as"] for r in rows1)
+    assert {r["stored_as"] for r in rows1} == {"files/nested_out/a/res.json", "files/nested_out/b/res.json"}
+
+    # Unsafe stored_as traversal is rejected
+    import pytest
+    with pytest.raises(ValueError):
+        record._normalise_rel_posix("../escape.json")
+    with pytest.raises(ValueError):
+        record._normalise_rel_posix("/abs/path.json")
