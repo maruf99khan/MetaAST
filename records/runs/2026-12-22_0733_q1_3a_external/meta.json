@@ -1,0 +1,64 @@
+{
+  "name": "q1_3a_external",
+  "run_id": "2026-12-22_0733_q1_3a_external",
+  "note": "",
+  "command": "/usr/bin/python3 scripts/eval_q1_3a.py external --cnn_glob /kaggle/input/datasets/maruf99khan/metaast-planb-weights/weights_cnn/cnn_mfcc_f*_s0.pt --ast_glob /kaggle/input/datasets/maruf99khan/metaast-planb-weights/weights_ast/ast_f*_s0.pt --v1_meta /tmp/data/sample_meta.csv --v1_wav_dir /tmp/wav16k --efficientat_repo /tmp/EfficientAT --esc50_dir /tmp/esc50 --bs 64 --out /tmp/q1_3a_external --us8k_dir /kaggle/input/datasets/chrisfilo/urbansound8k",
+  "started_utc": "2026-12-22T07:33:23+00:00",
+  "env": {
+    "commit": "1ac307f",
+    "branch": "paper/plan-b-confirmatory",
+    "dirty_files": [],
+    "python": "3.13.16",
+    "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "kaggle": true,
+    "torch": "2.11.0+cu130",
+    "cuda": true,
+    "gpus": [
+      "Tesla T4",
+      "Tesla T4"
+    ],
+    "packages": {
+      "numpy": "2.1.3",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.6.1",
+      "librosa": "0.11.0",
+      "torchaudio": "2.11.0+cu130",
+      "transformers": "5.20.2",
+      "scipy": "1.16.3"
+    },
+    "kaggle_inputs": [
+      "datasets/chrisfilo/urbansound8k",
+      "datasets/gray8ed/audio-dataset-of-low-flying-aircraft-aerosonicdb",
+      "datasets/maruf99khan/aerosonicdb-3k-postv1",
+      "datasets/maruf99khan/metaast-planb-weights"
+    ]
+  },
+  "inputs": {
+    "/usr/bin/python3": {
+      "sha256": "a35753ccb97941cce1467786cce892e608141f09d717188a3235d4f51a754446",
+      "bytes": 6532024
+    },
+    "/tmp/data/sample_meta.csv": {
+      "sha256": "4dced5bcd953bc97a39cf54d2b585a7875ef7d9c43f3660951560869b009090c",
+      "bytes": 307055
+    },
+    "/tmp/wav16k": {
+      "n_files": 1896
+    },
+    "/tmp/EfficientAT": {
+      "n_files": 80
+    },
+    "/kaggle/input/datasets/chrisfilo/urbansound8k": {
+      "n_files": 8733
+    }
+  },
+  "exit_code": 1,
+  "minutes": 19.98,
+  "ended_utc": "2026-12-22T07:53:25+00:00",
+  "collected": {
+    "github": 0,
+    "already_kept": 0,
+    "kaggle_output_only": 0
+  }
+}
