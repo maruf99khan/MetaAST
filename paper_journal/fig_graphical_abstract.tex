@@ -1,0 +1,79 @@
+% Standalone pure-vector TikZ Graphical Abstract for Applied Acoustics (Elsevier).
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+\definecolor{navy}{HTML}{1F3A5F}
+\definecolor{astblue}{HTML}{3A6EA5}
+\definecolor{ctxteal}{HTML}{2A9D8F}
+\definecolor{auxorange}{HTML}{D9822B}
+\definecolor{inkgray}{HTML}{5F6B7A}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  >=Stealth,
+  card/.style={draw=navy!60, rounded corners=4pt, line width=0.8pt, fill=white, align=center, inner sep=6pt},
+  good/.style={card, draw=ctxteal!90!black, fill=ctxteal!10},
+  warn/.style={card, draw=astblue!90!black, fill=astblue!10},
+  bad/.style={card, draw=auxorange!90!black, fill=auxorange!12},
+  hdr/.style={font=\sffamily\normalsize\bfseries, text=navy},
+  arr/.style={->, line width=1.1pt, draw=navy},
+]
+% Title banner
+\fill[navy] (0, 5.25) rectangle (16.5, 6.05);
+\node[text=white, font=\sffamily\normalsize\bfseries] at (8.25, 5.65)
+  {Beyond Average Precision: Calibration, Background Sensitivity & Prior-Adaptation Limits};
+
+% Column 1: Shift challenge
+\node[card, fill=astblue!5, text width=4.2cm, minimum height=3.85cm] (col1) at (2.35, 2.95) {
+  {\bfseries\color{navy}1. Hidden Deployment Gaps}\\[4pt]
+  \footnotesize
+  $\bullet$ Curated clips saturate (98--99\% AP)\\
+  $\bullet$ Duration confound: 98.4\% AUC alone\\[3pt]
+  $\bullet$ 4,320 full-grid v1 windows\\
+  $\bullet$ 7,573 post-v1 3K clips (56 dates):\\
+  49 \texttt{mic 1} vs.\ 7 \texttt{mic 2} dates (0 shared)\\[3pt]
+  $\bullet$ Global ESC-50 \& UrbanSound8K
+};
+
+% Column 2: Three regimes
+\node[good, text width=5.1cm, minimum height=1.12cm] (r1) at (8.25, 4.30) {
+  {\bfseries\color{ctxteal!85!black}Frozen PaSST \& Matched LP-FT + Mic-Tilt}\\
+  \footnotesize PaSST \texttt{mic 2} ECE \textbf{5.42\%} (var 13.2\%); LP-FT+Tilt \textbf{4.77\%}
+};
+\node[warn, text width=5.1cm, minimum height=1.12cm] (r2) at (8.25, 2.95) {
+  {\bfseries\color{astblue!90!black}Single-Mic Fine-Tuned AST (86M)}\\
+  \footnotesize \textbf{99.82\%} \texttt{mic 2} AP, yet \textbf{13.06\%} ECE (114.7\% bg-driven)
+};
+\node[bad, text width=5.1cm, minimum height=1.12cm] (r3) at (8.25, 1.60) {
+  {\bfseries\color{auxorange!90!black}Scratch CNN \& Prior-Shift Limits}\\
+  \footnotesize CNN \textbf{29.21\%} ECE, 14/30 HMM sat.; EM fails under bg shift
+};
+
+% Column 3: Operational impact
+\node[good, text width=4.3cm, minimum height=3.85cm] (col3) at (14.15, 2.95) {
+  {\bfseries\color{ctxteal!85!black}3. Operational Tradeoffs}\\[4pt]
+  \footnotesize
+  \textbf{Controlled Shifts:}\\
+  Pure prevalence: BBSE \textbf{0.26\,pp} vs.\ EM 3.16\,pp\\
+  Mic-tilt aug cuts $-6$\,dB/oct FPR \textbf{24.6$\times$}\\[4pt]
+  \textbf{Full-Grid Monitoring:}\\
+  \texttt{median-5}: \textbf{0.95--2.96} FP win/scored h\\
+  (0 saturations, causal-friendly)\\[4pt]
+  \textbf{Edge Speed (5M EffAT):}\\
+  \textbf{19.5\,MB}, \textbf{32.9\,ms}/5-s on 1 CPU (\textbf{152$\times$} RT)
+};
+
+\draw[arr] (col1.east) -- (r2.west);
+\draw[arr] (col1.east) |- (r1.west);
+\draw[arr] (col1.east) |- (r3.west);
+\draw[arr] (r1.east) -- (col3.west |- r1.east);
+\draw[arr] (r2.east) -- (col3.west);
+
+% Footer strip
+\node[font=\sffamily\scriptsize, text=inkgray] at (8.25, 0.45)
+  {Lossless float64 matched-unit audit $\cdot$ 4,320 full-grid v1 windows + 7,573 post-v1 3K clips + global Freesound benchmarks};
+\end{tikzpicture}
+\end{document}

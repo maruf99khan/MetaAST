@@ -1,0 +1,396 @@
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\definecolor{navy}{HTML}{1F3A5F}
+\definecolor{astblue}{HTML}{3A6EA5}
+\definecolor{ctxteal}{HTML}{2A9D8F}
+\definecolor{auxorange}{HTML}{D9822B}
+\definecolor{inkgray}{HTML}{5F6B7A}
+
+\newcommand{\pp}{\,pp}
+\newcommand{\repo}{\url{https://github.com/maruf99khan/MetaAST}}
+
+\journal{Applied Acoustics}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Beyond Average Precision: Calibration, Background Sensitivity, Model Instability, and the Limits of Prior Adaptation in Acoustic Aircraft Monitoring}
+
+\author[iiuc]{Maruf Khan\corref{cor1}}
+\ead{c231226@ugrad.iiuc.ac.bd}
+\cortext[cor1]{Corresponding author.}
+\affiliation[iiuc]{organization={Department of Computer Science and Engineering, International Islamic University Chittagong},
+  city={Chattogram},
+  country={Bangladesh}}
+
+\begin{abstract}
+Automated aircraft noise monitoring relies on detectors trained on curated clips, yet clip-level average precision (AP) saturates at 98--99\% across both from-scratch convolutional networks and pretrained audio transformers. We show that high AP masks four operational reliability failures: probability calibration drift, background-driven false positives, inter-fit fold instability, and prior-adaptation breakdown. Using session-grouped cross-validation on AeroSonicDB~v1.1.2 (1,895 clips), a full-grid infer-first evaluation across all 4,320 nominal 5-s windows of six one-hour continuous urban soundscapes (3,801 scored after masking 519 transition segments), and a lossless float64 evaluation on 7,573 strictly post-v1 AeroSonicDB~3K clips (56 distinct dates across six calendar months, 2023-11-14 to 2024-04-21, with zero shared dates between \texttt{mic 1} and \texttt{mic 2}), we benchmark fine-tuned Audio Spectrogram Transformer (AST), frozen AST, PaSST, and 5M-parameter EfficientAT probes, and from-scratch 16/22.05\,kHz MFCC-CNNs. On AeroSonicDB~3K \texttt{mic 2}, fine-tuned AST keeps 99.82\% Clip AP yet suffers 13.06 $\pm$ 7.68\% Clip ECE and 10.08\% Clip FPR@0.5 (range 0.38--23.07\% across folds), with 26.5\% of mean Brier error arising from inter-fit variance and 114.7\% of the standardized \texttt{mic 2}--\texttt{mic 1} Brier gap driven by background false positives. Disjoint source-only temperature and Platt scaling worsen \texttt{mic 2} Clip ECE on every pretrained system (AST: 13.06\%$\to$16.47\%/24.15\%). Under natural \texttt{mic 2} shift, expectation--maximisation (EM) produces higher window-share error than simple threshold counting on all five model families (AST: 11.81 vs.\ 5.69\pp), whereas controlled experiments show Black-Box Shift Estimation (BBSE) reaches 0.26\pp\ error under pure prevalence shift before degrading under background shift. In exploratory matched interventions, linear-probe warm-start plus lower head learning rate (\texttt{ft\_ast\_plain}) accounts for most calibration recovery (Clip ECE 5.59\%, Window ECE 3.70\%), while physics-motivated mic-tilt EQ augmentation (\texttt{ft\_ast\_mictilt}) further reduces \texttt{mic 2} Clip ECE to 4.77\% (Window ECE 2.81\%) and cuts $-6$\,dB/octave spectral-tilt FPR 24.6$\times$ (37.16\%$\to$1.51\%). On full-grid continuous streams, causal-friendly \texttt{median-5} smoothing delivers 0.95--2.96 false-positive windows per scored hour with zero HMM saturations, while frozen 5M EfficientAT runs in 32.9\,ms per 5-s window on a single CPU thread. All code, verification scripts, and run records are released at \repo.
+\end{abstract}
+
+\begin{highlights}
+\item Curated clip AP (98--99\%) hides severe calibration drift and background FPs.
+\item AST Mic 2 Clip ECE hits 13.06\%, 114.7\% driven by background false positives.
+\item Disjoint source Temp/Platt scaling and EM fail under background shift.
+\item Matched LP-FT + mic-tilt cuts $-6$\,dB/oct FPR 24.6$\times$ and Mic 2 ECE to 4.77\%.
+\item Full-grid 4,320-win v1 \texttt{median-5} cuts FP/h to 0.95--2.96; 5M EffAT is 32.9\,ms.
+\end{highlights}
+
+\begin{keyword}
+Aircraft noise monitoring \sep Probability calibration \sep Label shift adaptation \sep Background sensitivity \sep Audio Spectrogram Transformer \sep EfficientAT
+\end{keyword}
+
+\end{frontmatter}
+
+% =====================================================================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Continuous acoustic monitoring around airports must separate aircraft flyovers from road traffic, wind, wildlife, and urban background noise without site-specific target labels \citep{asensio2010aircraft,heller2018cnn,nakayama2025aircraft}. Both error directions distort community noise exposure metrics: missed flyovers undercount aviation noise, while false-positive background windows inflate event counts. Yet standard benchmarks evaluate detectors on curated short clips using rank-based metrics such as Average Precision (AP), where both from-scratch convolutional neural networks (CNNs) and AudioSet-pretrained transformers saturate near 98--99\% \citep{downward2023aerosonicdb}.
+
+Recent work has explored unsupervised clustering for continuous aircraft event identification \citep{boonchoo2026unsupervised}, autonomous IoT noise-guard stations \citep{isherwood2026autonomous}, and ecological threshold calibration \citep{gebhard2026coarsesoundnet}. However, an operational reliability gap remains poorly quantified: when a detector with near-perfect AP is deployed onto continuous streams or new recording conditions without target labels, \emph{do its predicted probabilities remain calibrated, stable across training folds, and amenable to unsupervised prior-shift adaptation?}
+
+Fig.~\ref{fig:teaser} previews our findings. Rather than proposing a new architecture, we conduct a rigorous reliability audit across five model families, controlled acoustic and duration ablations, prior-shift vs.\ background-shift experiments, and a full-grid continuous monitoring benchmark. Specifically, we address four research questions:
+\begin{enumerate}
+  \item \textbf{Reliability, background sensitivity, and fold instability (RQ1):} On continuous soundscapes and 7,573 strictly post-v1 AeroSonicDB~3K clips \citep{aerosonicdb2024zenodo3k}, what separates detectors when clip AP is saturated---and how much of the shift-induced error comes from background false positives versus missed aircraft or inter-fit fold variance?
+  \item \textbf{Acoustic mechanism, duration confounds, and matched intervention (RQ2):} Can controlled spectral-tilt, gain, and equal-duration 5-s crop experiments separate genuine spectral sensitivity from clip-duration confounds, and how much calibration recovery comes from linear-probe warm-start (LP-FT) versus physics-motivated microphone-tilt EQ augmentation?
+  \item \textbf{Limits of unsupervised prior adaptation (RQ3):} Under natural recording-condition shift (\texttt{mic 2}) versus controlled pure label shift, when do expectation--maximisation \citep[EM;][]{saerens2002adjusting} and Black-Box Shift Estimation \citep[BBSE;][]{lipton2018bbse} succeed or fail?
+  \item \textbf{Full-grid continuous monitoring, edge latency, and metadata boundary (RQ4):} Under an infer-first, mask-last evaluation of all 4,320 nominal 5-s windows in AeroSonicDB~v1.1.2, what are the operational false-positive, FNR, saturation, and asymmetric-cost tradeoffs of causal vs.\ offline smoothing---and what are the edge CPU latency and leakage-safe metadata bounds?
+\end{enumerate}
+
+\input{fig_teaser}
+
+% =====================================================================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Acoustic aircraft noise monitoring.} Operational airport terminals moved from level-and-duration rules \citep{asensio2010aircraft} to supervised CNNs on one-third-octave spectra \citep{heller2018cnn}, ADS-B event attribution \citep{giladi2020adsb}, and road-traffic contamination filters near Narita \citep{nakayama2025aircraft}. Recently, \citet{boonchoo2026unsupervised} proposed unsupervised clustering for continuous aircraft noise monitoring in \textit{Applied Acoustics}, reflecting practical interest in label-free operation. On public ADS-B-aligned audio, AeroSonicDB~v1.1.2 \citep{downward2023aerosonicdb} and AeroSonicDB~3K \citep{aerosonicdb2024zenodo3k} enabled reproducible benchmarking, while \citet{isherwood2026autonomous} and \citet{isherwood2026temporal} studied autonomous Sussex IoT stations and multitask aircraft/altitude prediction using PANNs and BEATs (showing altitude estimation requires 60--120\,s windows). We complement these studies by isolating probability calibration, inter-fit instability, and prior-adaptation breakdown on public data.
+
+\paragraph{Pretrained audio representations.} AudioSet-pretrained models---AST \citep{gong2021ast}, PaSST \citep{koutini2022passt}, PANNs \citep{kong2020panns}, and distilled EfficientAT CNNs \citep{schmid2023efficientat}---deliver strong frozen embeddings across audio tasks \citep{turian2022hear}. However, pretraining is not automatically superior on small aerial datasets: on a 4,500-second UAV benchmark, a domain-trained CNN beat fine-tuned transformers by 1--2 points \citep{berg2025uav}. Comparing frozen linear probes against fine-tuned models across 86M transformers and a 5M CNN separates representation quality from fine-tuning calibration drift.
+
+\paragraph{Calibration, label shift, and test-time adaptation.} Deep classifiers routinely lose calibration under distribution shift \citep{guo2017calibration,ovadia2019trust}. While group feature calibration aids sound event localization \citep{ren2025gfc}, operational thresholding requires calibrated output probabilities. \citet{gebhard2026coarsesoundnet} showed post-hoc threshold calibration improves passive acoustic monitoring using labelled target data. Without target labels, EM \citep{saerens2002adjusting} and BBSE \citep{lipton2018bbse} adjust operating points under pure label shift, provided base posteriors are well calibrated and class-conditionals $P(x\mid y)$ remain invariant \citep{alexandari2020maximum,garg2020unified,esuli2021sld}. By contrast, online test-time weight adaptation \citep{wang2021tent,liang2024ttasurvey} often fails on bioacoustic soundscapes \citep{boudiaf2023sfda} and degrades under label shift \citep{zhao2023pitfalls}. We therefore evaluate zero-weight-update adaptation and expose exactly where background covariate shift breaks both EM and BBSE.
+
+\paragraph{Metadata conditioning and leakage.} Contextual metadata helps when it provides genuine priors \citep{schluter2018bird,kontogiannis2026metadata}, but adds little when audio saturates \citep{cartwright2020sonycust,wang2020multimodal,wu2022greedy}, and creates shortcuts when tied to collection artefacts \citep{kaufman2012leakage,geirhos2020shortcut,kapoor2023leakage}. We enforce a pre-training leakage gate separating ADS-B target attributes \citep{caruana1997multitask,vapnik2009lupi} from environmental context via FiLM \citep{perez2018film} and gated cross-attention \citep{alayrac2022flamingo}.
+
+% =====================================================================================================================
+\section{Methodology}
+\label{sec:method}
+
+\input{fig_method}
+
+\subsection{Datasets, Date-Confounding Audit, and Statistical Protocol}
+\label{sec:datasets}
+
+\paragraph{AeroSonicDB~v1.1.2 (training and continuous benchmark).} Verified byte-for-byte against Zenodo record~10215080 \citep{aerosonicdb2023zenodo}: 1,895 clips across 29 sessions (Dec~2022--May~2023; 1,479 CV clips in 5 session-grouped folds, 416 held-out source clips after 2023-05-02), plus six one-hour continuous urban soundscapes (recording~5's first 30\,min are off-site road traffic). Unlike prior clip-filtered scoring, our continuous benchmark runs \emph{full-grid infer-first, mask-last}: models score all \textbf{4,320 nominal 5-s windows} blindly (including temporal smoothing across transitions) before masking the 519 ``ignore'' transition windows, leaving \textbf{3,801 scored windows} (20.0\% aircraft).
+
+\paragraph{AeroSonicDB~3K post-v1 (external evaluation and confounding structure).} From AeroSonicDB~3K v2.0 \citep[Zenodo record~12775560;][]{aerosonicdb2024zenodo3k}, filtering strictly to \texttt{date > 2023-05-23} yields \textbf{7,573 unseen 16\,kHz clips} (0 duplicates, 5,140 background, 2,433 aircraft). Crucially, our data audit reveals a strict calendar confound: the 7,573 clips span \textbf{56 distinct dates from 2023-11-14 to 2024-04-21} (six calendar months), partitioned into \textbf{49 \texttt{mic 1} dates} (6,032 clips) and \textbf{7 \texttt{mic 2} dates} (1,541 clips on 2024-04-12--17 and 2024-04-21), with \textbf{zero shared dates} between \texttt{mic 1} and \texttt{mic 2} (April 2024 \texttt{mic 1} dates are only 2024-04-01 and 2024-04-02). We also evaluate \textbf{143 clips from unseen sites} (\texttt{loc 3, 4, 5}). Because microphone hardware and recording dates/conditions are completely confounded, we never attribute \texttt{mic 2} differences causally to hardware circuitry; instead, we report recording-condition / microphone-group divergence and test acoustic sensitivity causally via controlled DSP perturbations (Section~\ref{sec:m09_method}). Furthermore, because 3K analyses below are informed by observed 3K drift patterns, they are explicitly exploratory on 3K.
+
+\paragraph{Leakage verification and statistics.} Main v1.1.2 comparisons use 5 folds $\times$ 3 seeds (15 runs) with corrected repeated-CV $t$-tests \citep{nadeau2003inference,bouckaert2004evaluating}, Holm adjustment, and 1-min paired block bootstrap \citep{kunsch1989jackknife}. A 1,000-permutation label-shuffle check on fold-1 frozen AST-512 embeddings confirms zero pipeline leakage (real ROC-AUC $0.9401$ vs.\ permutation mean $0.4946 \pm 0.1985$, $p=0.001$).
+
+\subsection{Detectors, Calibration, and Matched Exploratory Intervention}
+Detection operates on fixed 5-s windows with class-balanced BCE loss ($\pi_s=0.5$). Clip evaluation slides 5-s windows (2.5-s hop) and averages logits/probabilities in lossless \texttt{float64}. We benchmark five primary systems:
+\begin{enumerate}
+  \item \textbf{Fine-tuned AST (86M):} \texttt{MIT/ast-finetuned-audioset-10-10-0.4593} (16\,kHz, 512 log-mel frames) with linear head, SpecAugment \citep{park2017specaugment}, AdamW \citep{loshchilov2019adamw} ($10^{-5}$ backbone, $10^{-3}$ head), max 25 epochs, early stopping on validation clip AP.
+  \item \textbf{Frozen probes (AST-512, PaSST, EfficientAT):} Pooled embeddings from frozen AST (16\,kHz), PaSST \citep[86.2M, 32\,kHz;][]{koutini2022passt}, and EfficientAT \texttt{mn10\_as} \citep[4.88M, 32\,kHz;][]{schmid2023efficientat} with $L_2$-regularised logistic regression per fold. Zero-shot AudioSet heads (max sigmoid over six aircraft classes) are evaluated separately without EM.
+  \item \textbf{From-scratch MFCC-CNN (40k):} PyTorch port of the dataset's 3-block CNN (13 MFCCs at 22.05\,kHz, \texttt{cnn\_ckpt}) plus a resampling-free 16\,kHz matched control (\texttt{cnn\_16k\_fair}, 5-s crop framing, \texttt{last\_epoch} diagnostic).
+\end{enumerate}
+
+\paragraph{Disjoint source calibration and matched LP-FT + mic-tilt intervention.} To test post-hoc calibration without data leakage, we fit Temperature scaling and Platt scaling strictly on each fold's held-out source split (\texttt{te\_df}, balanced to $\pi_s=0.5$) and apply them unchanged to 3K. To separate fine-tuning recipe effects from spectral augmentation, we run a strictly matched exploratory pair on AST (seed~0, 5 folds, fixed 18 epochs, 2 linear-probe warm-up epochs \texttt{lp\_ep=2}, head LR$\times 0.2$, isolated crop/augmentation RNGs): \textbf{\texttt{ft\_ast\_plain}} (SpecAugment only) versus \textbf{\texttt{ft\_ast\_mictilt}} (adding $\pm 6$\,dB/octave spectral tilt and random 2nd-order Butterworth 80--300\,Hz HPF / 4--7.5\,kHz LPF). We evaluate pre-registered criterion Q6 ($\ge 2.0$\pp\ \texttt{mic 2} Window ECE reduction at $\le 0.5$\pp\ v1 AP cost) separately against historical seed-0 AST and against matched \texttt{ft\_ast\_plain}.
+
+\subsection{Matched-Unit Reliability, Brier Decompositions, and Controlled Protocols}
+\label{sec:m09_method}
+
+\paragraph{Matched-unit scoring and strictly separate decompositions.} We report Clip AP, Clip Brier, Clip NLL, Clip ECE (tie-grouped permutation-invariant equal-mass 15 bins, with 10/20-bin sensitivity), Clip FPR@0.5 (plus fold min--max), and Window ECE. Two Brier decompositions are computed and kept \emph{strictly separate} (never summed):
+\begin{enumerate}
+  \item \textbf{Standardized Brier class decomposition:} Standardizing both \texttt{mic 1} and \texttt{mic 2} to a fixed 32\% aircraft reference share ($\bar{p}_y = 0.32$), the \texttt{mic 2} minus \texttt{mic 1} Brier gap decomposes into a background false-positive contribution $\text{bg\_term} = 0.68\,(\text{MSE}_{\text{neg,2}} - \text{MSE}_{\text{neg,1}})$ and an aircraft contribution $\text{ac\_term} = 0.32\,(\text{MSE}_{\text{pos,2}} - \text{MSE}_{\text{pos,1}})$.
+  \item \textbf{Exact inter-fit Brier variance decomposition:} Across the $K=5$ fold models, $\frac{1}{K}\sum_{k=1}^K \text{Brier}(f_k) = \text{Brier}(\bar{f}) + \frac{1}{K}\sum_{k=1}^K \mathbb{E}[(f_k - \bar{f})^2]$, yielding the exact fraction of mean Brier error caused by fold-to-fold disagreement.
+\end{enumerate}
+
+\paragraph{Controlled acoustic, duration, prior-shift, and monitoring protocols.}
+In \textbf{M09}, we apply 15 deterministic DSP transforms to held-out v1 source clips: sanity controls (\texttt{bypass\_0db}, \texttt{sham\_rfft\_roundtrip}, \texttt{resample\_16\_22\_16}), gain ($\pm 6, -12$\,dB), HPF ($80, 150, 300$\,Hz), LPF ($4, 6$\,kHz), and spectral tilt ($\pm 3, \pm 6$\,dB/oct). We also evaluate equal-duration 5-s center/random crops on 3K and a duration-only 5-fold classifier (since 3K aircraft clips average 43.43\,s vs.\ 20.00\,s for background). In \textbf{M10}, we construct three controlled 3K test regimes at target priors $\pi \in \{5\%, 20\%, 35\%\}$: \emph{prevalence-only} (\texttt{mic 1}), \emph{background-shift} (\texttt{mic 1} aircraft + \texttt{mic 2} background), and \emph{combined} (\texttt{mic 2} full), comparing Classify-and-Count (CC), Mean-$p$, EM, BBSE (tracking infeasible $\hat{\pi} \notin [0,1]$), and Oracle. In \textbf{M11}, full-grid continuous v1 evaluation compares \texttt{raw\_05}, \texttt{EM}, \texttt{median-5} smoothing, \texttt{hmm\_offline} (recording-level EM prior, saturation flagged when stationary mass $>6/7$), and zero-lookahead \texttt{hmm\_causal} (fixed $\pi_s=0.5$ or Leave-One-Recording-Out [LORO] prior transfer), reporting false-positive 5-s windows per scored hour (\textbf{FP win/scored h}, never conflating 5-s windows with physical flyover counts) and asymmetric miss-vs-FP cost curves ($c_{\text{miss}}/c_{\text{FP}} \in [0.25, 10]$).
+
+\paragraph{Blinded 100-clip label audit (M06) and compact metadata control.} Because $\approx$60\% of AeroSonicDB~3K background clips were model-assisted during dataset curation \citep{aerosonicdb2024zenodo3k}, we constructed a stratified 100-clip blinded listening kit (35 \texttt{mic 1} bg, 35 \texttt{mic 2} bg, 15 \texttt{mic 1} ac, 15 \texttt{mic 2} ac across 32 dates; exact Horvitz--Thompson weight sum 7,573.0) with sealed ground-truth separation. Compact metadata variants (Class~A ADS-B targets in M1; Class~C sensor/time/ERA5 context in M2/FiLM/late fusion) follow our pre-training leakage gate (Class~B duration excluded).
+
+% =====================================================================================================================
+\section{Experimental Results}
+\label{sec:results}
+
+\subsection{AeroSonicDB~v1.1.2 Baseline, 16\,kHz CNN Control, and Data Audit}
+\label{sec:rq1}
+
+On AeroSonicDB~v1.1.2 (Table~\ref{tab:rq1}), all trained models saturate on curated test-fold clips (97.53--99.62\% AP). On continuous soundscapes (15 runs each), fine-tuned AST achieves 95.63 $\pm$ 1.14\% environmental AP versus 87.85 $\pm$ 2.90\% for the matched-protocol 22.05\,kHz CNN (+7.78\pp, 15/15 wins, corrected $p=0.0016$, Holm $p=0.028$), while frozen AST-512 (94.96\%), EfficientAT (94.62\%), and PaSST (95.51\%) probes recover nearly all of this gain. Our resampling-free 16\,kHz CNN control (\texttt{cnn\_16k\_fair}, 5 folds seed~0) confirms that CNN collapse is not a resampling artefact: it reaches 85.86 $\pm$ 3.20\% v1 environmental AP (89.87 $\pm$ 1.64\% \texttt{last\_epoch}) with 31.90\% raw ECE and 84.63\% Clip AP on 3K (\texttt{all\_postv1}).
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & Env.\ AP (\%) & Test-fold Clip AP (\%) & Runs \\
+\midrule
+CNN-MFCC, published protocol (22.05\,kHz) & 90.70 $\pm$ 2.35 & -- & 5 \\
+CNN-MFCC, MetaAST protocol (22.05\,kHz) & 87.85 $\pm$ 2.90 & 97.53 $\pm$ 2.12 & 15 \\
+CNN-MFCC, \texttt{cnn\_16k\_fair} (16\,kHz) & 85.86 $\pm$ 3.20 & -- & 5 \\
+\midrule
+AST, frozen probe (512 frames) & 94.96 $\pm$ 0.48 & 99.51 $\pm$ 0.62 & 5 \\
+EfficientAT \texttt{mn10\_as}, frozen probe (5M) & 94.62 $\pm$ 0.82 & 98.56 $\pm$ 1.89 & 5 \\
+PaSST, frozen probe & 95.51 $\pm$ 0.48 & 98.59 $\pm$ 2.45 & 5 \\
+\midrule
+AST, fine-tuned (86M) & \textbf{95.63} $\pm$ 1.14 & \textbf{99.62} $\pm$ 0.50 & 15 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{AeroSonicDB~v1.1.2 continuous vs.\ curated-clip AP (\%).} Mean $\pm$ population SD. Zero-shot AudioSet heads score 67.81--76.20\% env.\ AP.}
+\label{tab:rq1}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.48\textwidth]{figures/per_recording.pdf}
+  \hfill
+  \includegraphics[width=0.48\textwidth]{figures/data_eff.pdf}
+  \caption{\textbf{v1.1.2 soundscape breakdown and data efficiency.} Left: per-recording AP (recording~5 includes 30\,min off-site traffic). Right: environmental AP vs.\ training-clip fraction.}
+  \label{fig:dataeff}
+\end{figure}
+
+\subsection{RQ1: Matched-Unit Calibration, Background Sensitivity, and Inter-Fit Instability}
+\label{sec:m08}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lllccccccc@{}}
+\toprule
+System & Cal. & Slice & Clip AP (\%) & Brier & Clip ECE (\%) & Ens.\ ECE (\%) & Var.\ Share & FPR@0.5 (min--max) & Win EM / CC $|\text{err}|$ \\
+\midrule
+\multirow{4}{*}{AST (hist.\ s0)} & \texttt{raw} & \texttt{mic 1} & 99.66 $\pm$ 0.07 & 0.0184 & 4.07 $\pm$ 1.18 & 4.44 & 26.9\% & 1.67 (0.34--3.19) & 3.69 / 3.08 \\
+ & \texttt{raw} & \texttt{mic 2} & 99.82 $\pm$ 0.10 & 0.0559 & 13.06 $\pm$ 7.68 & 12.95 & 26.5\% & 10.08 (0.38--23.07) & 11.81 / 5.69 \\
+ & \texttt{temp} & \texttt{mic 2} & 99.84 $\pm$ 0.10 & 0.0641 & 16.47 $\pm$ 8.04 & 16.25 & 22.3\% & 10.02 (0.28--23.07) & 16.76 / 5.69 \\
+ & \texttt{platt} & \texttt{mic 2} & 99.79 $\pm$ 0.07 & 0.1395 & 24.15 $\pm$ 15.17 & 24.14 & 25.7\% & 31.09 (6.87--96.61) & 24.90 / 14.12 \\
+\midrule
+\multirow{2}{*}{CNN-22k} & \texttt{raw} & \texttt{mic 1} & 82.56 $\pm$ 6.91 & 0.1948 & 26.59 $\pm$ 5.00 & 30.62 & 6.0\% & 39.29 (5.79--78.27) & 39.99 / 18.83 \\
+ & \texttt{raw} & \texttt{mic 2} & 88.09 $\pm$ 9.28 & 0.1855 & 29.21 $\pm$ 8.85 & 31.47 & 10.2\% & 16.76 (0.19--56.59) & 41.95 / 18.14 \\
+\midrule
+\multirow{2}{*}{\texttt{probe\_ast}} & \texttt{raw} & \texttt{mic 1} & 99.39 $\pm$ 0.30 & 0.0284 & 6.94 $\pm$ 1.36 & 7.15 & 15.3\% & 3.33 (0.83--10.00) & 2.78 / 2.93 \\
+ & \texttt{raw} & \texttt{mic 2} & 99.19 $\pm$ 0.62 & 0.0502 & 11.03 $\pm$ 4.88 & 10.60 & 26.2\% & 7.72 (0.56--18.74) & 9.01 / 5.71 \\
+\midrule
+\multirow{2}{*}{\texttt{probe\_effat}} & \texttt{raw} & \texttt{mic 1} & 98.41 $\pm$ 1.79 & 0.0358 & 6.59 $\pm$ 1.66 & 6.82 & 15.1\% & 4.91 (1.52--8.83) & 2.59 / 2.01 \\
+ & \texttt{raw} & \texttt{mic 2} & 98.78 $\pm$ 0.82 & 0.0357 & 6.85 $\pm$ 3.83 & 7.14 & 21.3\% & 4.99 (1.41--10.73) & 5.15 / 3.33 \\
+\midrule
+\multirow{3}{*}{\texttt{probe\_passt}} & \texttt{raw} & \texttt{mic 1} & 99.54 $\pm$ 0.11 & 0.0212 & 5.27 $\pm$ 0.89 & 5.55 & 12.0\% & 2.09 (0.81--3.70) & 1.99 / 2.14 \\
+ & \texttt{raw} & \texttt{mic 2} & 99.66 $\pm$ 0.08 & 0.0251 & 5.42 $\pm$ 1.99 & 5.49 & 13.2\% & 3.33 (0.66--6.78) & 2.97 / 2.19 \\
+ & \texttt{temp} & \texttt{mic 2} & 99.66 $\pm$ 0.14 & 0.0439 & 9.77 $\pm$ 11.78 & 9.75 & 39.4\% & 3.35 (0.66--6.78) & 10.49 / 2.19 \\
+\midrule
+\multirow{2}{*}{\texttt{ft\_ast\_plain}} & \texttt{raw} & \texttt{mic 1} & 99.74 $\pm$ 0.03 & 0.0136 & 2.54 $\pm$ 0.86 & 2.79 & 26.3\% & 1.26 (0.12--3.19) & 2.80 / 2.61 \\
+ & \texttt{raw} & \texttt{mic 2} & 99.76 $\pm$ 0.12 & 0.0244 & 5.59 $\pm$ 2.94 & 5.43 & 28.9\% & 3.41 (0.19--9.51) & 3.84 / 2.91 \\
+\midrule
+\multirow{3}{*}{\texttt{ft\_ast\_mictilt}} & \texttt{raw} & \texttt{mic 1} & 99.74 $\pm$ 0.04 & 0.0124 & \textbf{2.81} $\pm$ 1.00 & 2.94 & 17.1\% & \textbf{0.54} (0.07--0.88) & 3.69 / 3.64 \\
+ & \texttt{raw} & \texttt{mic 2} & \textbf{99.83} $\pm$ 0.09 & \textbf{0.0189} & \textbf{4.77} $\pm$ 2.19 & \textbf{4.76} & 22.1\% & \textbf{2.67} (0.47--4.80) & 3.07 / 1.98 \\
+ & \texttt{temp} & \texttt{mic 2} & 99.92 $\pm$ 0.03 & 0.0306 & 10.96 $\pm$ 4.76 & 10.89 & 16.6\% & 2.75 (0.47--5.37) & 8.23 / 1.98 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{M08: Lossless \texttt{float64} matched-unit reliability on AeroSonicDB~3K} (\texttt{mic 1}: $n=6{,}032$; \texttt{mic 2}: $n=1{,}541$). Clip ECE uses 15 tie-grouped equal-mass bins. Var.\ Share is exact inter-fit Brier variance / mean Brier. Disjoint source-fold Temp and Platt scaling worsen \texttt{mic 2} calibration on every pretrained detector.}
+\label{tab:m08}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_m08_reliability_mic1_mic2.pdf}
+  \caption{\textbf{Matched-unit reliability, instability, and disjoint calibrator failure on AeroSonicDB~3K.} (a) \texttt{mic 1} vs.\ \texttt{mic 2} Clip ECE (15 equal-mass bins). (b) Inter-fit fold variance share and \texttt{mic 2} FPR@0.5 instability. (c) Disjoint source-fold Temperature and Platt scaling consistently degrade \texttt{mic 2} Clip ECE across pretrained families.}
+  \label{fig:m08}
+\end{figure}
+
+Table~\ref{tab:m08} and Fig.~\ref{fig:m08} expose the core reliability failure hidden by Clip AP. On \texttt{mic 2}, historical fine-tuned AST maintains 99.82\% Clip AP, yet Clip ECE triples from 4.07\% (\texttt{mic 1}) to \textbf{13.06 $\pm$ 7.68\%} (Window ECE 8.06\%), and Clip FPR@0.5 rises to 10.08\% with extreme fold-to-fold instability (0.38\% to 23.07\% across the five folds). Leave-one-date-out sensitivity across all seven \texttt{mic 2} dates yields a tight 5-fit ensemble Clip ECE range of \textbf{[12.46\%, 13.47\%]}, proving this drift is not driven by any single outlier date. On unseen locations \texttt{3--5} ($n=143$), CNN-22k drops to 62.76\% Clip AP (20.76\% Clip ECE), whereas pretrained models hold 97.34--98.73\% Clip AP (8.60--12.62\% Clip ECE).
+
+Two strictly separate decompositions explain \emph{why} calibration breaks:
+\begin{enumerate}
+  \item \textbf{Background-driven Brier gap:} At the standardized 32\% aircraft share on 5-fit ensembles, historical AST's \texttt{mic 2}--\texttt{mic 1} Brier gap ($+0.02725$) decomposes into $\text{bg\_term} = +0.03127$ and $\text{ac\_term} = -0.00402$ ($\text{bg\_fraction} = \mathbf{114.7\%}$): the degradation is driven entirely by elevated false-positive probabilities on \texttt{mic 2} background clips.
+  \item \textbf{Inter-fit variance:} Across folds, 26.5\% of historical AST's \texttt{mic 2} mean Brier error comes from inter-fit disagreement between identically trained fold models, compared to only \textbf{13.2\%} for frozen PaSST (Clip ECE 5.42 $\pm$ 1.99\%).
+\end{enumerate}
+Crucially, disjoint held-out source-fold Temperature and Platt scaling \emph{worsen} \texttt{mic 2} Clip ECE on every pretrained system (e.g., AST: 13.06\%$\to$16.47\% Temp, 24.15\% Platt; PaSST: 5.42\%$\to$9.77\% Temp, 11.66\% Platt) because source temperature fitting sharpens or shifts logits to match \texttt{mic 1} source confidence, amplifying background overconfidence under \texttt{mic 2} shift.
+
+\subsection{RQ2: Controlled Acoustic Perturbations, Duration Confound, and Descriptive PSD}
+\label{sec:m09}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_m09_perturbations.pdf}
+  \caption{\textbf{Controlled DSP perturbations on held-out v1.1.2 clips (M09).} \texttt{ft\_ast\_mictilt} suppresses the $-6$\,dB/oct spectral-tilt FPR explosion 24.6$\times$ (37.16\%$\to$1.51\%) and cuts $+6$\,dB/oct ECE nearly in half (30.41\%$\to$16.22\%), while pure $-12$\,dB gain attenuation remains unmitigated in both arms.}
+  \label{fig:m09}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/psd_mic1_vs_mic2.pdf}
+  \caption{\textbf{Descriptive DC-removed audible-band PSD (60--7500\,Hz) across AeroSonicDB~3K.} Because \texttt{mic 1} and \texttt{mic 2} share zero recording dates, these spectra describe recording-group differences (500--2000\,Hz band-share ratio $-2.90$\,dB bg, $-1.05$\,dB ac) without attributing causality to microphone hardware.}
+  \label{fig:psd}
+\end{figure}
+
+Table~\ref{tab:m09} and Fig.~\ref{fig:m09} isolate acoustic sensitivity causally. Exact DSP sanity controls pass (\texttt{bypass\_0db} and \texttt{sham\_rfft\_roundtrip} both give $\text{Mean } |\Delta p| = 0.00000$; \texttt{resample\_16\_22\_16} gives $0.00236$--$0.00315$). Under $-6$\,dB/octave spectral tilt, \texttt{ft\_ast\_plain}'s FPR@0.5 explodes from 0.88\% to \textbf{37.16\%} (AP 99.63\%$\to$99.16\%), whereas \texttt{ft\_ast\_mictilt} cuts FPR@0.5 \textbf{24.6$\times$} to \textbf{1.51\%}; under $+6$\,dB/oct tilt, ECE drops from 30.41\% to 16.22\%. By contrast, pure $-12$\,dB amplitude attenuation (\texttt{gain\_m12db}) roughly doubles ECE in both arms (7.68\%$\to$16.67\% plain, 10.90\%$\to$21.57\% mictilt), showing spectral-tilt augmentation does not confer level invariance.
+
+On AeroSonicDB~3K, a duration-only classifier (mean clip length 20.00\,s background vs.\ 43.43\,s aircraft) achieves \textbf{98.38\% 5-fold CV ROC-AUC} (98.21\% AP, and 99.90\% AUC when trained on \texttt{mic 1} and tested on \texttt{mic 2}), confirming why fixed 5-s windowing is mandatory. When evaluated on equal-duration 5-s center crops (eliminating duration completely), the \texttt{mic 2} calibration gap persists (\texttt{ft\_ast\_plain}: \texttt{mic 1} 1.78\% vs.\ \texttt{mic 2} 5.33\% ECE; \texttt{ft\_ast\_mictilt}: 1.27\% vs.\ 4.95\% ECE). Fig.~\ref{fig:psd} documents the accompanying descriptive DC-removed PSD divergence (60--7500\,Hz band-share: \texttt{mic 2} bg has 7.4\% mid-band 500--2000\,Hz vs.\ 14.5\% for \texttt{mic 1} bg; linear-mean tilt $-2.60$ vs.\ $-4.12$\,dB/oct).
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\multirow{2}{*}{Perturbation (held-out v1)} & \multicolumn{3}{c}{\texttt{ft\_ast\_plain} (LP-FT)} & \multicolumn{3}{c}{\texttt{ft\_ast\_mictilt} (LP-FT + EQ)} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+ & AP (\%) & ECE (\%) & FPR@0.5 (\%) & AP (\%) & ECE (\%) & FPR@0.5 (\%) \\
+\midrule
+\texttt{bypass\_0db} / \texttt{sham\_rfft} & 99.63 & 7.68 & 0.88 & 99.60 & 10.90 & 0.57 \\
+\texttt{resample\_16\_22\_16} & 99.64 & 7.57 & 0.91 & 99.59 & 11.12 & 0.57 \\
+\texttt{gain\_m12db} ($-12$\,dB) & 98.34 & 16.67 & 0.69 & 98.37 & 21.57 & 0.65 \\
+\texttt{hpf\_300hz} & 99.59 & 9.12 & 0.74 & 99.58 & 9.80 & 1.67 \\
+\texttt{lpf\_4000hz} & 99.62 & 6.63 & 2.57 & 99.56 & 12.20 & 0.61 \\
+\texttt{tilt\_m6db} ($-6$\,dB/oct) & 99.16 & 12.75 & \textbf{37.16} & 99.16 & 15.38 & \textbf{1.51} \\
+\texttt{tilt\_p6db} ($+6$\,dB/oct) & 98.66 & \textbf{30.41} & 0.11 & 99.24 & \textbf{16.22} & 0.41 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{M09: Controlled acoustic perturbations on held-out AeroSonicDB~v1.1.2 clips} (5-fold ensembles, seed~0).}
+\label{tab:m09}
+\end{table}
+
+\subsection{RQ3: Limits of Unsupervised Prior Adaptation (EM vs.\ BBSE)}
+\label{sec:m10}
+
+On natural 3K \texttt{mic 2} shift (Table~\ref{tab:m08}, rightmost column), EM produces \emph{higher} mean absolute window-share error than simple threshold counting (CC) across \emph{all five} baseline systems: AST (11.81 vs.\ 5.69\pp), CNN-22k (41.95 vs.\ 18.14\pp), \texttt{probe\_ast} (9.01 vs.\ 5.71\pp), \texttt{probe\_effat} (5.15 vs.\ 3.33\pp), and \texttt{probe\_passt} (2.97 vs.\ 2.19\pp). Fig.~\ref{fig:m10} and Table~\ref{tab:m10} explain why using controlled mixtures at $\pi \in \{5\%, 20\%, 35\%\}$:
+\begin{itemize}
+  \item Under \textbf{pure prevalence shift} (\texttt{prevalence\_only\_mic1}, 5\% target prior), BBSE is near-exact on AST (\textbf{0.26\pp} error, 0\% infeasible), outperforming CC (0.88\pp), EM (3.16\pp), and Mean-$p$ (4.81\pp).
+  \item Under \textbf{background shift} (\texttt{background\_shift\_mic2\_bg}, 5\% prior), $P(s\mid y=0)$ shifts, causing CC (0.88$\to$4.71\pp) and BBSE (0.26$\to$4.00\pp) to degrade sharply on AST, while miscalibrated CNN-22k hits \textbf{100\% BBSE infeasibility} ($\hat{\pi} \notin [0,1]$) and 5--35\pp\ EM boundary collapse.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_m10_prior_shift.pdf}
+  \caption{\textbf{Controlled prior-shift vs.\ background-shift evaluation (M10).} BBSE excels under pure prevalence shift (0.26\pp\ on AST at 5\% prior) but degrades when background audio shifts (\texttt{mic 2}), while CNN-22k suffers 100\% BBSE infeasibility under background and combined shifts.}
+  \label{fig:m10}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+System & Regime ($\pi=5\%$) & CC $|\text{err}|$ & Mean-$p$ $|\text{err}|$ & EM $|\text{err}|$ & BBSE $|\text{err}|$ (infeas.) & Oracle / EM ECE \\
+\midrule
+\multirow{3}{*}{AST (hist.\ s0)} & \texttt{prevalence\_only\_mic1} & 0.88 & 4.81 & 3.16 & \textbf{0.26} (0\%) & 2.46 / 3.31 \\
+ & \texttt{background\_shift\_mic2\_bg} & 4.71 & 17.31 & 1.76 & 4.00 (0\%) & 3.07 / 3.13 \\
+ & \texttt{combined\_mic2\_full} & 4.91 & 17.49 & 1.01 & 4.20 (0\%) & 2.95 / 2.97 \\
+\midrule
+\multirow{2}{*}{CNN-22k} & \texttt{prevalence\_only\_mic1} & 13.84 & 40.14 & 5.00 & 1.94 (0\%) & 6.14 / 5.00 \\
+ & \texttt{background\_shift\_mic2\_bg} & 0.90 & 33.89 & 5.00 & 5.00 (\textbf{100\%}) & 6.93 / 5.00 \\
+\midrule
+\texttt{probe\_passt} & \texttt{prevalence\_only\_mic1} & 1.54 & 7.16 & 3.08 & 0.89 (0\%) & 2.56 / 3.33 \\
+\texttt{ft\_ast\_mictilt} & \texttt{prevalence\_only\_mic1} & 0.34 & 1.66 & 2.96 & \textbf{0.16} (0\%) & 2.30 / 3.01 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{M10: Controlled prior-adaptation errors (pp) at $\pi=5\%$ target prior} (plus $\pi \in \{20\%, 35\%\}$ in Fig.~\ref{fig:m10}).}
+\label{tab:m10}
+\end{table}
+
+\subsection{RQ4: Full-Grid Continuous Monitoring Tradeoffs}
+\label{sec:m11}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+System & Method & AP (\%) & FP win/scored h & FNR (\%) & F1 (\%) & Brier & HMM Sat.\ (of 30) \\
+\midrule
+\multirow{5}{*}{AST (hist.\ s0)} & \texttt{raw\_05} & 96.16 $\pm$ 0.91 & 10.15 & 13.15 & 89.61 & 0.0316 & -- \\
+ & \texttt{em} & 96.31 $\pm$ 0.93 & 3.90 & 18.40 & 88.47 & 0.0359 & -- \\
+ & \texttt{median-5} & 97.61 $\pm$ 0.87 & \textbf{2.96} & \textbf{11.89} & \textbf{92.66} & \textbf{0.0224} & -- \\
+ & \texttt{hmm\_offline} & \textbf{97.70} $\pm$ 0.82 & 2.54 & 13.02 & 92.15 & 0.0254 & 0 \\
+ & \texttt{hmm\_causal} & 96.80 $\pm$ 0.86 & 6.14 & 12.78 & 91.10 & 0.0288 & -- \\
+\midrule
+\multirow{3}{*}{CNN-22k} & \texttt{raw\_05} & 87.38 $\pm$ 3.48 & 237.84 & 4.62 & 58.19 & 0.1886 & -- \\
+ & \texttt{em} & 39.48 $\pm$ 26.99 & 316.98 & 15.56 & 47.37 & 0.4306 & -- \\
+ & \texttt{hmm\_offline} & 82.24 $\pm$ 8.83 & 314.10 & 5.51 & 52.07 & 0.3242 & \textbf{14} \\
+\midrule
+\multirow{3}{*}{\texttt{probe\_passt}} & \texttt{raw\_05} & 95.51 $\pm$ 0.48 & 12.58 & 11.73 & 89.62 & 0.0334 & -- \\
+ & \texttt{median-5} & 97.31 $\pm$ 0.36 & 2.73 & \textbf{10.50} & \textbf{93.52} & 0.0223 & -- \\
+ & \texttt{hmm\_offline} & \textbf{97.90} $\pm$ 0.33 & \textbf{1.67} & 11.26 & 93.45 & \textbf{0.0202} & 0 \\
+\midrule
+\texttt{probe\_effat} & \texttt{median-5} & 97.03 $\pm$ 0.44 & 6.55 & 10.42 & 92.28 & 0.0249 & -- \\
+\texttt{ft\_ast\_plain} & \texttt{median-5} & \textbf{97.90} $\pm$ 0.64 & \textbf{0.95} & \textbf{11.18} & \textbf{93.73} & \textbf{0.0205} & 0 (hmm) \\
+\texttt{ft\_ast\_mictilt} & \texttt{median-5} & 97.79 $\pm$ 0.25 & 0.99 & 12.26 & 93.09 & 0.0227 & 0 (hmm) \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{M11: Full-grid 4,320-window continuous v1.1.2 evaluation} (infer-first, mask 519 transition windows last; pooled over 3,801 scored windows, mean over 5 folds). HMM Sat.\ counts runs where stationary aircraft mass exceeds $6/7$.}
+\label{tab:m11}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_m11_monitoring.pdf}
+  \caption{\textbf{Full-grid 4,320-window monitoring tradeoffs (M11).} (a) False-positive 5-s windows per scored hour vs.\ FNR across operating methods. (b) Asymmetric miss-vs-false-positive cost curves. (c) Offline HMM stationary-mass saturations (CNN: 14/30 runs; all pretrained models: 0/30).}
+  \label{fig:m11}
+\end{figure}
+
+Table~\ref{tab:m11} and Fig.~\ref{fig:m11} report full-grid monitoring across all 4,320 nominal 5-s windows. On calibrated models, \texttt{EM} reduces false positives (AST: 10.15$\to$3.90 FP win/scored h) at an FNR cost (13.15\%$\to$18.40\%). Simple \textbf{\texttt{median-5}} smoothing (2-window lookahead) avoids that FNR penalty while cutting false positives further: AST reaches \textbf{2.96} FP win/scored h (11.89\% FNR, 92.66\% F1), PaSST reaches \textbf{2.73} (10.50\% FNR, 93.52\% F1), and matched LP-FT AST reaches \textbf{0.95--0.99} FP win/scored h. Zero-lookahead \texttt{hmm\_causal} holds 6.14 (AST) and 4.02 (\texttt{ft\_ast\_plain/mictilt}) FP win/scored h without future context, and LORO causal HMM prior transfer remains well-behaved across recordings. By contrast, CNN-22k collapses under \texttt{EM} (39.48\% AP, 316.98 FP win/scored h) and hits \textbf{14/30 stationary-mass saturations} under \texttt{hmm\_offline}.
+
+\subsection{Exploratory Matched Intervention (M12: LP-FT vs.\ Mic-Tilt)}
+\label{sec:m12}
+
+Evaluating pre-registered criterion Q6 on our matched seed-0 pair (5 folds each; confirmatory seed~1 queued on Kaggle T4) yields a nuanced, transparent result:
+\begin{itemize}
+  \item \textbf{Against historical seed-0 AST:} \texttt{ft\_ast\_mictilt} passes Q6 cleanly, cutting \texttt{mic 2} Window ECE from 8.06\% to \textbf{2.81\%} ($-5.25$\pp\ $\ge 2.0$\pp) and Clip ECE from 13.06\% to \textbf{4.77\%}, with v1 AP slightly \emph{higher} (96.19\% vs.\ 96.16\%).
+  \item \textbf{Against strictly matched \texttt{ft\_ast\_plain} (LP-FT only):} Most of the calibration improvement comes from LP-FT warm-start + lower head LR (\texttt{ft\_ast\_plain}: Window ECE 3.70\%, Clip ECE 5.59\%, v1 AP 96.58 $\pm$ 0.86\%). Adding mic-tilt EQ contributes a further \textbf{$-0.89$\pp} Window ECE (3.70\%$\to$2.81\%) and \textbf{$-0.82$\pp} Clip ECE (5.59\%$\to$4.77\%, var.\ share 28.9\%$\to$22.1\%) at a $-0.39$\pp\ v1 AP tradeoff, while providing the 24.6$\times$ controlled spectral-tilt FPR protection in M09.
+\end{itemize}
+
+\subsection{External Boundary Conditions, Edge Speed, Metadata Boundary, and Blinded Audit}
+\label{sec:edge_meta}
+
+\paragraph{Cross-continent Freesound and low-SNR boundary conditions.} On ESC-50 (2,000 global 5-s clips, 2.0\% \texttt{airplane} prior), v1-trained detectors reach 34.83--51.35\% AP (vs.\ 6.07\% CNN) and 27.93--30.53\% raw ECE, whereas zero-shot AudioSet heads score 0.46--1.04\% raw ECE (Supplementary Section~S5). On NYC UrbanSound8K (8,732 zero-aircraft clips), pretrained models trigger 31.93--42.97\% FPR@0.5 (mainly \texttt{street\_music} and \texttt{air\_conditioner}) vs.\ 88.13--91.73\% for CNNs, establishing a clear geographic domain boundary. Under disjoint low-SNR mixing ($+10$ to $-10$\,dB, 20\% prior), AST and PaSST maintain 82.44--86.39\% AP down to 0\,dB before degrading below $-5$\,dB.
+
+\paragraph{Edge latency and metadata boundary.} Single-thread CPU benchmarking over 5-s windows (median of 30 runs) shows frozen 5M EfficientAT \texttt{mn10\_as} occupies \textbf{19.5\,MB} and runs in \textbf{32.9\,ms} (RTF 0.0066, \textbf{152$\times$ real time}), 32$\times$ faster than AST (1065.2\,ms, 342.9\,MB) and 43$\times$ faster than PaSST (1418.8\,ms, 344.6\,MB). Under our leakage gate, Class~A/B fields predict labels at 1.00 ROC-AUC and are excluded; the nine Class~C fields pass at $0.575 \pm 0.136$ ROC-AUC and yield bounded null gains ($+0.11$ to $+0.39$\pp, all Holm $p=1.0$; Supplementary Table~S3). Used post hoc as an evaluation lens (Fig.~\ref{fig:audibility}), ADS-B attributes show CNN misses triple from $\le 3{,}100$\,ft to $>3{,}500$\,ft (9.1\%$\to$30.3\%) while AST rises only from 10.3\% to 14.4\%.
+
+\paragraph{Blinded 100-clip label audit (M06).} To bound curation label noise on AeroSonicDB~3K, our stratified 100-clip blinded listening kit (35/35/15/15 across 32 dates, exact Horvitz--Thompson weight sum 7,573.0) is currently undergoing blinded author scoring: [M06\_PENDING\_HUMAN\_AUDIT: weighted label-error estimates, 95\% CIs, and analytical label-flip sensitivity bounds on AST \texttt{mic 1}/\texttt{mic 2} Brier and ECE will be inserted immediately upon completion of the blinded sheet].
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.55\textwidth]{figures/audibility.pdf}
+  \caption{\textbf{ADS-B metadata as a post-hoc evaluation lens.} Window miss rate ($p_t < 0.5$) by aircraft altitude quartile (out-of-fold, 526 CV clips; 95\% CI).}
+  \label{fig:audibility}
+\end{figure}
+
+% =====================================================================================================================
+\section{Discussion and Limitations}
+\label{sec:limitations}
+
+\paragraph{Operational takeaways.} (1) Never rely on curated-clip AP alone: audit matched-unit Clip/Window ECE, background-vs-signal Brier decomposition, and inter-fit fold variance. (2) Prefer frozen PaSST (5.42\% \texttt{mic 2} Clip ECE, 13.2\% var.\ share) or 5M EfficientAT (32.9\,ms CPU, 19.5\,MB) when retraining is infeasible, or LP-FT + mic-tilt EQ when fine-tuning is required. (3) Use \texttt{median-5} or causal HMM rather than blind EM or source-only Temp/Platt scaling when background distributions shift.
+
+\paragraph{Limitations.} (i) \emph{Confounded microphone and date split:} \texttt{mic 1} and \texttt{mic 2} share zero dates in post-v1 3K, preventing causal attribution to microphone hardware circuitry. (ii) \emph{Exploratory 3K analyses and single-region continuous audio:} Six 1-h continuous streams come from one airport region, and 3K-informed analyses (including M12) are explicitly exploratory. (iii) \emph{3K background curation:} $\approx$60\% of 3K background clips were model-assisted during dataset release, which our blinded M06 audit and sensitivity bounds address directly. (iv) \emph{No new prospective field recordings:} All conclusions rest on existing public AeroSonicDB~v1.1.2, 3K, ESC-50, and UrbanSound8K audio.
+
+% =====================================================================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+High average precision on curated aircraft clips conceals severe calibration drift, background false positives, inter-fit fold instability, and prior-adaptation failure under deployment shift. Across 4,320 full-grid continuous windows and 7,573 post-v1 AeroSonicDB~3K clips, we demonstrate that background sensitivity drives 114.7\% of AST's \texttt{mic 2} Brier gap, disjoint source Temperature/Platt scaling worsens shifted calibration, and EM fails when background distributions shift. Frozen PaSST probes, LP-FT with mic-tilt EQ augmentation, \texttt{median-5} temporal smoothing, and 32.9\,ms 5M EfficientAT probes provide concrete, reproducible baselines for reliable continuous acoustic monitoring.
+
+\section*{Declaration of competing interest}
+The author declares no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Data availability}
+AeroSonicDB~v1.1.2 (Zenodo 10215080) and AeroSonicDB~3K (Zenodo 12775560) are publicly available under CC BY-NC 4.0; ESC-50 and UrbanSound8K are publicly available Freesound benchmarks. All scripts, verification audits, and run records are available at \repo.
+
+\section*{Declaration of generative AI in scientific writing}
+During the preparation of this work, generative AI assistants were used for code review, experiment logging, and prose editing. All conceptual diagrams are pure vector TikZ drawings and all data plots are generated programmatically from verified run JSONs; all experiments, analyses, and scientific claims were verified by the author.
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{refs}
+
+\end{document}

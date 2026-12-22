@@ -23,7 +23,7 @@ Completed valid records: Notebook 2 (`95afdf7`), `q1_psd_v2` (`4275aa4`). Quaran
 | **M10** | Controlled prior-shift experiments | `PASS` | `records/m10_out/` + `records/m10_m12_out/`: 3 regimes (prevalence-only, Mic2 bg-shift, combined); `BBSE` `0.26 pp` under pure label shift vs `EM` `3.16 pp` |
 | **M11** | Real monitoring consequences | `PASS` | `records/m11_out/` + `records/m11_m12_out/`: Full-grid 4,320-win v1 (`AST` raw `10.15` -> `median` `2.96` -> `hmm_off` `2.54` FP/h, `0` sat; `CNN` `14/30` saturations; `PaSST` `1.67` FP/h), cost curves & LORO |
 | **M12** | Matched AST intervention | `PASS` | Seed 0 matched pair (`lp_ep=2`, `--fixed_epochs`, `crop_rng`/`aug_rng` isolated) verified on A100: `ft_ast_plain` Mic2 WinECE `3.70%` / ClipECE `5.59%` vs `ft_ast_mictilt` WinECE `2.81%` / ClipECE `4.77%` (v1 AP `96.58% -> 96.19%`); optional Seed 1 pending user choice |
-| **M13** | Manuscript & evidence synthesis | `PENDING` | `paper_journal/main.tex` + `supplementary.tex`, pinned vector figures/tables, clean PDF |
+| **M13** | Manuscript & evidence synthesis | `IN_PROGRESS` | `paper_journal/main.tex`, `supplementary.tex`, `fig_teaser.tex`, `fig_method.tex`, `fig_graphical_abstract.tex` updated to Plan v4 + `scripts/verify_paper_numbers.py` passing (`0` errors; `M06_PENDING_HUMAN_AUDIT=True`, Seed 1 confirmatory queued) |
 | **M14** | Final adversarial review | `PENDING` | Independent `reviewer` + separate `qa` on final export; resolve findings; local handoff |
 
 ## 2026-12-22 (earlier): Zero-tolerance pre-flight gate PASSED (`VERDICT: pass`, 53/53 tests) — superseded by v4 Decision 30

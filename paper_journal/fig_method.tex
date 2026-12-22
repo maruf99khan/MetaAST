@@ -1,0 +1,82 @@
+% Pure-vector TikZ method figure (Plan v4: matched-unit reliability, causal/offline monitoring, & matched LP-FT intervention).
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize,
+  >=Stealth,
+  box/.style={draw=navy, rounded corners=2pt, line width=0.55pt, align=center, inner sep=3pt, fill=white},
+  enc/.style={box, fill=astblue!12, minimum width=2.05cm, minimum height=0.36cm},
+  ctx/.style={box, fill=ctxteal!12, draw=ctxteal!90!black},
+  aux/.style={box, fill=auxorange!14, draw=auxorange!90!black},
+  stage/.style={box, fill=astblue!8, minimum height=1.25cm, text width=3.25cm},
+  good/.style={box, fill=ctxteal!10, draw=ctxteal!90!black, minimum height=1.25cm, text width=3.25cm},
+  lab/.style={font=\tiny, text=inkgray, align=center},
+  flow/.style={->, line width=0.65pt, draw=navy},
+  cflow/.style={->, line width=0.65pt, draw=ctxteal!90!black},
+  aflow/.style={->, line width=0.65pt, draw=auxorange!90!black, dashed},
+]
+% ---------------------------------------------------------------- panel (a)
+\node[anchor=west, font=\footnotesize\bfseries, text=navy] at (-0.4, 3.45) {(a) Audio backbones, matched LP-FT + mic-tilt intervention, and leakage-audited metadata};
+
+% Vector waveform box
+\node[box, minimum width=1.45cm, minimum height=0.95cm] (wave) at (0.35, 0.95) {};
+\draw[astblue, line width=0.7pt] (-0.25,0.95) -- (-0.1,0.95) -- (-0.02,1.25) -- (0.08,0.68) -- (0.18,1.30) -- (0.28,0.62) -- (0.38,1.22) -- (0.48,0.75) -- (0.58,1.15) -- (0.68,0.82) -- (0.78,1.02) -- (0.95,0.95);
+\node[lab, below=1pt of wave] {5-s window\\16 / 22.05 / 32\,kHz};
+
+% Vector spectrogram box
+\node[box, minimum width=1.45cm, minimum height=0.95cm, fill=astblue!6] (spec) at (2.45, 0.95) {};
+\foreach \x in {1.88,2.08,2.28,2.48,2.68,2.88} {
+  \draw[astblue!45, line width=0.35pt] (\x,0.55) -- (\x,1.35);
+}
+\foreach \y in {0.65,0.85,1.05,1.25} {
+  \draw[astblue!45, line width=0.35pt] (1.80,\y) -- (3.08,\y);
+}
+\fill[navy!55] (1.92,0.70) rectangle (2.98,0.90);
+\fill[astblue!75] (2.08,0.95) rectangle (2.82,1.15);
+\node[lab, below=1pt of spec] {log-mel / MFCC\\(+ optional mic-tilt EQ)};
+\draw[flow] (wave) -- (spec);
+
+% Backbone stack
+\node[enc] (l1) at (5.0, 0.0) {AudioSet zero-shot / probes};
+\node[enc, above=0.10cm of l1] (l9) {AST (86M, 16\,kHz, LP-FT)};
+\node[enc, above=0.05cm of l9] (l10) {PaSST probe (86M, 32\,kHz)};
+\node[enc, above=0.05cm of l10] (l11) {EfficientAT probe (5M, 32\,kHz)};
+\node[enc, above=0.05cm of l11, fill=auxorange!12, draw=auxorange!90!black] (l12) {Scratch CNN (16k \& 22k)};
+\begin{scope}[on background layer]
+  \node[draw=navy, dashed, rounded corners=3pt, fit=(l1)(l12), inner sep=3.5pt] (encfit) {};
+\end{scope}
+\node[lab, below=1pt of encfit] {Balanced BCE ($\pi_s{=}0.5$)\\+ disjoint \texttt{te\_df} Temp/Platt};
+\draw[flow] (spec.east) -- ++(0.28,0) |- (l1.west);
+
+\node[box, fill=astblue!20] (cls) at (7.55, 1.88) {pooled\\embedding};
+\draw[flow] (l10.east) -- ++(0.28,0) |- (cls.west);
+\node[box] (head) at (9.85, 1.88) {float64 posteriors\\$p_t = P(\text{aircraft}\mid x_t)$};
+\draw[flow] (cls) -- (head);
+
+% M1 auxiliary heads
+\node[aux, text width=3.7cm] (auxh) at (9.85, 3.08) {\textbf{M1 (Class A ADS-B targets):}\\engine type, count, MTOW, altitude};
+\draw[aflow] (cls.north) |- (auxh.west);
+
+% Class C context tokens
+\node[ctx, text width=3.9cm] (tok) at (13.05, 0.55) {\textbf{Class C (leakage-audited inputs):}\\mic, site, hour, month, 5 ERA5 fields\\(M2 x-attn, FiLM, late fusion)};
+\draw[cflow] (tok.west) -- ++(-1.45,0) |- (l9.east);
+\draw[cflow] (tok.north) |- ($(head.east)+(0,-0.12)$);
+
+% ---------------------------------------------------------------- panel (b)
+\node[anchor=west, font=\footnotesize\bfseries, text=navy] at (-0.4, -1.25) {(b) Evaluation protocol: matched-unit reliability, prior-shift limits, and full-grid continuous monitoring};
+
+\node[box, fill=astblue!4, minimum width=2.25cm, minimum height=1.25cm] (rec) at (0.85, -2.55) {\textbf{Full-grid \& 3K audio}\\4,320 v1 windows\\(mask 519 last) + 7,573 3K};
+\node[stage] (s0) at (4.25, -2.55) {\textbf{Matched-unit scoring}\\Clip \& window ECE (10/15/20),\\std.\ Brier class decomp.,\\inter-fit variance decomp.};
+\node[good] (s1) at (8.30, -2.55) {\textbf{Prior adaptation audit}\\CC, Mean-P, EM \citep{saerens2002adjusting},\\BBSE \citep{lipton2018bbse} under pure\\label shift vs.\ bg shift};
+\node[good] (s2) at (12.35, -2.55) {\textbf{Continuous monitoring}\\raw 0.5, EM, \texttt{median-5},\\offline \& causal HMM,\\LORO prior \& cost curves};
+
+\draw[flow] (rec) -- (s0);
+\draw[flow] (s0) -- (s1);
+\draw[flow] (s1) -- (s2);
+\node[lab, below=2pt of s1] {zero weight updates; explicit infeasibility checks};
+\node[lab, below=2pt of s2] {FP win / scored h + saturation guard};
+\end{tikzpicture}}
+\caption{\textbf{Model families and reliability evaluation pipeline.} (a) Five primary detectors---fine-tuned AST (plus matched LP-FT \texttt{ft\_ast\_plain} vs.\ \texttt{ft\_ast\_mictilt}), frozen AST/PaSST/EfficientAT probes, and from-scratch 16/22.05\,kHz MFCC-CNNs---evaluated alongside zero-shot AudioSet heads, disjoint \texttt{te\_df} calibrators, and leakage-audited metadata controls. (b) Lossless float64 evaluation separates ranking (AP) from matched-unit calibration, background-vs-signal Brier decomposition, inter-fit variance, prior-adaptation limits (EM vs.\ BBSE), and full-grid 4,320-window monitoring tradeoffs.}
+\label{fig:method}
+\end{figure}

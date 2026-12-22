@@ -1,0 +1,59 @@
+% Pure-vector TikZ overview figure (Plan v4: Beyond Average Precision; zero AI assets).
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >=Stealth,
+  hdr/.style={font=\small\bfseries, text=navy},
+  box/.style={draw=navy, rounded corners=2.5pt, line width=0.55pt, align=center, inner sep=4pt, fill=white},
+  good/.style={box, draw=ctxteal!90!black, fill=ctxteal!10},
+  warn/.style={box, draw=astblue!90!black, fill=astblue!10},
+  bad/.style={box, draw=auxorange!90!black, fill=auxorange!12},
+  neutral/.style={box, fill=astblue!6},
+  arr/.style={->, line width=0.75pt, draw=navy},
+  garr/.style={->, line width=0.75pt, draw=ctxteal!90!black},
+  barr/.style={->, line width=0.75pt, draw=auxorange!90!black},
+]
+% Left panel: In-domain curated clips
+\draw[draw=navy!50, rounded corners=4pt, fill=astblue!4, line width=0.7pt] (0,0) rectangle (4.7,4.8);
+\node[hdr, anchor=north west] at (0.18,4.65) {(a) Curated Clips (v1.1.2)};
+\node[neutral, text width=4.05cm] (c1) at (2.35,3.55) {\textbf{Short ADS-B clips (8--60\,s)}\\Duration confound: 20\,s bg vs 43\,s ac};
+\node[neutral, text width=4.05cm] (c2) at (2.35,2.20) {\textbf{Saturated clip AP}\\CNN-MFCC: 97.5--99.2\%\\Pretrained models: 98.6--99.6\%};
+\node[box, draw=inkgray, text width=4.05cm] (c3) at (2.35,0.85) {\textbf{Hidden operational failure}\\Clip AP hides background FPs,\\fold instability \& prior-shift failure};
+\draw[arr] (c1) -- (c2);
+\draw[arr] (c2) -- (c3);
+
+% Bridge arrow
+\draw[->, line width=1.1pt, draw=navy] (4.85,2.40) -- (5.80,2.40)
+  node[midway, above, font=\scriptsize\bfseries, text=navy] {Deploy}
+  node[midway, below, font=\scriptsize, text=inkgray] {no labels};
+
+% Right panel: Continuous soundscapes & 3K recording-condition shift
+\draw[draw=navy!50, rounded corners=4pt, fill=white, line width=0.7pt] (5.95,0) rectangle (16.4,4.8);
+\node[hdr, anchor=north west] at (6.15,4.65) {(b) Full-Grid Soundscapes, 3K Shift (56 Dates, 6 Months) \& Controls};
+
+\node[neutral, text width=9.85cm] (d0) at (11.18,3.70) {\textbf{Unlabelled target audio:} 4,320 full-grid v1.1.2 windows + 7,573 post-v1 3K clips\\(49 \texttt{mic 1} vs.\ 7 \texttt{mic 2} dates, 0 shared dates; 143 \texttt{loc 3--5}) + ESC-50 \& UrbanSound8K};
+
+% Frozen pretrained probes & matched intervention
+\node[good, text width=3.15cm] (p1) at (7.80,2.15) {\textbf{PaSST Probe \& LP-FT + Tilt}\\PaSST \texttt{mic 2} Clip ECE \textbf{5.42\%}\\Matched LP-FT+Tilt: \textbf{4.77\%}};
+\node[good, text width=3.15cm] (p2) at (7.80,0.75) {\textbf{Full-Grid Stream \& Edge}\\v1 \texttt{median-5}: \textbf{0.95--2.96} FP win/h\\5M EffAT: \textbf{32.9\,ms} / 1 CPU thread};
+
+% Fine-tuned AST instability & background sensitivity
+\node[warn, text width=3.15cm] (m1) at (11.18,2.15) {\textbf{Single-Mic AST (86M)}\\99.82\% \texttt{mic 2} AP, yet Clip ECE\\\textbf{13.06\%} (FPR 0.38--23.07\%)};
+\node[warn, text width=3.15cm] (m2) at (11.18,0.75) {\textbf{Background \& Fold Instability}\\Brier gap \textbf{114.7\%} bg-driven;\\inter-fit var \textbf{26.5\%}; EM \textbf{11.81\,pp}};
+
+% Scratch CNN & Source Platt failure
+\node[bad, text width=3.15cm] (n1) at (14.55,2.15) {\textbf{Scratch CNN \& Disjoint Cal.}\\CNN \texttt{mic 2} Clip ECE \textbf{29.21\%}\\Source Temp/Platt \textbf{worsen} \texttt{mic 2}};
+\node[bad, text width=3.15cm] (n2) at (14.55,0.75) {\textbf{EM \& HMM Collapse}\\CNN HMM \textbf{14/30} saturations;\\EM fails under bg shift (all 5)};
+
+\draw[garr] (d0.south -| p1.north) -- (p1.north);
+\draw[garr] (p1) -- (p2);
+\draw[arr] (d0.south -| m1.north) -- (m1.north);
+\draw[arr] (m1) -- (m2);
+\draw[barr] (d0.south -| n1.north) -- (n1.north);
+\draw[barr] (n1) -- (n2);
+\end{tikzpicture}}
+\caption{\textbf{Why Average Precision hides operational reliability failures.} (a) Curated clips saturate near 98--99\% AP and carry a strong duration confound (98.38\% AUC from duration alone). (b) Under full-grid continuous evaluation (4,320 nominal 5-s windows) and 7,573 post-v1 AeroSonicDB~3K clips (56 dates across 6 months, 0 shared dates between \texttt{mic 1} and \texttt{mic 2}), fine-tuned AST preserves 99.82\% AP on \texttt{mic 2} yet suffers 13.06\% Clip ECE driven by background false positives (114.7\% of standardized Brier gap) and 26.5\% inter-fit variance; EM fails under background shift, and disjoint source Temp/Platt scaling worsens \texttt{mic 2} calibration.}
+\label{fig:teaser}
+\end{figure}

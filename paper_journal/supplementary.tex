@@ -1,0 +1,153 @@
+\documentclass[preprint,11pt,authoryear]{elsarticle}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{hyperref}
+
+\newcommand{\pp}{\,pp}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thesection}{S\arabic{section}}
+
+\journal{Applied Acoustics}
+
+\begin{document}
+
+\begin{frontmatter}
+\title{Supplementary Material: Beyond Average Precision---Calibration, Background Sensitivity, Model Instability, and the Limits of Prior Adaptation in Acoustic Aircraft Monitoring}
+\author[iiuc]{Maruf Khan}
+\affiliation[iiuc]{organization={Department of Computer Science and Engineering, International Islamic University Chittagong},
+  city={Chattogram},
+  country={Bangladesh}}
+\end{frontmatter}
+
+\section{Per-Recording Continuous Soundscape Breakdown}
+\label{sec:s_per_rec}
+
+Table~\ref{tab:s_perrec} reports mean $\pm$ population SD environmental AP on each of the six one-hour AeroSonicDB~v1.1.2 continuous soundscapes (15 runs each: 5 folds $\times$ 3 seeds). Only the first 30\,min of recording~5 come from an off-site road-traffic location (location~2), where the gap between pretrained AST and the from-scratch CNN reaches +17.87\pp.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Recording & Aircraft share & AST (fine-tuned) & CNN-MFCC (MetaAST) & $\Delta$ (AST $-$ CNN) \\
+\midrule
+1\_AUDIO.wav & 19\% & 99.33 $\pm$ 0.33 & 93.07 $\pm$ 3.73 & +6.26 \\
+2\_AUDIO.wav & 14\% & 99.67 $\pm$ 0.26 & 98.31 $\pm$ 2.14 & +1.36 \\
+3\_AUDIO.wav & 24\% & 96.22 $\pm$ 1.49 & 94.62 $\pm$ 1.59 & +1.60 \\
+4\_AUDIO.wav & 23\% & 98.11 $\pm$ 0.48 & 94.16 $\pm$ 2.44 & +3.95 \\
+5\_AUDIO.wav (off-site 30\,min) & 14\% & 87.85 $\pm$ 3.85 & 69.98 $\pm$ 11.42 & +17.87 \\
+6\_AUDIO.wav & 27\% & 96.01 $\pm$ 0.86 & 93.90 $\pm$ 2.25 & +2.11 \\
+\bottomrule
+\end{tabular}
+\caption{Per-recording environmental AP (\%) across the six one-hour continuous recordings (15 runs each).}
+\label{tab:s_perrec}
+\end{table}
+
+\section{Negative Ablation: Pooled Cross-Half Self-Training}
+\label{sec:s_stage3}
+
+Table~\ref{tab:s_stage3} details our negative-control weight-adaptation check: pooled cross-half self-training with 1:1 labelled source replay (2 rounds $\times$ 2 epochs on confident HMM pseudo-labels $>0.9$ or $<0.1$). Under the consistent class-balanced prior $\pi_s=0.5$, AST shows a small, statistically non-significant shift (+0.88\pp\ raw, $p=0.285$; +0.46\pp\ after HMM, $p=0.531$), while CNN-MFCC degrades ($-0.66$\pp\ raw, $p=0.837$; $-4.24$\pp\ on off-site recording~5). Legacy 0.33-prior runs are included for completeness.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Model & Decision & Source AP & Adapted AP & $\Delta$ & Wins & $p$ & 90\% CI \\
+\midrule
+AST (prior 0.5) & raw & 95.66 & 96.54 & +0.88 & 13/15 & 0.285 & $[-0.52, +2.28]$ \\
+AST (prior 0.5) & + HMM & 97.14 & 97.60 & +0.46 & 10/15 & 0.531 & $[-0.80, +1.71]$ \\
+CNN-MFCC (prior 0.5, s0) & raw & 87.38 & 86.72 & $-0.66$ & 2/5 & 0.837 & $[-7.07, +5.75]$ \\
+CNN-MFCC (prior 0.5, s0) & + HMM & 81.20 & 84.52 & +3.32 & 3/5 & 0.606 & $[-9.32, +15.96]$ \\
+\midrule
+AST (legacy prior 0.33) & raw & 95.64 & 97.03 & +1.38 & 14/15 & 0.078 & $[+0.10, +2.67]$ \\
+AST (legacy prior 0.33) & + HMM & 97.13 & 98.03 & +0.90 & 14/15 & 0.146 & $[-0.13, +1.92]$ \\
+CNN-MFCC (legacy prior 0.33) & raw & 88.33 & 89.25 & +0.92 & 8/15 & 0.560 & $[-1.80, +3.64]$ \\
+\bottomrule
+\end{tabular}
+\caption{Pooled cross-half self-training with 1:1 source replay (paired corrected repeated-CV $t$-test).}
+\label{tab:s_stage3}
+\end{table}
+
+\section{Leakage-Audited Metadata Variants and Ablations}
+\label{sec:s_meta}
+
+Table~\ref{tab:s_meta} reports all primary metadata variants (15 runs each) and seed-0 ablations (removing \emph{hour}, combining M1+M2, varying M1 $\lambda\in\{0.1,1.0\}$, varying M2 injection layers and field subsets, and the 90\%-label-matching synthetic positive control). Because continuous soundscapes carry no context metadata, context usage is verified on test-fold clips via 0\% vs.\ 100\% forced-missing masking.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Variant & Runs & Env.\ AP (\%) & $\Delta$ vs.\ AST ($p$, 90\% CI) & Test-fold Clip AP (\%) \\
+\midrule
+AST (audio only) & 15 & 95.63 & -- & 99.62 \\
+M1 aux.\ targets ($\lambda=0.3$) & 15 & 95.76 & +0.13 ($p=.88$, $[-1.35,+1.61]$) & 99.59 \\
+M2 gated cross-attention & 15 & 96.02 & +0.39 ($p=.66$, $[-0.37,+1.15]$) & 99.63 (100\% miss: 99.63) \\
+FiLM & 15 & 95.92 & +0.29 ($p=.74$, $[-1.19,+1.76]$) & 99.66 (100\% miss: 99.70) \\
+Late fusion & 15 & 95.74 & +0.11 ($p=.84$, $[-1.00,+1.22]$) & 99.61 (100\% miss: 99.61) \\
+\midrule
+M2 without hour & 5 & 96.54 & +0.38 ($p=.50$, $[-0.69,+1.44]$) & 99.69 \\
+M1 + M2 & 5 & 95.07 & $-1.09$ ($p=.65$, $[-5.87,+3.68]$) & 99.48 \\
+M1 ($\lambda=0.1$ / $1.0$) & 5 / 5 & -- & -- & 99.64 / 99.49 \\
+M2 layers 0--3 / 4--7 / all & 5 each & -- & -- & 99.57 / 99.56 / 99.51 \\
+M2 sensor / time / weather only & 5 each & -- & -- & 99.59 / 99.66 / 99.33 \\
+M2 positive control (90\% label) & 5 & -- & -- & 99.86 (gates $<0.01$) \\
+\bottomrule
+\end{tabular}
+\caption{Complete metadata variants and ablations vs.\ audio-only AST (all Holm $p=1.0$).}
+\label{tab:s_meta}
+\end{table}
+
+\section{Zero-Shot AudioSet Baselines on AeroSonicDB~3K}
+\label{sec:s_zs3k}
+
+Table~\ref{tab:s_zs3k} shows raw zero-shot AudioSet aircraft-class outputs (max sigmoid over six AudioSet aircraft classes) on AeroSonicDB~3K without linear probing. Because zero-shot outputs represent $\max_{c \in \mathcal{C}} \sigma(z_c)$ rather than calibrated posteriors trained at $\pi_s=0.5$, prior-shift EM updates on zero-shot scores are mathematically invalid and quarantined from reporting. Although PaSST achieves strong zero-shot ranking (97.34\% overall), all three zero-shot heads suffer severe raw calibration error (46.37--53.74\% ECE) and drop on unseen locations (70.08--80.14\% Clip AP), confirming that a domain-trained linear probe or fine-tuned head is essential.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Zero-shot AudioSet head & All post-v1 (Clip AP / ECE) & \texttt{mic 2} (AP / ECE) & Unseen sites \texttt{3--5} (AP / ECE) \\
+\midrule
+AST & 94.27\% / 47.44\% & 95.92\% / 49.45\% & 70.08\% / 46.37\% \\
+EfficientAT \texttt{mn10\_as} & 88.41\% / 51.34\% & 95.63\% / 53.74\% & 74.08\% / 48.35\% \\
+PaSST & 97.34\% / 47.51\% & 98.69\% / 48.79\% & 80.14\% / 46.96\% \\
+\bottomrule
+\end{tabular}
+\caption{Zero-shot AudioSet heads on AeroSonicDB~3K (no linear probe; lossless float64 replay).}
+\label{tab:s_zs3k}
+\end{table}
+
+\section{Cross-Continent Distractor Breakdown, Low-SNR Mixing, and Semi-Synthetic Streams}
+\label{sec:s_distractors}
+
+Table~\ref{tab:s_snr} reports controlled low-SNR mixing (+10 to $-10$\,dB) using held-out AeroSonicDB~v1.1.2 aircraft clips mixed with off-site urban traffic, alongside +6\,dB peak semi-synthetic continuous 1-h streams (unseen 3K \texttt{mic 2} / \texttt{loc 3--5} flyovers overlaid at 10\% and 20\% priors). On ESC-50 (2,000 Freesound clips, 2.0\% strict \texttt{airplane} prior), v1-trained detectors achieve 34.83--51.35\% AP (vs.\ 6.07\% for \texttt{cnn\_ckpt}) and 0.46--1.04\% raw ECE for zero-shot AudioSet heads. On NYC UrbanSound8K (8,732 zero-aircraft clips), pretrained models yield 31.93--42.97\% FPR@0.5 (229.9--309.4 FP win/scored h; top distractors \texttt{street\_music} and \texttt{air\_conditioner}), whereas \texttt{cnn\_ckpt} and \texttt{cnn\_16k\_fair} reach 88.13\% and 91.73\% FPR@0.5, respectively.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Model & +10\,dB AP / ECE & +5\,dB AP / ECE & 0\,dB AP / ECE & $-5$\,dB AP / ECE & $-10$\,dB AP / ECE & Stream 10\% (raw / HMM-6 AP) \\
+\midrule
+\texttt{cnn\_16k\_ckpt} & 78.30 / 48.57 & 68.13 / 47.72 & 50.99 / 46.52 & 35.99 / 45.61 & 29.10 / 44.99 & 13.37 / 12.61 \\
+\texttt{ast\_ckpt} & 95.95 / 8.90 & 93.37 / 8.80 & 86.39 / 8.08 & 64.82 / 10.02 & 38.58 / 14.29 & 59.83 / 72.48 \\
+\texttt{probe\_ast} & 96.28 / 15.14 & 93.85 / 14.81 & 87.79 / 13.71 & 64.41 / 10.40 & 38.10 / 12.07 & 60.42 / 74.67 \\
+\texttt{probe\_efficientat} & 91.12 / 14.60 & 87.57 / 14.73 & 77.47 / 14.18 & 53.45 / 12.61 & 33.58 / 15.47 & 45.96 / 58.40 \\
+\texttt{probe\_passt} & 94.45 / 11.17 & 90.83 / 10.70 & 82.44 / 8.66 & 58.52 / 7.01 & 35.12 / 10.82 & 55.58 / 74.59 \\
+\bottomrule
+\end{tabular}
+\caption{Disjoint low-SNR mixing curve (+10 to $-10$\,dB, $n=340$, 20\% prior) and 10\%-prior +6\,dB semi-synthetic 1-h stream AP (\%).}
+\label{tab:s_snr}
+\end{table}
+
+\section{Exploratory EfficientAT Fine-Tuning and Sensitivity Checks}
+\label{sec:s_effat}
+
+As an unmatched exploratory check (Block B: \texttt{ft\_efficientat} trained with \texttt{lp\_ep=0} vs.\ \texttt{ft\_efficientat\_mictilt} trained with \texttt{lp\_ep=2}), fine-tuning the 5M-parameter EfficientAT backbone achieves 96.28 $\pm$ 1.19\% v1 environmental AP (3.22\% ECE; 3.46\% / 8.08\% raw ECE on 3K \texttt{all\_postv1} / \texttt{mic 2}), while \texttt{ft\_efficientat\_mictilt} reaches 95.42 $\pm$ 1.35\% v1 environmental AP (3.48\% ECE; 99.63\% AP and 10.54\% raw ECE on \texttt{mic 2}, cutting \texttt{mic 2} FPR@0.5 from 5.5\% to 2.1\% and UrbanSound8K FPR@0.5 from 68.52\% to 51.54\%). Because \texttt{lp\_ep} differs between the two EfficientAT arms, only our matched AST pair (\texttt{ft\_ast\_plain} vs.\ \texttt{ft\_ast\_mictilt}, both with \texttt{lp\_ep=2} and fixed 18 epochs) is used for causal intervention claims in the main text.
+
+\end{document}

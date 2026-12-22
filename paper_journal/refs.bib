@@ -1,0 +1,573 @@
+% Bibliography for the MetaAST paper. All entries verified as of 2026-12-15
+% (see paper/CHECKS.md and records/AUDIT_REGISTER_2026-12-14.md).
+
+@article{downward2023aerosonicdb,
+  title   = {The {AeroSonicDB} ({YPAD-0523}) Dataset for Acoustic Detection and Classification of Aircraft},
+  author  = {Downward, Blake and Nordby, Jon},
+  journal = {arXiv preprint arXiv:2311.06368},
+  year    = {2023}
+}
+
+@misc{aerosonicdb2023zenodo,
+  title        = {{AeroSonicDB} ({YPAD-0523}): Labelled audio dataset for acoustic detection and classification of aircraft, version 1.1.2},
+  author       = {Downward, Blake},
+  year         = {2023},
+  howpublished = {Zenodo},
+  doi          = {10.5281/zenodo.10215080}
+}
+
+@inproceedings{gong2021ast,
+  title     = {{AST}: Audio Spectrogram Transformer},
+  author    = {Gong, Yuan and Chung, Yu-An and Glass, James},
+  booktitle = {Proc. Interspeech},
+  pages     = {571--575},
+  year      = {2021}
+}
+
+@article{kong2020panns,
+  title   = {{PANNs}: Large-Scale Pretrained Audio Neural Networks for Audio Pattern Recognition},
+  author  = {Kong, Qiuqiang and Cao, Yin and Iqbal, Turab and Wang, Yuxuan and Wang, Wenwu and Plumbley, Mark D.},
+  journal = {IEEE/ACM Transactions on Audio, Speech, and Language Processing},
+  volume  = {28},
+  pages   = {2880--2894},
+  year    = {2020}
+}
+
+@inproceedings{koutini2022passt,
+  title     = {Efficient Training of Audio Transformers with Patchout},
+  author    = {Koutini, Khaled and Schl{\"u}ter, Jan and Eghbal-zadeh, Hamid and Widmer, Gerhard},
+  booktitle = {Proc. Interspeech},
+  pages     = {2753--2757},
+  year      = {2022}
+}
+
+@inproceedings{schmid2023efficientat,
+  title     = {Efficient Large-Scale Audio Tagging via Transformer-to-{CNN} Knowledge Distillation},
+  author    = {Schmid, Florian and Koutini, Khaled and Widmer, Gerhard},
+  booktitle = {Proc. IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
+  year      = {2023}
+}
+
+@inproceedings{gemmeke2017audioset,
+  title     = {Audio Set: An Ontology and Human-Labeled Dataset for Audio Events},
+  author    = {Gemmeke, Jort F. and Ellis, Daniel P. W. and Freedman, Dylan and Jansen, Aren and Lawrence, Wade and Moore, R. Channing and Plakal, Manoj and Ritter, Marvin},
+  booktitle = {Proc. IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
+  pages     = {776--780},
+  year      = {2017}
+}
+
+@inproceedings{turian2022hear,
+  title     = {{HEAR}: Holistic Evaluation of Audio Representations},
+  author    = {Turian, Joseph and Shier, Jordie and Khan, Humair Raj and Raj, Bhiksha and Schuller, Bj{\"o}rn W. and Steinmetz, Christian J. and Malloy, Colin and Tzanetakis, George and Velarde, Gissel and McNally, Kirk and others},
+  booktitle = {Proc. NeurIPS 2021 Competitions and Demonstrations Track},
+  series    = {PMLR},
+  volume    = {176},
+  pages     = {125--145},
+  year      = {2022}
+}
+
+@article{asensio2010aircraft,
+  title   = {Real-time aircraft noise likeness detector},
+  author  = {Asensio, C{\'e}sar and Ruiz, Mariano and Recuero, Manuel},
+  journal = {Applied Acoustics},
+  volume  = {71},
+  pages   = {539--545},
+  year    = {2010}
+}
+% verified 2026-12-14: reference [13] of Tarabini et al. (Politecnico di Milano repository) and the ISC index record.
+
+@article{heller2018cnn,
+  title   = {Convolutional Neural Networks for Aircraft Noise Monitoring},
+  author  = {Heller, Nicholas and Anderson, Derek and Baker, Matt and Juffer, Brad and Papanikolopoulos, Nikolaos},
+  journal = {arXiv preprint arXiv:1806.04779},
+  year    = {2018}
+}
+% verified 2026-12-14 against arXiv:1806.04779.
+
+@article{nakayama2025aircraft,
+  title   = {Application of machine learning in aircraft noise monitoring: Determining disturbance sounds within aircraft noise events},
+  author  = {Nakayama, Tsumugi and Kouda, Shunsuke and Yokota, Takatoshi},
+  journal = {Acoustical Science and Technology},
+  volume  = {46},
+  number  = {4},
+  pages   = {442--452},
+  year    = {2025},
+  doi     = {10.1250/ast.e24.68}
+}
+% verified 2026-12-14 on J-STAGE (the earlier entry had a wrong title and wrong first names).
+
+@article{giladi2020adsb,
+  title   = {Real-time identification of aircraft sound events},
+  author  = {Giladi, Ran},
+  journal = {Transportation Research Part D: Transport and Environment},
+  volume  = {87},
+  pages   = {102527},
+  year    = {2020},
+  doi     = {10.1016/j.trd.2020.102527}
+}
+% verified 2026-12-15 against PubMed (PMID 32929318) and PMC7481859 (sole author Ran Giladi).
+
+@inproceedings{isherwood2026temporal,
+  title     = {Evaluating Temporal Context for Multitask Aircraft Sound Classification with {ADS-B} Aligned Field Recordings},
+  author    = {Isherwood, Gary and Shepherd, Dexter R.},
+  booktitle = {Proc. IEEE International Conference on Machine Learning and Applications (ICMLA)},
+  year      = {2026},
+  pages     = {37--44},
+  doi       = {10.1109/ICMLA69890.2026.00013}
+}
+% verified 2026-12-15 against Crossref and OpenAlex (W7225163171): full abstract confirms PANNs vs BEATs, ResNet18 and MobileNetV3-Large across 3-160 s CPA-centred windows (altitude macro-F1 0.503 -> 0.828 at 120 s); Crossref ref23/ref27 confirm they use their own Sussex Noise Guard IoT field recordings dataset (Isherwood 2026), not AeroSonicDB.
+
+@article{saerens2002adjusting,
+  title   = {Adjusting the Outputs of a Classifier to New a Priori Probabilities: A Simple Procedure},
+  author  = {Saerens, Marco and Latinne, Patrice and Decaestecker, Christine},
+  journal = {Neural Computation},
+  volume  = {14},
+  number  = {1},
+  pages   = {21--41},
+  year    = {2002}
+}
+
+@inproceedings{lipton2018bbse,
+  title     = {Detecting and Correcting for Label Shift with Black Box Predictors},
+  author    = {Lipton, Zachary C. and Wang, Yu-Xiang and Smola, Alexander J.},
+  booktitle = {Proc. International Conference on Machine Learning (ICML)},
+  pages     = {3122--3130},
+  year      = {2018}
+}
+
+@inproceedings{alexandari2020maximum,
+  title     = {Maximum Likelihood with Bias-Corrected Calibration is Hard-To-Beat at Label Shift Adaptation},
+  author    = {Alexandari, Amr and Kundaje, Anshul and Shrikumar, Avanti},
+  booktitle = {Proc. International Conference on Machine Learning (ICML)},
+  pages     = {222--232},
+  year      = {2020}
+}
+
+@inproceedings{garg2020unified,
+  title     = {A Unified View of Label Shift Estimation},
+  author    = {Garg, Saurabh and Wu, Yifan and Balakrishnan, Sivaraman and Lipton, Zachary C.},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2020}
+}
+
+@article{esuli2021sld,
+  title   = {A Critical Reassessment of the {Saerens-Latinne-Decaestecker} Algorithm for Posterior Probability Adjustment},
+  author  = {Esuli, Andrea and Molinari, Alessio and Sebastiani, Fabrizio},
+  journal = {ACM Transactions on Information Systems},
+  volume  = {39},
+  number  = {2},
+  year    = {2021},
+  doi     = {10.1145/3433164}
+}
+
+@inproceedings{guo2017calibration,
+  title     = {On Calibration of Modern Neural Networks},
+  author    = {Guo, Chuan and Pleiss, Geoff and Sun, Yu and Weinberger, Kilian Q.},
+  booktitle = {Proc. International Conference on Machine Learning (ICML)},
+  pages     = {1321--1330},
+  year      = {2017}
+}
+
+@inproceedings{ovadia2019trust,
+  title     = {Can You Trust Your Model's Uncertainty? Evaluating Predictive Uncertainty Under Dataset Shift},
+  author    = {Ovadia, Yaniv and Fertig, Emily and Ren, Jie and Nado, Zachary and Sculley, D. and Nowozin, Sebastian and Dillon, Joshua V. and Lakshminarayanan, Balaji and Snoek, Jasper},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2019}
+}
+
+@inproceedings{nixon2019measuring,
+  title     = {Measuring Calibration in Deep Learning},
+  author    = {Nixon, Jeremy and Dusenberry, Michael W. and Zhang, Linchuan and Jerfel, Ghassen and Tran, Dustin},
+  booktitle = {Proc. CVPR Workshops},
+  year      = {2019}
+}
+
+@inproceedings{platt1999probabilistic,
+  title     = {Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods},
+  author    = {Platt, John C.},
+  booktitle = {Advances in Large Margin Classifiers},
+  pages     = {61--74},
+  publisher = {MIT Press},
+  year      = {1999}
+}
+
+@inproceedings{wang2021tent,
+  title     = {Tent: Fully Test-Time Adaptation by Entropy Minimization},
+  author    = {Wang, Dequan and Shelhamer, Evan and Liu, Shaoteng and Olshausen, Bruno and Darrell, Trevor},
+  booktitle = {Proc. International Conference on Learning Representations (ICLR)},
+  year      = {2021}
+}
+
+@inproceedings{wang2022cotta,
+  title     = {Continual Test-Time Domain Adaptation},
+  author    = {Wang, Qin and Fink, Olga and Van Gool, Luc and Dai, Dengxin},
+  booktitle = {Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {7201--7211},
+  year      = {2022}
+}
+
+@article{liang2024ttasurvey,
+  title   = {A Comprehensive Survey on Test-Time Adaptation under Distribution Shifts},
+  author  = {Liang, Jian and He, Ran and Tan, Tieniu},
+  journal = {International Journal of Computer Vision},
+  year    = {2024}
+}
+
+@inproceedings{boudiaf2023sfda,
+  title     = {In Search for a Generalizable Method for Source Free Domain Adaptation},
+  author    = {Boudiaf, Malik and Denton, Tom and van Merri{\"e}nboer, Bart and Dumoulin, Vincent and Triantafillou, Eleni},
+  booktitle = {Proc. International Conference on Machine Learning (ICML)},
+  year      = {2023}
+}
+
+@inproceedings{zhao2023pitfalls,
+  title     = {On Pitfalls of Test-Time Adaptation},
+  author    = {Zhao, Hao and Liu, Yuejiang and Alahi, Alexandre and Lin, Tao},
+  booktitle = {Proc. International Conference on Machine Learning (ICML)},
+  year      = {2023}
+}
+
+@inproceedings{xie2020noisystudent,
+  title     = {Self-Training with Noisy Student Improves {ImageNet} Classification},
+  author    = {Xie, Qizhe and Luong, Minh-Thang and Hovy, Eduard and Le, Quoc V.},
+  booktitle = {Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {10687--10698},
+  year      = {2020}
+}
+
+@inproceedings{lee2013pseudo,
+  title     = {Pseudo-Label: The Simple and Efficient Semi-Supervised Learning Method for Deep Neural Networks},
+  author    = {Lee, Dong-Hyun},
+  booktitle = {ICML Workshop on Challenges in Representation Learning},
+  year      = {2013}
+}
+
+@inproceedings{perez2018film,
+  title     = {{FiLM}: Visual Reasoning with a General Conditioning Layer},
+  author    = {Perez, Ethan and Strub, Florian and de Vries, Harm and Dumoulin, Vincent and Courville, Aaron},
+  booktitle = {Proc. AAAI Conference on Artificial Intelligence},
+  year      = {2018}
+}
+
+@inproceedings{alayrac2022flamingo,
+  title     = {Flamingo: a Visual Language Model for Few-Shot Learning},
+  author    = {Alayrac, Jean-Baptiste and Donahue, Jeff and Luc, Pauline and Miech, Antoine and Barr, Iain and Hasson, Yana and Lenc, Karel and Mensch, Arthur and Millican, Katherine and Reynolds, Malcolm and others},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2022}
+}
+
+@inproceedings{wang2020multimodal,
+  title     = {What Makes Training Multi-Modal Classification Networks Hard?},
+  author    = {Wang, Weiyao and Tran, Du and Feiszli, Matt},
+  booktitle = {Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {12695--12705},
+  year      = {2020}
+}
+
+@inproceedings{wu2022greedy,
+  title     = {Characterizing and Overcoming the Greedy Nature of Learning in Multi-modal Deep Neural Networks},
+  author    = {Wu, Nan and Jastrz{\k{e}}bski, Stanis{\l}aw and Cho, Kyunghyun and Geras, Krzysztof J.},
+  booktitle = {Proc. International Conference on Machine Learning (ICML)},
+  year      = {2022}
+}
+
+@inproceedings{cartwright2020sonycust,
+  title     = {{SONYC-UST-V2}: An Urban Sound Tagging Dataset with Spatiotemporal Context},
+  author    = {Cartwright, Mark and Cramer, Jason and Mendez Mendez, Ana Elisa and Wang, Yu and Wu, Ho-Hsiang and Lostanlen, Vincent and Fuentes, Magdalena and Dove, Graham and Mydlarz, Charlie and Salamon, Justin and Nov, Oded and Bello, Juan Pablo},
+  booktitle = {Proc. Detection and Classification of Acoustic Scenes and Events Workshop (DCASE)},
+  year      = {2020}
+}
+
+@inproceedings{schluter2018bird,
+  title     = {Bird Identification from Timestamped, Geotagged Audio Recordings},
+  author    = {Schl{\"u}ter, Jan},
+  booktitle = {Working Notes of CLEF},
+  year      = {2018}
+}
+
+@article{geirhos2020shortcut,
+  title   = {Shortcut Learning in Deep Neural Networks},
+  author  = {Geirhos, Robert and Jacobsen, J{\"o}rn-Henrik and Michaelis, Claudio and Zemel, Richard and Brendel, Wieland and Bethge, Matthias and Wichmann, Felix A.},
+  journal = {Nature Machine Intelligence},
+  volume  = {2},
+  pages   = {665--673},
+  year    = {2020}
+}
+
+@article{sturm2014horse,
+  title   = {A Simple Method to Determine if a Music Information Retrieval System is a ``Horse''},
+  author  = {Sturm, Bob L.},
+  journal = {IEEE Transactions on Multimedia},
+  volume  = {16},
+  number  = {6},
+  pages   = {1636--1644},
+  year    = {2014}
+}
+
+@article{kapoor2023leakage,
+  title   = {Leakage and the Reproducibility Crisis in Machine-Learning-Based Science},
+  author  = {Kapoor, Sayash and Narayanan, Arvind},
+  journal = {Patterns},
+  volume  = {4},
+  number  = {9},
+  year    = {2023}
+}
+
+@article{nadeau2003inference,
+  title   = {Inference for the Generalization Error},
+  author  = {Nadeau, Claude and Bengio, Yoshua},
+  journal = {Machine Learning},
+  volume  = {52},
+  number  = {3},
+  pages   = {239--281},
+  year    = {2003}
+}
+
+@inproceedings{bouckaert2004evaluating,
+  title     = {Evaluating the Replicability of Significance Tests for Comparing Learning Algorithms},
+  author    = {Bouckaert, Remco R. and Frank, Eibe},
+  booktitle = {Proc. Pacific-Asia Conference on Knowledge Discovery and Data Mining (PAKDD)},
+  pages     = {3--12},
+  year      = {2004}
+}
+
+@article{dietterich1998approximate,
+  title   = {Approximate Statistical Tests for Comparing Supervised Classification Learning Algorithms},
+  author  = {Dietterich, Thomas G.},
+  journal = {Neural Computation},
+  volume  = {10},
+  number  = {7},
+  pages   = {1895--1923},
+  year    = {1998}
+}
+
+@inproceedings{bouthillier2021variance,
+  title     = {Accounting for Variance in Machine Learning Benchmarks},
+  author    = {Bouthillier, Xavier and Delaunay, Pierre and Bronzi, Mirko and Trofimov, Assya and Nichyporuk, Brennan and Szeto, Justin and Mohammadi Sepahvand, Nazanin and Raff, Edward and Madan, Kanika and Voleti, Vikram and others},
+  booktitle = {Proc. Machine Learning and Systems (MLSys)},
+  year      = {2021}
+}
+
+@inproceedings{dror2018hitchhiker,
+  title     = {The Hitchhiker's Guide to Testing Statistical Significance in Natural Language Processing},
+  author    = {Dror, Rotem and Baumer, Gili and Shlomov, Segev and Reichart, Roi},
+  booktitle = {Proc. Annual Meeting of the Association for Computational Linguistics (ACL)},
+  pages     = {1383--1392},
+  year      = {2018}
+}
+
+@article{lakens2017equivalence,
+  title   = {Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses},
+  author  = {Lakens, Dani{\"e}l},
+  journal = {Social Psychological and Personality Science},
+  volume  = {8},
+  number  = {4},
+  pages   = {355--362},
+  year    = {2017}
+}
+
+@article{benavoli2017time,
+  title   = {Time for a Change: a Tutorial for Comparing Multiple Classifiers Through {Bayesian} Analysis},
+  author  = {Benavoli, Alessio and Corani, Giorgio and Dem{\v{s}}ar, Janez and Zaffalon, Marco},
+  journal = {Journal of Machine Learning Research},
+  volume  = {18},
+  number  = {77},
+  pages   = {1--36},
+  year    = {2017}
+}
+
+@article{kunsch1989jackknife,
+  title   = {The Jackknife and the Bootstrap for General Stationary Observations},
+  author  = {K{\"u}nsch, Hans R.},
+  journal = {The Annals of Statistics},
+  volume  = {17},
+  number  = {3},
+  pages   = {1217--1241},
+  year    = {1989}
+}
+
+@article{saito2015precision,
+  title   = {The Precision-Recall Plot Is More Informative than the {ROC} Plot When Evaluating Binary Classifiers on Imbalanced Datasets},
+  author  = {Saito, Takaya and Rehmsmeier, Marc},
+  journal = {PLoS ONE},
+  volume  = {10},
+  number  = {3},
+  pages   = {e0118432},
+  year    = {2015}
+}
+
+@article{stowell2019bad,
+  title   = {Automatic Acoustic Detection of Birds through Deep Learning: The First Bird Audio Detection Challenge},
+  author  = {Stowell, Dan and Wood, Michael D. and Pamu{\l}a, Hanna and Stylianou, Yannis and Glotin, Herv{\'e}},
+  journal = {Methods in Ecology and Evolution},
+  volume  = {10},
+  number  = {3},
+  pages   = {368--380},
+  year    = {2019}
+}
+
+@inproceedings{shah2018weak,
+  title     = {A Closer Look at Weak Label Learning for Audio Events},
+  author    = {Shah, Ankit and Kumar, Anurag and Hauptmann, Alexander G. and Raj, Bhiksha},
+  booktitle = {arXiv preprint arXiv:1804.09288},
+  year      = {2018}
+}
+
+@article{kahl2021birdnet,
+  title   = {{BirdNET}: A Deep Learning Solution for Avian Diversity Monitoring},
+  author  = {Kahl, Stefan and Wood, Connor M. and Eibl, Maximilian and Klinck, Holger},
+  journal = {Ecological Informatics},
+  volume  = {61},
+  pages   = {101236},
+  year    = {2021}
+}
+
+@inproceedings{bilen2020psds,
+  title     = {A Framework for the Robust Evaluation of Sound Event Detection},
+  author    = {Bilen, {\c{C}}a{\u{g}}da{\c{s}} and Ferroni, Giacomo and Tuveri, Francesco and Azcarreta, Juan and Krstulovi{\'c}, Sacha},
+  booktitle = {Proc. IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
+  pages     = {61--65},
+  year      = {2020}
+}
+
+@inproceedings{park2017specaugment,
+  title     = {{SpecAugment}: A Simple Data Augmentation Method for Automatic Speech Recognition},
+  author    = {Park, Daniel S. and Chan, William and Zhang, Yu and Chiu, Chung-Cheng and Zoph, Barret and Cubuk, Ekin D. and Le, Quoc V.},
+  booktitle = {Proc. Interspeech},
+  pages     = {2613--2617},
+  year      = {2019}
+}
+
+@inproceedings{loshchilov2019adamw,
+  title     = {Decoupled Weight Decay Regularization},
+  author    = {Loshchilov, Ilya and Hutter, Frank},
+  booktitle = {Proc. International Conference on Learning Representations (ICLR)},
+  year      = {2019}
+}
+
+@inproceedings{zhang2017rethinking,
+  title     = {Understanding Deep Learning Requires Rethinking Generalization},
+  author    = {Zhang, Chiyuan and Bengio, Samy and Hardt, Moritz and Recht, Benjamin and Vinyals, Oriol},
+  booktitle = {Proc. International Conference on Learning Representations (ICLR)},
+  year      = {2017}
+}
+
+@article{rabiner1989hmm,
+  title   = {A Tutorial on Hidden {Markov} Models and Selected Applications in Speech Recognition},
+  author  = {Rabiner, Lawrence R.},
+  journal = {Proceedings of the IEEE},
+  volume  = {77},
+  number  = {2},
+  pages   = {257--286},
+  year    = {1989}
+}
+
+@article{hersbach2020era5,
+  title   = {The {ERA5} Global Reanalysis},
+  author  = {Hersbach, Hans and Bell, Bill and Berrisford, Paul and others},
+  journal = {Quarterly Journal of the Royal Meteorological Society},
+  volume  = {146},
+  number  = {730},
+  pages   = {1999--2049},
+  year    = {2020}
+}
+
+% ---- added 2026-12-14 (audit R10). kontogiannis2026metadata (arXiv page) and berg2025uav (SciTePress page) were checked at the
+% source; DOIs for kaufman2012leakage, caruana1997multitask and vapnik2009lupi verified 2026-12-15.
+@article{kontogiannis2026metadata,
+  title   = {Metadata-Conditioned Audio Transformers for Adaptive Respiratory Sound Classification},
+  author  = {Kontogiannis, George and Tzamalis, Pantelis and Nikoletseas, Sotiris},
+  journal = {arXiv preprint arXiv:2611.03769},
+  year    = {2026}
+}
+
+@inproceedings{berg2025uav,
+  title     = {4,500 Seconds: Small Data Training Approaches for Deep {UAV} Audio Classification},
+  author    = {Berg, Andrew and Zhang, Qian and Wang, Mia Y.},
+  booktitle = {Proc. 14th International Conference on Data Science, Technology and Applications (DATA)},
+  pages     = {64--71},
+  year      = {2025},
+  doi       = {10.5220/0013462400003967}
+}
+
+@article{kaufman2012leakage,
+  title   = {Leakage in Data Mining: Formulation, Detection, and Avoidance},
+  author  = {Kaufman, Shachar and Rosset, Saharon and Perlich, Claudia and Stitelman, Ori},
+  journal = {ACM Transactions on Knowledge Discovery from Data},
+  volume  = {6},
+  number  = {4},
+  pages   = {15},
+  year    = {2012},
+  doi     = {10.1145/2382577.2382579}
+}
+
+@article{caruana1997multitask,
+  title   = {Multitask Learning},
+  author  = {Caruana, Rich},
+  journal = {Machine Learning},
+  volume  = {28},
+  number  = {1},
+  pages   = {41--75},
+  year    = {1997},
+  doi     = {10.1023/A:1007379606734}
+}
+
+@article{vapnik2009lupi,
+  title   = {A new learning paradigm: Learning using privileged information},
+  author  = {Vapnik, Vladimir and Vashist, Akshay},
+  journal = {Neural Networks},
+  volume  = {22},
+  number  = {5--6},
+  pages   = {544--557},
+  year    = {2009},
+  doi     = {10.1016/j.neunet.2009.06.042}
+}
+
+% ---- added 2026-12-22 (zero-trust OpenAlex audit for Applied Acoustics journal submission) ----
+@misc{aerosonicdb2024zenodo3k,
+  title        = {{AeroSonicDB} {3K}: Audio Dataset of Low-Flying Aircraft, version 2.0},
+  author       = {Downward, Blake},
+  year         = {2024},
+  howpublished = {Zenodo},
+  doi          = {10.5281/zenodo.12775560}
+}
+
+@article{boonchoo2026unsupervised,
+  title   = {Data-driven aircraft noise event identification from continuous monitoring data: An unsupervised clustering approach},
+  author  = {Boonchoo, Thapana and Lertsawat, Krittika and Punnium, Visaruth and Rattanatamrong, Prapaporn and Putthividhya, Wanida},
+  journal = {Applied Acoustics},
+  volume  = {257},
+  pages   = {111571},
+  year    = {2026},
+  doi     = {10.1016/j.apacoust.2026.111571}
+}
+
+@article{gebhard2026coarsesoundnet,
+  title   = {{CoarseSoundNet}: Building a reliable model for ecological soundscape analysis},
+  author  = {Gebhard, Alexander and Triantafyllopoulos, Andreas and Arend, Dominik and M{\"u}ller, Sandra and Schmidt, Svenja and Scherer-Lorenzen, Michael and Schuller, Bj{\"o}rn Wolfgang},
+  journal = {Ecological Informatics},
+  volume  = {99},
+  pages   = {104101},
+  year    = {2026},
+  doi     = {10.1016/j.ecoinf.2026.104101}
+}
+
+@inproceedings{isherwood2026autonomous,
+  title     = {Autonomous Aircraft Noise Recording: Developing Datasets for Machine Learning},
+  author    = {Isherwood, Gary and Newbury, Paul},
+  booktitle = {Proc. Convention of the European Acoustics Association Forum Acusticum},
+  pages     = {1093--1098},
+  year      = {2026},
+  doi       = {10.61782/fa.2026.0004}
+}
+
+@article{ren2025gfc,
+  title   = {Group feature calibration for sound event detection},
+  author  = {Ren, Yanzhen and Liu, Wuyang and Liu, Chenyu and Zhu, Tingting},
+  journal = {EURASIP Journal on Audio, Speech, and Music Processing},
+  volume  = {2025},
+  number  = {1},
+  pages   = {23},
+  year    = {2025},
+  doi     = {10.1186/s13636-025-00405-6}
+}
