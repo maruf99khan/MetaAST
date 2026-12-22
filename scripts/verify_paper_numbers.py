@@ -155,6 +155,16 @@ def check_live_numbers(main_text: str) -> list[str]:
     assert m11["cnn_ckpt"]["hmm_offline_saturated_total_across_folds"] == 14
     require("14/30", "M11 CNN HMM saturations")
 
+    # M06 blinded audit & analytical sensitivity bounds
+    m06_res = json.loads((ROOT / "records" / "m06_audit_results.json").read_text(encoding="utf-8"))["by_group"]
+    m06_sens = json.loads((ROOT / "records" / "m06_sensitivity_bounds.json").read_text(encoding="utf-8"))["ast_5fit_ens_sensitivity"]
+    require(f"{m06_res['mic1_y0']['weighted_error_rate_strict']*100:.2f}", "M06 mic1_y0 HT rate")
+    require(f"{m06_res['mic2_y0']['weighted_error_rate_strict']*100:.2f}", "M06 mic2_y0 HT rate")
+    require(f"{m06_res['mic1_y1']['weighted_error_rate_strict']*100:.2f}", "M06 mic1_y1 HT rate")
+    require(f"{m06_sens['nominal']['mic2_ece15']*100:.2f}", "M06 nominal mic2 ECE15")
+    require(f"{m06_sens['stratum_best_case']['mic2_ece15']*100:.2f}", "M06 stratum_best_case mic2 ECE15")
+    require(f"{m06_sens['worst_case_ci95_upper']['mic2_ece15']*100:.2f}", "M06 worst_case mic2 ECE15")
+
     return errors
 
 

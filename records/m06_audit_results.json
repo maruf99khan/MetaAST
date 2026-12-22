@@ -1,0 +1,57 @@
+{
+  "n_audited": 100,
+  "by_group": {
+    "mic1_y0": {
+      "N_group": 4078,
+      "n_sample": 35,
+      "raw_discrepancy_count": 6,
+      "raw_uncertain_count": 0,
+      "weighted_error_rate_strict": 0.0031060977603400352,
+      "weighted_error_se_strict": 0.0007729098769066004,
+      "weighted_error_ci95_strict": [
+        0.0015911944016030984,
+        0.004621001119076972
+      ],
+      "weighted_error_rate_upper_incl_uncertain": 0.0031060977603400352
+    },
+    "mic2_y0": {
+      "N_group": 1062,
+      "n_sample": 35,
+      "raw_discrepancy_count": 9,
+      "raw_uncertain_count": 0,
+      "weighted_error_rate_strict": 0.13861686545302368,
+      "weighted_error_se_strict": 0.07898812781327022,
+      "weighted_error_ci95_strict": [
+        0.0,
+        0.29343359596703333
+      ],
+      "weighted_error_rate_upper_incl_uncertain": 0.13861686545302368
+    },
+    "mic1_y1": {
+      "N_group": 1954,
+      "n_sample": 15,
+      "raw_discrepancy_count": 6,
+      "raw_uncertain_count": 0,
+      "weighted_error_rate_strict": 0.010363357215967246,
+      "weighted_error_se_strict": 0.0018970804092710402,
+      "weighted_error_ci95_strict": [
+        0.006645079613796007,
+        0.014081634818138485
+      ],
+      "weighted_error_rate_upper_incl_uncertain": 0.010363357215967246
+    },
+    "mic2_y1": {
+      "N_group": 479,
+      "n_sample": 15,
+      "raw_discrepancy_count": 0,
+      "raw_uncertain_count": 0,
+      "weighted_error_rate_strict": 0.0,
+      "weighted_error_se_strict": 0.0,
+      "weighted_error_ci95_strict": [
+        0.0,
+        0.0
+      ],
+      "weighted_error_rate_upper_incl_uncertain": 0.0
+    }
+  }
+}

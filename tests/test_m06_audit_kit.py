@@ -92,3 +92,21 @@ def test_m06_stratified_kit_blindness_weights_and_analysis(tmp_path):
     for grp, st in ana["by_group"].items():
         assert 0.0 <= st["weighted_error_rate_strict"] <= st["weighted_error_rate_upper_incl_uncertain"] <= 1.0
         assert st["weighted_error_ci95_strict"][0] <= st["weighted_error_rate_strict"] <= st["weighted_error_ci95_strict"][1]
+
+    # Verify analytical label-flip sensitivity bounds
+    import json
+    import analyze_m06_sensitivity as m06s
+
+    ana_p = tmp_path / "ana.json"
+    ana_p.write_text(json.dumps(ana), encoding="utf-8")
+    sens = m06s.compute_m06_sensitivity(scored_p, out_dir / "audit_key_SEALED.csv", ana_p, preds_p)
+    assert sens["n_audited"] == 100
+    assert set(sens["ast_5fit_ens_sensitivity"].keys()) >= {
+        "nominal",
+        "stratum_expected_brier",
+        "best_case_ht_point",
+        "best_case_ci95_upper",
+        "worst_case_ci95_upper",
+        "stratum_best_case",
+    }
+    assert sens["ast_5fit_ens_sensitivity"]["best_case_ci95_upper"]["mic2_fpr05"] <= sens["ast_5fit_ens_sensitivity"]["worst_case_ci95_upper"]["mic2_fpr05"]
