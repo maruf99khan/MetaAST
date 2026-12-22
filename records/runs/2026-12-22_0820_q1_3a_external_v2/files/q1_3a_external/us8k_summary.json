@@ -1,0 +1,107 @@
+{
+  "cnn_ckpt": {
+    "n_windows": 8732,
+    "mean_p": 0.6521107856658442,
+    "fpr_05_mean": 0.881310123683005,
+    "fpr_05_sd": 0.162431251591736,
+    "fpr_90_mean": 0.12109482363719652,
+    "fa_per_h_05_mean": 634.5432890517636,
+    "fa_per_h_90_mean": 87.1882730187815,
+    "per_class_fpr_05": {
+      "air_conditioner": 0.8987999999999999,
+      "car_horn": 0.9282051282051282,
+      "children_playing": 0.8932,
+      "dog_bark": 0.8802,
+      "drilling": 0.8517999999999999,
+      "engine_idling": 0.8496,
+      "gun_shot": 0.8203208556149733,
+      "jackhammer": 0.8816,
+      "siren": 0.8282023681377826,
+      "street_music": 0.9659999999999999
+    }
+  },
+  "ast_ckpt": {
+    "n_windows": 8732,
+    "mean_p": 0.44627635560229917,
+    "fpr_05_mean": 0.40542830966559784,
+    "fpr_05_sd": 0.09426488633322792,
+    "fpr_90_mean": 0.10206138341731563,
+    "fa_per_h_05_mean": 291.9083829592304,
+    "fa_per_h_90_mean": 73.48419606046726,
+    "per_class_fpr_05": {
+      "air_conditioner": 0.4958,
+      "car_horn": 0.5668997668997668,
+      "children_playing": 0.4991999999999999,
+      "dog_bark": 0.23399999999999999,
+      "drilling": 0.2866,
+      "engine_idling": 0.1684,
+      "gun_shot": 0.41283422459893043,
+      "jackhammer": 0.33320000000000005,
+      "siren": 0.4243272335844995,
+      "street_music": 0.7312000000000001
+    }
+  },
+  "probe_ast": {
+    "n_windows": 8732,
+    "mean_p": 0.38495789072740844,
+    "fpr_05_mean": 0.352840128263857,
+    "fpr_05_sd": 0.10512296915641628,
+    "fpr_90_mean": 0.1396701786532295,
+    "fa_per_h_05_mean": 254.04489234997703,
+    "fa_per_h_90_mean": 100.56252863032526,
+    "per_class_fpr_05": {
+      "air_conditioner": 0.5065999999999999,
+      "car_horn": 0.39254079254079255,
+      "children_playing": 0.3816,
+      "dog_bark": 0.1858,
+      "drilling": 0.23560000000000003,
+      "engine_idling": 0.1394,
+      "gun_shot": 0.33689839572192515,
+      "jackhammer": 0.3988,
+      "siren": 0.29515608180839614,
+      "street_music": 0.6646000000000001
+    }
+  },
+  "probe_efficientat": {
+    "n_windows": 8732,
+    "mean_p": 0.4359556430745286,
+    "fpr_05_mean": 0.4296610169491526,
+    "fpr_05_sd": 0.08878819255089396,
+    "fpr_90_mean": 0.20297755382501145,
+    "fa_per_h_05_mean": 309.35593220338984,
+    "fa_per_h_90_mean": 146.14383875400824,
+    "per_class_fpr_05": {
+      "air_conditioner": 0.6192,
+      "car_horn": 0.3738927738927739,
+      "children_playing": 0.41059999999999997,
+      "dog_bark": 0.19260000000000002,
+      "drilling": 0.41720000000000007,
+      "engine_idling": 0.2828,
+      "gun_shot": 0.5010695187165776,
+      "jackhammer": 0.522,
+      "siren": 0.48159311087190526,
+      "street_music": 0.5122
+    }
+  },
+  "probe_passt": {
+    "n_windows": 8732,
+    "mean_p": 0.35227775955926155,
+    "fpr_05_mean": 0.31926248282180486,
+    "fpr_05_sd": 0.06292194229133588,
+    "fpr_90_mean": 0.11777370590929911,
+    "fa_per_h_05_mean": 229.86898763169947,
+    "fa_per_h_90_mean": 84.79706825469538,
+    "per_class_fpr_05": {
+      "air_conditioner": 0.4958,
+      "car_horn": 0.4032634032634032,
+      "children_playing": 0.3984,
+      "dog_bark": 0.14120000000000002,
+      "drilling": 0.20259999999999997,
+      "engine_idling": 0.127,
+      "gun_shot": 0.2887700534759358,
+      "jackhammer": 0.2752,
+      "siren": 0.22669537136706136,
+      "street_music": 0.656
+    }
+  }
+}

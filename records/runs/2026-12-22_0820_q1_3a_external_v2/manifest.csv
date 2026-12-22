@@ -1,0 +1,5 @@
+source,stored_as,bytes,sha256,where
+/tmp/q1_3a_external/esc50_summary.json,files/q1_3a_external/esc50_summary.json,35106,4086b96c532dd2953897f40a4e8bf2ab220489f9df6582677d8ea873e4ecba26,github
+/tmp/q1_3a_external/esc50_summary.md,files/q1_3a_external/esc50_summary.md,1828,9c5c78f08bb6a780f1f174ba84c93ce6dab8b87b6e2d36db3f5ea0cd2149a0cd,github
+/tmp/q1_3a_external/us8k_summary.json,files/q1_3a_external/us8k_summary.json,3365,e89d125f3913e47f7c489742faa6cdda210afe8370022ce0f3e1075054c7c705,github
+/tmp/q1_3a_external/us8k_summary.md,files/q1_3a_external/us8k_summary.md,626,237cdccecf4e96521bab7e3c55e564e4ab21c3d7cd8498db000e0afef2b64dd4,github
